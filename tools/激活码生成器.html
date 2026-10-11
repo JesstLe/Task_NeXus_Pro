@@ -129,7 +129,7 @@
 
   <script>
     // 许可证密钥 - 必须与 main.js 中保持一致！
-    const LICENSE_SECRET = 'REMOVED_PRIVATE_SIGNING_KEY';
+    // Read signing material only when requested; never persist it in this page.
     
     async function hmacSha256(key, message) {
       const encoder = new TextEncoder();
@@ -160,7 +160,9 @@
       }
       
       try {
-        const licenseKey = await hmacSha256(LICENSE_SECRET, machineId);
+        const licenseSecret = window.prompt("请输入许可证签名密钥（不会保存）");
+        if (!licenseSecret) throw new Error("未提供许可证签名密钥");
+        const licenseKey = await hmacSha256(licenseSecret, machineId);
         resultEl.className = 'result';
         resultEl.style.display = 'block';
         keyEl.textContent = licenseKey;

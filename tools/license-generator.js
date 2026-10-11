@@ -14,9 +14,10 @@
 const crypto = require('crypto');
 
 // 许可证密钥 - 必须与 main.js 中的 LICENSE_SECRET 保持一致！
-const LICENSE_SECRET = 'REMOVED_PRIVATE_SIGNING_KEY';
+const LICENSE_SECRET = process.env.TASK_NEXUS_LICENSE_SECRET;
 
 function generateLicenseKey(machineId) {
+    if (!LICENSE_SECRET) throw new Error('TASK_NEXUS_LICENSE_SECRET is required');
     if (!machineId || machineId.length < 8) {
         throw new Error('无效的机器码');
     }
