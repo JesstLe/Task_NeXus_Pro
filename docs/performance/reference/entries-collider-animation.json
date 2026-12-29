@@ -1,0 +1,431 @@
+[
+  {
+    "module": "碰撞动画与时间",
+    "sources": [
+      {
+        "title": "SimpleAnimation与碰撞轨道报告",
+        "url": "../collider-animation.md"
+      }
+    ],
+    "id": "anim-simple-animation",
+    "title": "CollideCellAgent.anim → SimpleAnimation → AnimationClip",
+    "kind": "type_reference",
+    "status": "observed",
+    "summary": "实际类型树是PPtr<$SimpleAnimation>，并非Animator。8,260个agent中7,600个anim为空、660个指向本地SimpleAnimation；全部660个播放器的m_Clip与m_States引用共1,320条，去重后120份AnimationClip已完整解析。",
+    "signature": "SimpleAnimation — Assembly-CSharp.dll中的实际MonoScript类型；方法体未知",
+    "code": [
+      {
+        "language": "text",
+        "label": "真实SimpleAnimation内嵌类型树",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    UInt8 m_need_use_v2 // ByteSize{1}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    UInt8 m_PlayAutomatically // ByteSize{1}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    UInt8 m_AnimatePhysics // ByteSize{1}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    int m_CullingMode // ByteSize{4}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    int m_WrapMode // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    PPtr<$AnimationClip> m_Clip // ByteSize{C}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    EditorState m_States // ByteSize{-1}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      Array Array // ByteSize{-1}, Index{21},                 Version{1}, TypeFlags{1}, MetaFlag{32768}\n        int size // ByteSize{4}, Index{22},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        EditorState data // ByteSize{-1}, Index{23},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n          PPtr<$AnimationClip> clip // ByteSize{C}, Index{24},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            int m_FileID // ByteSize{4}, Index{25},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n            SInt64 m_PathID // ByteSize{8}, Index{26},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          string name // ByteSize{-1}, Index{27},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n            Array Array // ByteSize{-1}, Index{28},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n              int size // ByteSize{4}, Index{29},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n              char data // ByteSize{1}, Index{30},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n          UInt8 defaultState // ByteSize{1}, Index{31},                 Version{1}, TypeFlags{0}, MetaFlag{16640}"
+      },
+      {
+        "language": "json",
+        "label": "saber示例的真实跨CAB PPtr；片段名称与预制体名称不同",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"animation\": {\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\faa68d2c1f01ca84\\\\CAB-1e0263633297c16d9830354131a2c6ce\",\n    \"cab_sha256\": \"d58ed46f7107ef7d9d3cd3bae86273a13550031fa446c6407c76c7c60a0d88cf\",\n    \"path_id\": \"-2486736494772200644\",\n    \"type\": \"MonoBehaviour\",\n    \"cab_offset\": 555424,\n    \"bytes\": 96,\n    \"sha256\": \"63bc474b8414789354bf65f38492b9069f5fb871f971067267924b4708d430cf\"\n  },\n  \"tree\": {\n    \"m_GameObject\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": -6907658297388065605\n    },\n    \"m_Enabled\": 1,\n    \"m_Script\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": -7996845704239876573\n    },\n    \"m_Name\": \"\",\n    \"m_need_use_v2\": 0,\n    \"m_PlayAutomatically\": 1,\n    \"m_AnimatePhysics\": 0,\n    \"m_CullingMode\": 0,\n    \"m_WrapMode\": 0,\n    \"m_Clip\": {\n      \"m_FileID\": 1,\n      \"m_PathID\": -5720659137338238566\n    },\n    \"m_States\": [\n      {\n        \"clip\": {\n          \"m_FileID\": 1,\n          \"m_PathID\": -5720659137338238566\n        },\n        \"name\": \"Default\",\n        \"defaultState\": 1\n      }\n    ]\n  },\n  \"clip_reference\": {\n    \"role\": \"m_Clip\",\n    \"source_pointer\": {\n      \"m_FileID\": 1,\n      \"m_PathID\": -5720659137338238566\n    },\n    \"clip\": {\n      \"cab\": \"artifacts\\\\game-research\\\\combat\\\\966f388d166ab1d0\\\\CAB-7145cf0f06b1fe3cabea190808553465\",\n      \"cab_sha256\": \"05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0\",\n      \"path_id\": \"-5720659137338238566\",\n      \"type\": \"AnimationClip\",\n      \"cab_offset\": 314648,\n      \"bytes\": 2732,\n      \"sha256\": \"377f4e2842367f7c4ee9914b2b6461cbe0c17dfe7a45c5a8ba869f20bb9ee872\"\n    },\n    \"clip_name\": \"fxattack_male_weapon_attack_shock_01\",\n    \"binding_targets\": [\n      {\n        \"binding\": {\n          \"path\": 0,\n          \"attribute\": 1,\n          \"script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"typeID\": 4,\n          \"customType\": 0,\n          \"isPPtrCurve\": 0\n        },\n        \"path_crc32_candidates\": [\n          {\n            \"relative_path\": \"\",\n            \"transform_path_id\": \"5388494326384486466\",\n            \"game_object_path_id\": \"-6907658297388065605\",\n            \"component_types\": [\n              {\n                \"type_id\": 4,\n                \"type\": \"Transform\",\n                \"path_id\": \"5388494326384486466\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              },\n              {\n                \"type_id\": 95,\n                \"type\": \"Animator\",\n                \"path_id\": \"8661077303743172936\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              },\n              {\n                \"type_id\": 114,\n                \"type\": \"MonoBehaviour\",\n                \"path_id\": \"-2486736494772200644\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              }\n            ]\n          }\n        ],\n        \"type_compatible_candidates\": [\n          {\n            \"relative_path\": \"\",\n            \"transform_path_id\": \"5388494326384486466\",\n            \"game_object_path_id\": \"-6907658297388065605\",\n            \"component_types\": [\n              {\n                \"type_id\": 4,\n                \"type\": \"Transform\",\n                \"path_id\": \"5388494326384486466\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              },\n              {\n                \"type_id\": 95,\n                \"type\": \"Animator\",\n                \"path_id\": \"8661077303743172936\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              },\n              {\n                \"type_id\": 114,\n                \"type\": \"MonoBehaviour\",\n                \"path_id\": \"-2486736494772200644\",\n                \"cab_key\": \"cab-1e0263633297c16d9830354131a2c6ce\"\n              }\n            ]\n          }\n        ],\n        \"native_field_crc32_candidates\": []\n      }\n    ]\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "660个实际播放器的序列化标记分布",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"m_need_use_v2\": {\n    \"1\": 119,\n    \"0\": 541\n  },\n  \"m_PlayAutomatically\": {\n    \"1\": 660\n  },\n  \"m_AnimatePhysics\": {\n    \"0\": 660\n  },\n  \"m_CullingMode\": {\n    \"0\": 660\n  },\n  \"m_WrapMode\": {\n    \"0\": 660\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\e\\5ecc7645085dafec",
+        "sha256": "d3a0e45431f7aa110dfd3f30bcea998e6ac9b81658b2b59f06c30a5e28a742b5",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\0\\60d4d18034531eea",
+        "sha256": "a7c847600202e8f621ab29646356cacd9bc86b0f0f7efbd8a5cff9a0eee1e0f5",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\60d4d18034531eea\\CAB-e1c38058af6ee3a1f5917c33626c3d46",
+        "sha256": "0f4d52ec6cb2bd16dde48a319c7e1ad6c3b49136460782bdf0b0c789faf4b103",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\d\\6ddb4bfdb6ad3f3a",
+        "sha256": "26a8c37b639f4a18eb8ca96563e4e4e4569d2a29ede20b7f4b019a7aa1009c3a",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\6ddb4bfdb6ad3f3a\\CAB-ce87e23ccd263ba1dc50caef5c2f8f9f",
+        "sha256": "a9b8f0dd621ef44188a02b4839a76857874e3a11ae7530002c158da1eb9fcee2",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\6\\966f388d166ab1d0",
+        "sha256": "46b6dfc0708dd98fd265cf000bd3a951372f1c4eb6c51a88cc6e0d95d96cdd85",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\966f388d166ab1d0\\CAB-7145cf0f06b1fe3cabea190808553465",
+        "sha256": "05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\8\\98324fe1c509c523",
+        "sha256": "0e80baf93822111dc23ba25f73d3ce67a2d17b02362f227c36abbc2facf0db06",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\98324fe1c509c523\\CAB-07a6847b298c3d06f9ca6153986b6f40",
+        "sha256": "42dd57a1089aaf6723bc30f0a3ddb5fe35edbbff1708a25bd3f338baf09ba084",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\9\\a9638811245cd210",
+        "sha256": "4f31ef0f38921791e0dc48ccc8bfd095b0c5141b335fd525ba232b1665ca3af9",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a9638811245cd210\\CAB-d409c76b6eb5c2b6f94cfb0f07627614",
+        "sha256": "870b470084a4ba296228814520cd3a85ec89a517d7206d328a02624080fab364",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\b\\2\\b260447df451dfb5",
+        "sha256": "73acaef8a8928c13633cbf29e684f1f02b537234537b10ec64e9bc7e9c9b9284",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\b260447df451dfb5\\CAB-5ba08e7ba06fd88129c423e82d0ad325",
+        "sha256": "2c50302e42e04fe37e8579b986a9f52ef1529fe402b52d0cdb5e260df35d16d1",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\d\\f\\dff6753b997499a7",
+        "sha256": "6e41fea49e39d48317c04227b97a0d87a23af2c369b492491de55aa9f2ae792a",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\dff6753b997499a7\\CAB-c0782a1be0903534ce1313999d044975",
+        "sha256": "87c98a3f58b655d27eb21d854df740220bc68bd5ca074ba7eaf6714beb7736d3",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\faa68d2c1f01ca84",
+        "sha256": "e6bd4b714a57e8bb68b5eb1d97c89f3bba291c8f9fade813e68990e0a9700e0e",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\faa68d2c1f01ca84\\CAB-1e0263633297c16d9830354131a2c6ce",
+        "sha256": "d58ed46f7107ef7d9d3cd3bae86273a13550031fa446c6407c76c7c60a0d88cf",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\1\\d\\1da8480e2b562771",
+        "sha256": "661880d858ce5fc6f0ce8b84ce28a0b8f7538eed55cb4ecfec7a4ab5a82de3bf",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\1da8480e2b562771\\CAB-e15dc1efac9670ca4dc3d3d074edd0b0",
+        "sha256": "391db1c91c09e68ead4d8af1afe7f8e3af443231fc8d58ffe62d8658a0d8406c",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\1\\91f2e84fc2b885bc",
+        "sha256": "c4a52483e46e2825c1a0d784039716e2ff30ba773d65ad80e7f5db662882898c",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\91f2e84fc2b885bc\\CAB-bfb8b979a2516848bc4ba6d2d504e7ee",
+        "sha256": "110856ccb40e8157040149af94c15c665c6e82d38e5472637b97205f166e7153",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\d\\9dce33325d2bca9f",
+        "sha256": "a082f571188925ddb1e1ba7e4942c3f9b5e6d57cb2a6fb0d7b71d99eb7bfa24d",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\9dce33325d2bca9f\\CAB-5d283f70cd4f69fefe7293c1f3e344e1",
+        "sha256": "f26ec62c95a71a526c26ef5784e8f67bb681de2c7725eb283b3ea231f5c51300",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "来源agent与对象图",
+        "target": "collider-cell-schema"
+      },
+      {
+        "label": "曲线数据",
+        "target": "anim-streamed-codec"
+      },
+      {
+        "label": "剩余时序缺口",
+        "target": "anim-activation-gap"
+      }
+    ],
+    "unknowns": [
+      "m_need_use_v2有119个1/541个0，分支实现未取得。",
+      "自动播放为1、AnimatePhysics为0等标记不能代替实际启动、暂停、倍率、时钟或Update方法证据。",
+      "7,600个空anim不意味着对应碰撞无效，也不证明没有其他激活路径。"
+    ]
+  },
+  {
+    "module": "碰撞动画与时间",
+    "sources": [
+      {
+        "title": "SimpleAnimation与碰撞轨道报告",
+        "url": "../collider-animation.md"
+      },
+      {
+        "title": "AssetStudio AnimationClip原始实现：streamed/dense/constant数据布局",
+        "url": "https://github.com/Perfare/AssetStudio/blob/master/AssetStudio/Classes/AnimationClip.cs"
+      },
+      {
+        "title": "AssetStudio ModelConverter原始实现：Transform绑定与相对路径hash",
+        "url": "https://github.com/Perfare/AssetStudio/blob/master/AssetStudioUtility/ModelConverter.cs"
+      }
+    ],
+    "id": "anim-streamed-codec",
+    "title": "AnimationClip流式标量：边界、系数与重建验证",
+    "kind": "format",
+    "status": "observed",
+    "summary": "120份实际引用片段的streamed/dense/constant标量布局和binding宽度全部完整消费，共966个标量通道。按系数重建的1,932个端点与m_ValueArrayDelta保存值在绝对1e-4+相对1e-5容差内吻合；6,920个非零导数相邻段通过数值连续性核对。",
+    "code": [
+      {
+        "language": "python",
+        "label": "研究工具的真实有界流解析器；不是游戏源码",
+        "sourceKind": "project_source",
+        "content": "def parse_stream(words, curve_count):\n    if not 0 <= curve_count <= 10000 or len(words) > 1_000_000:\n        raise ValueError(\"Stream exceeds declared inspection bounds\")\n    raw = struct.pack(\"<\" + \"I\" * len(words), *words)\n    pos, frames, channels = 0, [], [[] for _ in range(curve_count)]\n    previous = -math.inf\n    while pos < len(raw):\n        start = pos\n        if pos + 8 > len(raw):\n            raise ValueError(\"Truncated stream frame\")\n        time, count = struct.unpack_from(\"<fI\", raw, pos)\n        time_bits = raw[pos:pos+4].hex()\n        pos += 8\n        if math.isnan(time) or time < previous or count > curve_count or pos + count * 20 > len(raw):\n            raise ValueError(\"Invalid stream time/count/boundary\")\n        previous = time\n        seen, keys = set(), []\n        for _ in range(count):\n            index, a, b, c, d = struct.unpack_from(\"<I4f\", raw, pos)\n            if index >= curve_count or index in seen:\n                raise ValueError(\"Repeated/out-of-range scalar index\")\n            seen.add(index)\n            key = {\"time\": finite_json(time), \"time_float32_hex\": time_bits, \"index\": index,\n                   \"coefficients\": [finite_json(v) for v in (a, b, c, d)],\n                   \"coefficient_bytes_hex\": raw[pos+4:pos+20].hex(), \"stream_byte_offset\": pos}\n            channels[index].append(key)\n            keys.append(key)\n            pos += 20\n        frames.append({\"time\": finite_json(time), \"time_float32_hex\": time_bits, \"stream_byte_offset\": start, \"keys\": keys})\n    return {\"bytes\": len(raw), \"exact_stream_consumption\": pos == len(raw), \"frames\": frames, \"channels\": channels}\n"
+      },
+      {
+        "language": "python",
+        "label": "系数多项式重建；未声称与游戏全部采样/边界行为等价",
+        "sourceKind": "project_source",
+        "content": "def evaluate_stream(channel, time):\n    candidates = [key for key in channel if isinstance(key[\"time\"], (int, float)) and key[\"time\"] <= time]\n    if not candidates:\n        raise ValueError(\"No scalar key before requested time\")\n    key = candidates[-1]\n    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in key[\"coefficients\"]):\n        raise ValueError(\"Nonfinite coefficient cannot be evaluated by this reconstruction\")\n    dt = 0.0 if key[\"time_float32_hex\"] == \"ffff7fff\" else time - key[\"time\"]\n    a, b, c, d = key[\"coefficients\"]\n    return ((a * dt + b) * dt + c) * dt + d\n"
+      },
+      {
+        "language": "json",
+        "label": "全部片段的绑定、端点、连续性及事件计数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"binding:4:1\": 226,\n  \"binding:136:3094524615\": 50,\n  \"endpoint_passed\": 1932,\n  \"continuity_stepped_candidate\": 2071,\n  \"continuity_passed\": 6920,\n  \"events\": 0,\n  \"explicit_float_curves\": 0,\n  \"binding:4:2\": 46,\n  \"binding:4:4\": 14,\n  \"binding:4:3\": 4\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/collider-animation/summary.json",
+        "sha256": "60ea4a19dd899153c60adf3d82537c6f9ae41de5e1b4235257c90754ef2f1184",
+        "detail": "完整片段/源文件指纹另列；所有节点和数据错误保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "绑定到实际几何对象",
+        "target": "anim-collider-motion"
+      }
+    ],
+    "unknowns": [
+      "负最大float的首帧和+inf尾帧按原位模式保留；研究重建的哨兵处理不是已恢复的运行时实现。",
+      "系数重建使用双精度计算与明确容差，不能宣称与原生引擎逐位采样一致。",
+      "dense端点不在精确样本网格时明确不评估，不擅自四舍五入成通过。"
+    ]
+  },
+  {
+    "module": "碰撞动画与时间",
+    "sources": [
+      {
+        "title": "SimpleAnimation与碰撞轨道报告",
+        "url": "../collider-animation.md"
+      },
+      {
+        "title": "AssetStudio AnimationClip原始实现：streamed/dense/constant数据布局",
+        "url": "https://github.com/Perfare/AssetStudio/blob/master/AssetStudio/Classes/AnimationClip.cs"
+      },
+      {
+        "title": "AssetStudio ModelConverter原始实现：Transform绑定与相对路径hash",
+        "url": "https://github.com/Perfare/AssetStudio/blob/master/AssetStudioUtility/ModelConverter.cs"
+      }
+    ],
+    "id": "anim-collider-motion",
+    "title": "相对路径绑定与动态胶囊高度轨道",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "340个不同片段绑定在1,320条实际片段引用中形成2,348个绑定上下文，每个路径CRC32+组件类型都在播放器子树中唯一匹配。50条非Transform绑定的attribute=3094524615，对其实际CapsuleCollider字段求CRC32时唯一候选为m_Height。其余绑定为位置、四元数旋转、Euler旋转和缩放。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整上下文匹配计数；字段名由有限原生字段集合的CRC32匹配推断",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"all_context_path_candidates\": {\n    \"1\": 2348\n  },\n  \"nontransform_native_property_candidates\": {\n    \"('m_Height',)\": 172\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "名含shock的实际效果位移样本；时间属于片段局部坐标",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"clip_name\": \"fxattack_male_weapon_attack_shock_01\",\n  \"object\": {\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\966f388d166ab1d0\\\\CAB-7145cf0f06b1fe3cabea190808553465\",\n    \"cab_sha256\": \"05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0\",\n    \"path_id\": \"-5720659137338238566\",\n    \"type\": \"AnimationClip\",\n    \"cab_offset\": 314648,\n    \"bytes\": 2732,\n    \"sha256\": \"377f4e2842367f7c4ee9914b2b6461cbe0c17dfe7a45c5a8ba869f20bb9ee872\"\n  },\n  \"clip_local_start\": 0.0,\n  \"clip_local_stop\": 0.6333333253860474,\n  \"bindings\": [\n    {\n      \"binding\": {\n        \"path\": 0,\n        \"attribute\": 1,\n        \"script\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 0\n        },\n        \"typeID\": 4,\n        \"customType\": 0,\n        \"isPPtrCurve\": 0\n      },\n      \"scalar_offset\": 0,\n      \"scalar_width\": 3,\n      \"property_candidate\": \"localPosition\",\n      \"mapping_basis\": \"AssetStudio transform binding convention; verify path against local hierarchy\"\n    }\n  ],\n  \"reconstructed_samples\": [\n    {\n      \"clip_local_time\": 0.0,\n      \"scalar_values\": [\n        1.5,\n        0.0,\n        0.0\n      ]\n    },\n    {\n      \"clip_local_time\": 0.3166666626930237,\n      \"scalar_values\": [\n        1.5,\n        0.0,\n        8.86788965016684\n      ]\n    },\n    {\n      \"clip_local_time\": 0.6333333253860474,\n      \"scalar_values\": [\n        1.5,\n        0.0,\n        11.800000190734863\n      ]\n    }\n  ]\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\966f388d166ab1d0\\CAB-7145cf0f06b1fe3cabea190808553465",
+        "sha256": "05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0",
+        "offset": "0x4cd18",
+        "detail": "AnimationClip对象pathID=-5720659137338238566，原字节SHA256=377f4e2842367f7c4ee9914b2b6461cbe0c17dfe7a45c5a8ba869f20bb9ee872。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "静态碰撞几何",
+        "target": "collider-wire-geometry"
+      },
+      {
+        "label": "对象局部姿态",
+        "target": "collider-wire-pose"
+      },
+      {
+        "label": "时窗缺口",
+        "target": "anim-activation-gap"
+      }
+    ],
+    "unknowns": [
+      "绑定路径和property解释是数据/格式推断；SimpleAnimation应用这些曲线的代码分支尚未恢复。",
+      "胶囊高度或局部缩放变化不能直接当作启用/禁用；有效时窗需结合实际碰撞消费者。",
+      "fxattack_male_weapon_attack_shock_01的0..0.6333333是效果片段局部范围，不能定名为振刀窗口。"
+    ]
+  },
+  {
+    "module": "资源解析",
+    "id": "format-small-bundle-total",
+    "title": "外部CAB定位与小目录总长变体",
+    "kind": "format",
+    "status": "observed",
+    "summary": "从满足路径与flags条件的16,247条bundle索引记录中按动画路径优先，仅检查142个包的有界头/目录，读取1,167,360字节元数据就找齐3个精确CAB身份。随后仅解出3个16KiB包，补齐原先20个对象/40条字段引用缺口；元数据扫描与完整源hash/块解压分别记账。",
+    "code": [
+      {
+        "language": "json",
+        "label": "3个后续完整指纹与逐块验证的目标包",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"bundle\": \"1/d/1da8480e2b562771\",\n    \"source_bytes\": 16384,\n    \"source_sha256\": \"661880d858ce5fc6f0ce8b84ce28a0b8f7538eed55cb4ecfec7a4ab5a82de3bf\",\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\1da8480e2b562771\\\\CAB-e15dc1efac9670ca4dc3d3d074edd0b0\",\n    \"cab_sha256\": \"391db1c91c09e68ead4d8af1afe7f8e3af443231fc8d58ffe62d8658a0d8406c\"\n  },\n  {\n    \"bundle\": \"9/1/91f2e84fc2b885bc\",\n    \"source_bytes\": 16384,\n    \"source_sha256\": \"c4a52483e46e2825c1a0d784039716e2ff30ba773d65ad80e7f5db662882898c\",\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\91f2e84fc2b885bc\\\\CAB-bfb8b979a2516848bc4ba6d2d504e7ee\",\n    \"cab_sha256\": \"110856ccb40e8157040149af94c15c665c6e82d38e5472637b97205f166e7153\"\n  },\n  {\n    \"bundle\": \"9/d/9dce33325d2bca9f\",\n    \"source_bytes\": 16384,\n    \"source_sha256\": \"a082f571188925ddb1e1ba7e4942c3f9b5e6d57cb2a6fb0d7b71d99eb7bfa24d\",\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\9dce33325d2bca9f\\\\CAB-5d283f70cd4f69fefe7293c1f3e344e1\",\n    \"cab_sha256\": \"f26ec62c95a71a526c26ef5784e8f67bb681de2c7725eb283b3ea231f5c51300\"\n  }\n]"
+      },
+      {
+        "language": "python",
+        "label": "研究工具新增的两个有界总长关系；未放松MD5、块长度、填充或EOF",
+        "sourceKind": "project_source",
+        "content": "def header_total_relation(declared_total: int, source_size: int, compressed_info_bytes: int) -> tuple[str, int]:\n    \"\"\"Two observed container declarations; does not relax payload coverage checks.\"\"\"\n    if not 0 < compressed_info_bytes <= 65536:\n        raise ValueError(\"块目录压缩长度超出有界范围\")\n    start = ((4096 + compressed_info_bytes + 4095) // 4096) * 4096\n    padding = start - 4096 - compressed_info_bytes\n    if declared_total == source_size + 30:\n        return \"source_size_plus_30\", padding\n    if compressed_info_bytes <= 4096 and declared_total == source_size + 30 - padding:\n        return \"source_size_plus_30_minus_directory_zero_padding\", padding\n    raise ValueError(\"当前样本头部总长关系未通过验证\")\n"
+      },
+      {
+        "language": "json",
+        "label": "17个已完整解包样本的头部关系复核",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"source_size_plus_30\": 14,\n  \"source_size_plus_30_minus_directory_zero_padding\": 3\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\1\\d\\1da8480e2b562771",
+        "sha256": "661880d858ce5fc6f0ce8b84ce28a0b8f7538eed55cb4ecfec7a4ab5a82de3bf",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\1da8480e2b562771\\CAB-e15dc1efac9670ca4dc3d3d074edd0b0",
+        "sha256": "391db1c91c09e68ead4d8af1afe7f8e3af443231fc8d58ffe62d8658a0d8406c",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\1\\91f2e84fc2b885bc",
+        "sha256": "c4a52483e46e2825c1a0d784039716e2ff30ba773d65ad80e7f5db662882898c",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\91f2e84fc2b885bc\\CAB-bfb8b979a2516848bc4ba6d2d504e7ee",
+        "sha256": "110856ccb40e8157040149af94c15c665c6e82d38e5472637b97205f166e7153",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\d\\9dce33325d2bca9f",
+        "sha256": "a082f571188925ddb1e1ba7e4942c3f9b5e6d57cb2a6fb0d7b71d99eb7bfa24d",
+        "detail": "普通资源包；完整源指纹与索引MD5/块长度/零填充/EOF已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\9dce33325d2bca9f\\CAB-5d283f70cd4f69fefe7293c1f3e344e1",
+        "sha256": "f26ec62c95a71a526c26ef5784e8f67bb681de2c7725eb283b3ea231f5c51300",
+        "detail": "对象offset属于派生CAB；PPtr以CAB身份+pathID解析，不跨文件猜同一ID。"
+      },
+      {
+        "path": "artifacts/game-research/cab-directories/summary.json",
+        "sha256": "53510d717ae4583e45013e88569fe280292142fc5e30b2c82d83400022553e73",
+        "detail": "142个包只读元数据，未逐块解码；这142个不能算作完整指纹/内容解析。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "最初资源容器样本",
+        "target": "combat-bundle-format"
+      },
+      {
+        "label": "闭合后的片段引用",
+        "target": "anim-simple-animation"
+      }
+    ],
+    "unknowns": [
+      "第二种总长声明仅限已观察的小目录关系，原游戏导出器代码未恢复。",
+      "本次只检查142条，未宣称全部16,247个包目录都通过。"
+    ],
+    "sources": [
+      {
+        "title": "SimpleAnimation与碰撞轨道报告",
+        "url": "../collider-animation.md"
+      }
+    ]
+  },
+  {
+    "module": "碰撞动画与时间",
+    "sources": [
+      {
+        "title": "SimpleAnimation与碰撞轨道报告",
+        "url": "../collider-animation.md"
+      }
+    ],
+    "id": "anim-activation-gap",
+    "title": "效果轨道已恢复，碰撞激活窗口仍无直接证据",
+    "kind": "note",
+    "status": "unknown",
+    "summary": "这120份已解析片段中只有Transform轨道和胶囊高度候选轨道，没有m_Enabled候选绑定，m_Events全部为空。这个阴性结果排除了将当前轨道或片段终点直接当作启用/失效窗口的做法；实际激活可能走其他代码路径，但实现未知。",
+    "code": [
+      {
+        "language": "json",
+        "label": "有限范围阴性证据，不外推到全部角色动画或游戏逻辑",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"known_binding_groups\": {\n    \"binding:4:1\": 226,\n    \"binding:136:3094524615\": 50,\n    \"binding:4:2\": 46,\n    \"binding:4:4\": 14,\n    \"binding:4:3\": 4\n  },\n  \"events\": 0,\n  \"m_Enabled_property_crc32\": 3305885265,\n  \"within_current_bindings\": false\n}"
+      }
+    ],
+    "relations": [
+      {
+        "label": "窗口证据约定",
+        "target": "chain-timing-contract"
+      },
+      {
+        "label": "静态enabled反例",
+        "target": "collider-activation-gap"
+      },
+      {
+        "label": "客户端命中类型",
+        "target": "network-server-hit-types"
+      }
+    ],
+    "unknowns": [
+      "SimpleAnimation.Play/Stop/Update等实际方法签名、调用者与实现均未恢复；这里的动词只是后续定位方向。",
+      "片段的局部时间源与游戏战斗时钟、暂停/倍率、状态取消及服务器裁决之间的关系未知。",
+      "没有执行游戏、游戏DLL、输入自动化或网络动作验证。"
+    ],
+    "researchNotes": [
+      "下一步从HitGroupData/动作状态选择和实际消费者寻找激活条件；不再从本批空启用轨道推窗口。",
+      "其余381个投射物资源可先选择有辨识力的小样本，检查是否存在不同的命中/激活实现。"
+    ]
+  }
+]

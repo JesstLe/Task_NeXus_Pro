@@ -1,0 +1,388 @@
+[
+  {
+    "module": "状态反馈与运动校正",
+    "sources": [
+      {
+        "title": "状态反馈、字段原位和运动校正报告",
+        "url": "../state-feedback.md"
+      }
+    ],
+    "id": "state-feedback-scope",
+    "title": "状态反馈和运动校正：4个原生配置、12337处字段原位",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "完整复读StateSetSound/Effect/Visual和MotionWarpingRuntimeData四个真实对象，并按实际内嵌类型树定位12337处标量/字符串原字节。两个声音集合连接226/8状态，一个非零效果集合连接55状态；32次效果名引用全匹配效果归档。Visual的两个值未匹配，15个效果setId为0，缺口原样保留。",
+    "code": [
+      {
+        "language": "json",
+        "label": "真实对象、字段原位及各自关联范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"objects\": 4,\n  \"leaf_field_traces\": 12337,\n  \"set_link_counts\": {\n    \"StateSetSoundConfig\": {\n      \"matched\": 2\n    },\n    \"StateSetEffectConfig\": {\n      \"zero\": 15,\n      \"matched\": 1\n    },\n    \"StateSetVisualConfig\": {\n      \"unmatched\": 2\n    }\n  },\n  \"known_set_member_counts\": [\n    {\n      \"class\": \"StateSetSoundConfig\",\n      \"item\": 0,\n      \"set_hash\": 1228661203,\n      \"states\": 226\n    },\n    {\n      \"class\": \"StateSetSoundConfig\",\n      \"item\": 1,\n      \"set_hash\": 1698899533,\n      \"states\": 8\n    },\n    {\n      \"class\": \"StateSetEffectConfig\",\n      \"item\": 15,\n      \"set_hash\": 1060969106,\n      \"states\": 55\n    }\n  ],\n  \"effect_references\": 32,\n  \"different_effect_keys\": 26,\n  \"effect_archive_matches\": 32,\n  \"sound_events\": 2,\n  \"input_feedback_joins\": 2\n}"
+      },
+      {
+        "language": "python",
+        "label": "本项目字段追踪器，按原内嵌类型树读取；不是游戏方法",
+        "sourceKind": "project_source",
+        "content": "\"\"\"Trace four ordinary config shapes using their actual embedded type tree.\n\nStruct/array traversal and address notation are project tools. Primitive reads\ndelegate to the installed parser. No generated schema or game method invented.\n\"\"\"\nfrom pathlib import Path\nimport sys\n\nsys.path.insert(0, str(Path(__file__).parent / \"python\"))\nfrom UnityPy.helpers import TypeTreeHelper as tt\nfrom UnityPy.streams import EndianBinaryReader\n\n\ndef read_with_trace(obj, max_array=10000):\n    raw = obj.get_raw_data()\n    reader = EndianBinaryReader(raw, endian=\"<\")\n    config = tt.TypeTreeConfig(True, obj.assets_file, False)\n    trace, arrays, schema = [], [], []\n\n    def walk(node, path):\n        start = reader.Position\n        schema.append({\"path\": path, \"type\": node.m_Type, \"name\": node.m_Name, \"meta_flag\": node.m_MetaFlag})\n        if node.m_Type in tt.FUNCTION_READ_MAP:\n            value = tt.read_value(node, reader, config)\n            trace.append({\"path\": path, \"type\": node.m_Type, \"object_relative_offset\": start, \"end\": reader.Position,\n                          \"raw_hex\": raw[start:reader.Position].hex(), \"value\": str(value) if node.m_Type in (\"SInt64\", \"UInt64\", \"long long\", \"unsigned long long\") else value})\n            return value\n        if node.m_Children and node.m_Children[0].m_Type == \"Array\":\n            array = node.m_Children[0]\n            if len(array.m_Children) != 2:\n                raise ValueError(\"Unreviewed array tree\")\n            count = reader.read_int()\n            if not 0 <= count <= max_array:\n                raise ValueError(\"Array count outside trace bound\")\n            arrays.append({\"path\": path, \"object_relative_offset\": start, \"count\": count})\n            value = [walk(array.m_Children[1], f\"{path}[{i}]\") for i in range(count)]\n            aligned = tt.metaflag_is_aligned(node.m_MetaFlag) or tt.metaflag_is_aligned(array.m_MetaFlag)\n        else:\n            if node.m_Type in (\"ManagedReferencesRegistry\", \"ReferencedObject\", \"pair\") or not node.m_Children:\n                raise ValueError(\"Unsupported nonordinary trace node\")\n            value = {child.m_Name: walk(child, f\"{path}.{child.m_Name}\" if path else child.m_Name) for child in node.m_Children}\n            aligned = tt.metaflag_is_aligned(node.m_MetaFlag)\n        if aligned:\n            reader.align_stream()\n        if reader.Position > len(raw):\n            raise ValueError(\"Trace exceeded object\")\n        return value\n\n    tree = walk(obj.serialized_type.node, \"\")\n    if reader.Position != len(raw):\n        raise ValueError(\"Trace did not consume full object\")\n    if tree != obj.read_typetree(check_read=True):\n        raise ValueError(\"Trace differs from strict library object read\")\n    return tree, trace, arrays, schema\n"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15bb58",
+        "detail": "实际StateSetSoundConfig pathID=2197781511685136223，296字节，object SHA256=bf8c05acacdc004c257a50590cb74ce08bd3eed392968800ddf65267417aa23b；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15ac60",
+        "detail": "实际StateSetEffectConfig pathID=7477043277082411637，3828字节，object SHA256=4bb157f9769e96e57812e030cc03d7e9a0e54354dd4140e6de0c7d939f5fd914；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15bc80",
+        "detail": "实际StateSetVisualConfig pathID=-876540322546143694，96字节，object SHA256=7451d33fc786d09a2ccbf518f8f78d81dd69dbc066b8f0eb16c5641af57c847f；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x19d698",
+        "detail": "实际MotionWarpingRuntimeData pathID=8562471871579344345，56080字节，object SHA256=d5f1e3519bc05f301619c8a1e42f7e3527e73569ddec3cc73143a9103e52354f；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\native-objects.json",
+        "sha256": "85ed5a9a0ad5461edd55d372ae6045b0dde179865ec1d2ab58ce7b8f1bd11d65",
+        "detail": "完整实际树、12337字段路径/type/offset/hex及数组count原位"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\validation.json",
+        "sha256": "dfc6ca0337755993fc22dd42721c25095c3d3d68ace11b03be36542e72884a6b",
+        "detail": "4原对象复读、全部字段位、原关系和CLI集中核验"
+      }
+    ],
+    "relations": [
+      {
+        "label": "输入缓存到声音配置",
+        "target": "state-feedback-sound-chain"
+      },
+      {
+        "label": "效果集合与资源",
+        "target": "state-feedback-effect-links"
+      },
+      {
+        "label": "Visual未匹配项",
+        "target": "state-feedback-visual-gap"
+      },
+      {
+        "label": "运动校正矩阵",
+        "target": "motion-warp-data"
+      }
+    ],
+    "unknowns": [
+      "类型树/数据引用不等于消费者执行或状态变化触发。",
+      "字段值、时间名、事件名及运动区间均不自动提供攻击/无敌/振刀窗口。"
+    ]
+  },
+  {
+    "module": "状态反馈与运动校正",
+    "sources": [
+      {
+        "title": "状态反馈、字段原位和运动校正报告",
+        "url": "../state-feedback.md"
+      }
+    ],
+    "id": "state-feedback-sound-chain",
+    "title": "两个滑铲缓存状态 → 8状态声音集合 → move_scuff_long",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "CrossStateInputCache的item0/1 StateFrom=3372505573/1275979626，都是声音集合1698899533的8个成员之一；其配置事件名move_scuff_long按已核对的短ASCII原生哈希模型得到2122520017。另一个集合1228661203含226状态，事件gman_saw_attack_charge_idle_02得到2086396862，并保留ConditionType/TriggerWeaponType=114等条件，未简化为通用触发规则。",
+    "code": [
+      {
+        "language": "json",
+        "label": "两个真实缓存字段与原状态成员关系连接；不是调用边",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"cache_item\": 0,\n    \"cache_field\": \"StateFrom\",\n    \"state_hash\": 3372505573,\n    \"class\": \"StateSetSoundConfig\",\n    \"config_item\": 1,\n    \"set_hash\": 1698899533\n  },\n  {\n    \"cache_item\": 1,\n    \"cache_field\": \"StateFrom\",\n    \"state_hash\": 1275979626,\n    \"class\": \"StateSetSoundConfig\",\n    \"config_item\": 1,\n    \"set_hash\": 1698899533\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "两个集合的原值、数量和实际动画名样本",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"class\": \"StateSetSoundConfig\",\n    \"item\": 0,\n    \"field\": \"StateSet\",\n    \"raw_value\": 1228661203,\n    \"low32\": 1228661203,\n    \"zero_value\": false,\n    \"known_set\": true,\n    \"state_count\": 226,\n    \"motion_samples\": [\n      \"common_charge_down_to_land_01\",\n      \"common_charge_down_to_land_01_02\",\n      \"common_charge_down_to_land_01_03\",\n      \"common_charge_down_to_land_01_04\",\n      \"common_charge_down_to_land_01_05\",\n      \"common_charge_down_to_land_01_06\",\n      \"common_charge_down_to_land_01_07\",\n      \"common_charge_down_to_land_01_08\"\n    ]\n  },\n  {\n    \"class\": \"StateSetSoundConfig\",\n    \"item\": 1,\n    \"field\": \"StateSet\",\n    \"raw_value\": 1698899533,\n    \"low32\": 1698899533,\n    \"zero_value\": false,\n    \"known_set\": true,\n    \"state_count\": 8,\n    \"motion_samples\": [\n      \"common_sprint_slide_01\",\n      \"common_sprint_slide_02\",\n      \"common_sprint_slide_03\",\n      \"common_sprint_slide_04\",\n      \"common_sprint_slide_in_01\",\n      \"common_sprint_slide_in_02\",\n      \"common_sprint_slide_in_03\",\n      \"common_sprint_slide_in_04\"\n    ]\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "两条完整声音配置与32位名称ID模型结果",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 0,\n    \"event_name\": \"gman_saw_attack_charge_idle_02\",\n    \"event_id_short_ascii_model\": 2086396862,\n    \"set_hash\": 1228661203,\n    \"tree\": {\n      \"StateSet\": 1228661203,\n      \"PlayType\": 0,\n      \"SoundConditions\": [\n        {\n          \"ConditionType\": 2,\n          \"TriggerStateName\": \"\",\n          \"TriggerWeaponType\": 114,\n          \"CheckActionList\": [],\n          \"TriggerStateHash\": 0\n        }\n      ],\n      \"SoundParam\": {\n        \"type\": 0,\n        \"eventName\": \"gman_saw_attack_charge_idle_02\",\n        \"stateGroup\": \"\",\n        \"stateParam\": \"\",\n        \"switchGroup\": \"\",\n        \"switchParam\": \"\"\n      },\n      \"FadeOutTime\": 0.0,\n      \"EnableVoxelSwitch\": 0,\n      \"BodyPart\": 0,\n      \"EnableVoxelSwitchTick\": 0,\n      \"SupportTickVoxelSwitches\": [],\n      \"VoxelSwitchTickInternal\": 0.0\n    },\n    \"native_hash_rva\": \"0x76de0\"\n  },\n  {\n    \"item\": 1,\n    \"event_name\": \"move_scuff_long\",\n    \"event_id_short_ascii_model\": 2122520017,\n    \"set_hash\": 1698899533,\n    \"tree\": {\n      \"StateSet\": 1698899533,\n      \"PlayType\": 0,\n      \"SoundConditions\": [],\n      \"SoundParam\": {\n        \"type\": 0,\n        \"eventName\": \"move_scuff_long\",\n        \"stateGroup\": \"\",\n        \"stateParam\": \"\",\n        \"switchGroup\": \"material_general\",\n        \"switchParam\": \"ice\"\n      },\n      \"FadeOutTime\": 0.5,\n      \"EnableVoxelSwitch\": 1,\n      \"BodyPart\": 11,\n      \"EnableVoxelSwitchTick\": 1,\n      \"SupportTickVoxelSwitches\": [\n        {\n          \"paramName\": \"material_general\",\n          \"paramValue\": \"shuiyin\"\n        }\n      ],\n      \"VoxelSwitchTickInternal\": 0.30000001192092896\n    },\n    \"native_hash_rva\": \"0x76de0\"\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "事件名称的对象相对原位置；加CAB对象offset可定位字符串字段",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"path\": \"stateSetSounds[0].SoundParam.eventName\",\n    \"type\": \"string\",\n    \"object_relative_offset\": 92,\n    \"end\": 128,\n    \"raw_hex\": \"1e000000676d616e5f7361775f61747461636b5f6368617267655f69646c655f30320000\",\n    \"value\": \"gman_saw_attack_charge_idle_02\"\n  },\n  {\n    \"path\": \"stateSetSounds[1].SoundParam.eventName\",\n    \"type\": \"string\",\n    \"object_relative_offset\": 184,\n    \"end\": 204,\n    \"raw_hex\": \"0f0000006d6f76655f73637566665f6c6f6e6700\",\n    \"value\": \"move_scuff_long\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15bb58",
+        "detail": "实际StateSetSoundConfig pathID=2197781511685136223，296字节，object SHA256=bf8c05acacdc004c257a50590cb74ce08bd3eed392968800ddf65267417aa23b；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\set-links.json",
+        "sha256": "80231b01a105fd79a80336805223b8fc4198e21334f2071941ca136f64936d75",
+        "detail": "两个集合全成员与实际动画/名字"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\input-feedback-links.json",
+        "sha256": "f28476c7440c4db12ae211600274dc98f7c531132869c3777659b43f07afd8de",
+        "detail": "两个缓存状态的交集"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\sound-links.json",
+        "sha256": "8e7594c1520dcf57a565f03244e1984628261a3f8301d204bb77110f01a5b7ed",
+        "detail": "实际声音字段与有边界的名称ID结果"
+      }
+    ],
+    "relations": [
+      {
+        "label": "缓存State/Tag字段",
+        "target": "input-state-guard-links"
+      },
+      {
+        "label": "原生GetIDFromString反汇编",
+        "target": "audio-string-id"
+      },
+      {
+        "label": "PostEvent后续局部链",
+        "target": "audio-postevent-chain"
+      },
+      {
+        "label": "原声音配置研究",
+        "target": "audio-state-sounds"
+      }
+    ],
+    "unknowns": [
+      "状态成员关系与配置同值不能证明声音在进入/退出时触发，也不能证明缓存消费先后。",
+      "事件ID来自已有短ASCII模型及原生片段字节核验，当前没有运行PostEvent、查证bank加载或设备输出。",
+      "FadeOutTime、VoxelSwitchTickInternal及条件枚举原样保留，实际单位、过滤逻辑与调度函数尚未连接。"
+    ]
+  },
+  {
+    "module": "状态反馈与运动校正",
+    "sources": [
+      {
+        "title": "状态反馈、字段原位和运动校正报告",
+        "url": "../state-feedback.md"
+      }
+    ],
+    "id": "state-feedback-effect-links",
+    "title": "效果配置16项：32次资源连接与55状态水下集合",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "StateSetEffectConfig共16项。前15项setId=0，包含武器外观列表、材质动画和隐藏参数，不能硬接集合；末项setId=1060969106匹配55个水下状态，fxName水下通用气泡特效精确匹配归档键及underwater路径。全部32次fxName引用（26个不同键）都匹配效果归档；30项wrappedAnimName和实际延迟字段分别保留。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整16项身份/条件/分组；id不作为跨配置类的全局ID",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 0,\n    \"id\": 1000,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310344\n    ],\n    \"effect_count\": 0,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 1,\n    \"id\": 1001,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310446\n    ],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 2,\n    \"id\": 1002,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310257\n    ],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 3,\n    \"id\": 1003,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311610\n    ],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 4,\n    \"id\": 1004,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311527\n    ],\n    \"effect_count\": 2,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 5,\n    \"id\": 1005,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310044\n    ],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 1\n  },\n  {\n    \"item\": 6,\n    \"id\": 1006,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311546\n    ],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 7,\n    \"id\": 1007,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311547\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 8,\n    \"id\": 1008,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311548\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 9,\n    \"id\": 1009,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311824\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 10,\n    \"id\": 1010,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311825\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 11,\n    \"id\": 1011,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311549\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 12,\n    \"id\": 1012,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311550\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 13,\n    \"id\": 1013,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311825\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 14,\n    \"id\": 1014,\n    \"condition\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2311824\n    ],\n    \"effect_count\": 3,\n    \"mat_animation_count\": 2,\n    \"render_hide_count\": 0\n  },\n  {\n    \"item\": 15,\n    \"id\": 1015,\n    \"condition\": 0,\n    \"setId\": 1060969106,\n    \"weaponSkinList\": [],\n    \"effect_count\": 1,\n    \"mat_animation_count\": 0,\n    \"render_hide_count\": 0\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "水下实际集合全55成员、动画名字与精确效果记录",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"set\": {\n    \"class\": \"StateSetEffectConfig\",\n    \"item\": 15,\n    \"field\": \"setId\",\n    \"raw_value\": 1060969106,\n    \"low32\": 1060969106,\n    \"zero_value\": false,\n    \"known_set\": true,\n    \"state_hashes\": [\n      22054867,\n      25337020,\n      125462289,\n      173759995,\n      202779393,\n      278681204,\n      420973220,\n      526056542,\n      619091719,\n      666492254,\n      837236386,\n      1042455488,\n      1068999796,\n      1189086772,\n      1219532002,\n      1313369935,\n      1407297425,\n      1473456593,\n      1626776315,\n      1846590002,\n      1865418961,\n      1909101121,\n      1988471850,\n      1997575070,\n      2050074996,\n      2064718743,\n      2149505822,\n      2168351229,\n      2398667735,\n      2487208024,\n      2501868219,\n      2556024425,\n      2559298822,\n      2568942258,\n      2714972631,\n      2804664954,\n      2944639745,\n      3118287101,\n      3129082532,\n      3404265003,\n      3460756758,\n      3470424171,\n      3492608748,\n      3518612824,\n      3756611470,\n      3812161742,\n      3849686580,\n      3905143803,\n      3907074441,\n      3940214069,\n      3994665508,\n      4034146193,\n      4130953579,\n      4185507224,\n      4194300737\n    ],\n    \"named_states\": [\n      {\n        \"hash\": 22054867,\n        \"names\": [\n          \"dinner_underwater_shock_02\"\n        ]\n      },\n      {\n        \"hash\": 25337020,\n        \"names\": [\n          \"common_underwater_deadly_hurt_front_2\"\n        ]\n      },\n      {\n        \"hash\": 202779393,\n        \"names\": [\n          \"common_underwater_deadly_hurt_left_2\"\n        ]\n      },\n      {\n        \"hash\": 420973220,\n        \"names\": [\n          \"common_underwater_hurt_left_2\"\n        ]\n      },\n      {\n        \"hash\": 1042455488,\n        \"names\": [\n          \"common_underwater_hurt_front_1\"\n        ]\n      },\n      {\n        \"hash\": 1189086772,\n        \"names\": [\n          \"common_underwater_hurt_down_2\"\n        ]\n      },\n      {\n        \"hash\": 1219532002,\n        \"names\": [\n          \"common_underwater_hurt_right_2\"\n        ]\n      },\n      {\n        \"hash\": 1407297425,\n        \"names\": [\n          \"common_underwater_deadly_hurt_down_2\"\n        ]\n      },\n      {\n        \"hash\": 1473456593,\n        \"names\": [\n          \"common_underwater_hurt_up_1\"\n        ]\n      },\n      {\n        \"hash\": 1626776315,\n        \"names\": [\n          \"common_underwater_deadly_hurt_up_1\"\n        ]\n      },\n      {\n        \"hash\": 1865418961,\n        \"names\": [\n          \"common_underwater_hurt_back_1\"\n        ]\n      },\n      {\n        \"hash\": 1909101121,\n        \"names\": [\n          \"dinner_underwater_shock_back_02\"\n        ]\n      },\n      {\n        \"hash\": 1997575070,\n        \"names\": [\n          \"common_underwater_deadly_hurt_right_1\"\n        ]\n      },\n      {\n        \"hash\": 2050074996,\n        \"names\": [\n          \"common_underwater_deadly_hurt_back_1\"\n        ]\n      },\n      {\n        \"hash\": 2149505822,\n        \"names\": [\n          \"common_underwater_hurt_left_1\"\n        ]\n      },\n      {\n        \"hash\": 2501868219,\n        \"names\": [\n          \"common_underwater_deadly_hurt_left_1\"\n        ]\n      },\n      {\n        \"hash\": 2556024425,\n        \"names\": [\n          \"dinner_underwater_shock_01\"\n        ]\n      },\n      {\n        \"hash\": 2559298822,\n        \"names\": [\n          \"common_underwater_deadly_hurt_front_1\"\n        ]\n      },\n      {\n        \"hash\": 2804664954,\n        \"names\": [\n          \"common_underwater_hurt_front_2\"\n        ]\n      },\n      {\n        \"hash\": 3404265003,\n        \"names\": [\n          \"common_underwater_deadly_hurt_down_1\"\n        ]\n      },\n      {\n        \"hash\": 3460756758,\n        \"names\": [\n          \"dinner_underwater_jump_return_01\"\n        ]\n      },\n      {\n        \"hash\": 3470424171,\n        \"names\": [\n          \"common_underwater_hurt_up_2\"\n        ]\n      },\n      {\n        \"hash\": 3518612824,\n        \"names\": [\n          \"common_underwater_hurt_right_1\"\n        ]\n      },\n      {\n        \"hash\": 3756611470,\n        \"names\": [\n          \"common_underwater_hurt_down_1\"\n        ]\n      },\n      {\n        \"hash\": 3812161742,\n        \"names\": [\n          \"common_underwater_deadly_hurt_back_2\"\n        ]\n      },\n      {\n        \"hash\": 3905143803,\n        \"names\": [\n          \"dinner_underwater_shock_back_01\"\n        ]\n      },\n      {\n        \"hash\": 3994665508,\n        \"names\": [\n          \"common_underwater_deadly_hurt_right_2\"\n        ]\n      },\n      {\n        \"hash\": 4130953579,\n        \"names\": [\n          \"common_underwater_hurt_back_2\"\n        ]\n      },\n      {\n        \"hash\": 4185507224,\n        \"names\": [\n          \"dinner_underwater_shocked_01\"\n        ]\n      },\n      {\n        \"hash\": 4194300737,\n        \"names\": [\n          \"common_underwater_deadly_hurt_up_2\"\n        ]\n      }\n    ],\n    \"direct_motion_names\": [\n      \"common_underwater_deadly_hurt_back_1\",\n      \"common_underwater_deadly_hurt_back_2\",\n      \"common_underwater_deadly_hurt_back_3\",\n      \"common_underwater_deadly_hurt_back_4\",\n      \"common_underwater_deadly_hurt_down_1\",\n      \"common_underwater_deadly_hurt_down_2\",\n      \"common_underwater_deadly_hurt_down_3\",\n      \"common_underwater_deadly_hurt_down_4\",\n      \"common_underwater_deadly_hurt_front_1\",\n      \"common_underwater_deadly_hurt_front_2\",\n      \"common_underwater_deadly_hurt_front_3\",\n      \"common_underwater_deadly_hurt_front_4\",\n      \"common_underwater_deadly_hurt_left_1\",\n      \"common_underwater_deadly_hurt_left_2\",\n      \"common_underwater_deadly_hurt_left_3\",\n      \"common_underwater_deadly_hurt_left_4\",\n      \"common_underwater_deadly_hurt_right_1\",\n      \"common_underwater_deadly_hurt_right_2\",\n      \"common_underwater_deadly_hurt_right_3\",\n      \"common_underwater_deadly_hurt_right_4\",\n      \"common_underwater_deadly_hurt_up_1\",\n      \"common_underwater_deadly_hurt_up_2\",\n      \"common_underwater_deadly_hurt_up_3\",\n      \"common_underwater_deadly_hurt_up_4\",\n      \"common_underwater_hurt_back_1\",\n      \"common_underwater_hurt_back_2\",\n      \"common_underwater_hurt_back_3\",\n      \"common_underwater_hurt_back_4\",\n      \"common_underwater_hurt_down_1\",\n      \"common_underwater_hurt_down_2\",\n      \"common_underwater_hurt_down_3\",\n      \"common_underwater_hurt_down_4\",\n      \"common_underwater_hurt_front_1\",\n      \"common_underwater_hurt_front_2\",\n      \"common_underwater_hurt_front_3\",\n      \"common_underwater_hurt_front_4\",\n      \"common_underwater_hurt_left_1\",\n      \"common_underwater_hurt_left_2\",\n      \"common_underwater_hurt_left_3\",\n      \"common_underwater_hurt_left_4\",\n      \"common_underwater_hurt_right_1\",\n      \"common_underwater_hurt_right_2\",\n      \"common_underwater_hurt_right_3\",\n      \"common_underwater_hurt_right_4\",\n      \"common_underwater_hurt_up_1\",\n      \"common_underwater_hurt_up_2\",\n      \"common_underwater_hurt_up_3\",\n      \"common_underwater_hurt_up_4\",\n      \"common_underwater_jump_return_01\",\n      \"common_underwater_jump_return_01_battle\",\n      \"common_underwater_shock_01\",\n      \"common_underwater_shock_02\",\n      \"common_underwater_shock_back_01\",\n      \"common_underwater_shock_back_02\",\n      \"common_underwater_shocked_01\"\n    ]\n  },\n  \"effect\": {\n    \"item\": 15,\n    \"effect_item\": 0,\n    \"config_id\": 1015,\n    \"set_id\": 1060969106,\n    \"config\": {\n      \"fxName\": \"水下通用气泡特效\",\n      \"playType\": 2,\n      \"delayTime\": 0.0\n    },\n    \"archive\": {\n      \"ordinal\": 2169,\n      \"key\": \"水下通用气泡特效\",\n      \"key_value_offset\": 457321,\n      \"literal_path\": \"battle/_common/underwater/fx_sw_underwater_fast_up_dodge_qipao04\",\n      \"path_value_offset\": 457347,\n      \"record_value_offset\": 457314,\n      \"record_bytes\": 203,\n      \"record_sha256\": \"578da82d765a400ef009df8d26f70bb0f5f0209c907ba63915a75a441a179be2\",\n      \"resource_key_candidate\": \"battle/_common/underwater/fx_sw_underwater_fast_up_dodge_qipao04.prefab\",\n      \"resource_row\": null,\n      \"resource_path_rule\": \"assets/res/effect/ + casefold(literal_path + .prefab)\",\n      \"index_path_match\": {\n        \"offset\": \"0x13a0f50\",\n        \"prefix_offset\": \"0x13a0f4f\",\n        \"path\": \"assets/res/effect/battle/_common/underwater/fx_sw_underwater_fast_up_dodge_qipao04.prefab\"\n      }\n    }\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "前两项实际皮肤/材质/隐藏字段，setId=0含义未知，不当作已启用",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": 1000,\n    \"condition\": 1,\n    \"weaponTagStatus\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310344\n    ],\n    \"effectConfigs\": [],\n    \"matAnimConfigs\": [\n      {\n        \"effectType\": 1,\n        \"wrappedAnimName\": \"尼尔武器消失02\",\n        \"effectName\": \"\",\n        \"group\": 0,\n        \"duration\": 0.0,\n        \"timeMode\": 0,\n        \"delayTime\": 0.0\n      },\n      {\n        \"effectType\": 1,\n        \"wrappedAnimName\": \"尼尔武器亮边溶解出现\",\n        \"effectName\": \"\",\n        \"group\": 0,\n        \"duration\": 0.0,\n        \"timeMode\": 0,\n        \"delayTime\": 0.25999999046325684\n      }\n    ],\n    \"renderHideConfigs\": [\n      {\n        \"visibilityType\": 3,\n        \"visualPart\": 6,\n        \"hideTime\": 0.09000000357627869\n      }\n    ]\n  },\n  {\n    \"id\": 1001,\n    \"condition\": 1,\n    \"weaponTagStatus\": 1,\n    \"setId\": 0,\n    \"weaponSkinList\": [\n      2310446\n    ],\n    \"effectConfigs\": [\n      {\n        \"fxName\": \"尼尔阔刀粒子特效\",\n        \"playType\": 0,\n        \"delayTime\": 0.6000000238418579\n      }\n    ],\n    \"matAnimConfigs\": [\n      {\n        \"effectType\": 1,\n        \"wrappedAnimName\": \"尼尔武器消失02\",\n        \"effectName\": \"\",\n        \"group\": 0,\n        \"duration\": 0.0,\n        \"timeMode\": 0,\n        \"delayTime\": 0.0\n      },\n      {\n        \"effectType\": 1,\n        \"wrappedAnimName\": \"尼尔武器亮边溶解出现\",\n        \"effectName\": \"\",\n        \"group\": 0,\n        \"duration\": 0.0,\n        \"timeMode\": 0,\n        \"delayTime\": 0.4000000059604645\n      }\n    ],\n    \"renderHideConfigs\": [\n      {\n        \"visibilityType\": 3,\n        \"visualPart\": 6,\n        \"hideTime\": 0.09000000357627869\n      }\n    ]\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "32条实际资源连接；两个手部键可能同路径，不强制一对一",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 1,\n    \"fxName\": \"尼尔阔刀粒子特效\",\n    \"literal_path\": \"battle/weapon/blade/fx_wp_blade_baizhiyueding_01\",\n    \"record_value_offset\": 144619\n  },\n  {\n    \"item\": 2,\n    \"fxName\": \"尼尔长枪粒子特效\",\n    \"literal_path\": \"battle/weapon/spear/fx_wp_spear_silingshizhanshuqiang_01\",\n    \"record_value_offset\": 145616\n  },\n  {\n    \"item\": 3,\n    \"fxName\": \"尼尔斩马刀粒子特效\",\n    \"literal_path\": \"battle/weapon/saber/fx_wp_saber_sanshi_01\",\n    \"record_value_offset\": 145816\n  },\n  {\n    \"item\": 4,\n    \"fxName\": \"尼尔双刀左粒子特效\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_wp_twinblades_kainingzhiren_01\",\n    \"record_value_offset\": 146007\n  },\n  {\n    \"item\": 4,\n    \"fxName\": \"尼尔双刀右粒子特效\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_wp_twinblades_kainingzhiren_01\",\n    \"record_value_offset\": 146215\n  },\n  {\n    \"item\": 5,\n    \"fxName\": \"尼尔长剑粒子特效\",\n    \"literal_path\": \"battle/weapon/sword/fx_wp_sword_yuechu_01\",\n    \"record_value_offset\": 145431\n  },\n  {\n    \"item\": 6,\n    \"fxName\": \"十字双刀红皮LV1粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi01_sparks\",\n    \"record_value_offset\": 261863\n  },\n  {\n    \"item\": 7,\n    \"fxName\": \"十字双刀红皮LV2粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi02_sparks\",\n    \"record_value_offset\": 262078\n  },\n  {\n    \"item\": 7,\n    \"fxName\": \"十字双刀红皮LV2左手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi02_sparks02\",\n    \"record_value_offset\": 262508\n  },\n  {\n    \"item\": 7,\n    \"fxName\": \"十字双刀红皮LV2右手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi02_sparks02\",\n    \"record_value_offset\": 262737\n  },\n  {\n    \"item\": 8,\n    \"fxName\": \"十字双刀红皮LV3粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks\",\n    \"record_value_offset\": 262293\n  },\n  {\n    \"item\": 8,\n    \"fxName\": \"十字双刀红皮LV3左手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 262966\n  },\n  {\n    \"item\": 8,\n    \"fxName\": \"十字双刀红皮LV3右手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 263195\n  },\n  {\n    \"item\": 9,\n    \"fxName\": \"十字双刀红皮LV3粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks\",\n    \"record_value_offset\": 262293\n  },\n  {\n    \"item\": 9,\n    \"fxName\": \"十字双刀红皮LV3左手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 262966\n  },\n  {\n    \"item\": 9,\n    \"fxName\": \"十字双刀红皮LV3右手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 263195\n  },\n  {\n    \"item\": 10,\n    \"fxName\": \"十字双刀红皮LV3粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks\",\n    \"record_value_offset\": 262293\n  },\n  {\n    \"item\": 10,\n    \"fxName\": \"十字双刀红皮LV3左手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 262966\n  },\n  {\n    \"item\": 10,\n    \"fxName\": \"十字双刀红皮LV3右手粒子\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi03_sparks02\",\n    \"record_value_offset\": 263195\n  },\n  {\n    \"item\": 11,\n    \"fxName\": \"十字双刀红皮LV3粒子红色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi04_sparks\",\n    \"record_value_offset\": 294382\n  },\n  {\n    \"item\": 11,\n    \"fxName\": \"十字双刀红皮LV3左手粒子红色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi04_sparks02\",\n    \"record_value_offset\": 294836\n  },\n  {\n    \"item\": 11,\n    \"fxName\": \"十字双刀红皮LV3右手粒子红色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi04_sparks02\",\n    \"record_value_offset\": 295077\n  },\n  {\n    \"item\": 12,\n    \"fxName\": \"十字双刀红皮LV3粒子粉色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi05_sparks\",\n    \"record_value_offset\": 294609\n  },\n  {\n    \"item\": 12,\n    \"fxName\": \"十字双刀红皮LV3左手粒子粉色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi05_sparks02\",\n    \"record_value_offset\": 295318\n  },\n  {\n    \"item\": 12,\n    \"fxName\": \"十字双刀红皮LV3右手粒子粉色\",\n    \"literal_path\": \"battle/weapon/twinblades/fx_weapon_twinblades_shengshizi05_sparks02\",\n    \"record_value_offset\": 295559\n  },\n  {\n    \"item\": 13,\n    \"fxName\": \"吉他双戟1阶出现消失粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita_sparks\",\n    \"record_value_offset\": 297376\n  },\n  {\n    \"item\": 13,\n    \"fxName\": \"吉他双戟1阶左手粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita_sparks02\",\n    \"record_value_offset\": 296310\n  },\n  {\n    \"item\": 13,\n    \"fxName\": \"吉他双戟1阶右手粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita_sparks02\",\n    \"record_value_offset\": 296520\n  },\n  {\n    \"item\": 14,\n    \"fxName\": \"吉他双戟2阶出现消失粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita01_sparks\",\n    \"record_value_offset\": 296730\n  },\n  {\n    \"item\": 14,\n    \"fxName\": \"吉他双戟2阶左手粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita01_sparks02\",\n    \"record_value_offset\": 296952\n  },\n  {\n    \"item\": 14,\n    \"fxName\": \"吉他双戟2阶右手粒子\",\n    \"literal_path\": \"fashion/weapon/dualhalberd/fx_wp_dualhalberd_jita01_sparks02\",\n    \"record_value_offset\": 297164\n  },\n  {\n    \"item\": 15,\n    \"fxName\": \"水下通用气泡特效\",\n    \"literal_path\": \"battle/_common/underwater/fx_sw_underwater_fast_up_dodge_qipao04\",\n    \"record_value_offset\": 457314\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15ac60",
+        "detail": "实际StateSetEffectConfig pathID=7477043277082411637，3828字节，object SHA256=4bb157f9769e96e57812e030cc03d7e9a0e54354dd4140e6de0c7d939f5fd914；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\effect-links.json",
+        "sha256": "60e53f3524b2def24675b564df6d225f7009f3d4d73bbbd7a6a263e9a59e19db",
+        "detail": "32条完整config与原效果归档记录/offset/hash"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\set-links.json",
+        "sha256": "80231b01a105fd79a80336805223b8fc4198e21334f2071941ca136f64936d75",
+        "detail": "非零集合与原始55状态关系独立核对"
+      }
+    ],
+    "relations": [
+      {
+        "label": "效果归档与原表现数据链",
+        "target": "shock-action-data-chain"
+      },
+      {
+        "label": "全量状态/标签名称",
+        "target": "animation-state-tag-names"
+      }
+    ],
+    "unknowns": [
+      "setId=0、condition、weaponTagStatus及playType枚举的消费者/启用逻辑仍未知。",
+      "wrappedAnimName不等于fxName，材质动画读取与呈现函数未恢复；delayTime/hideTime不改称战斗有效窗口。",
+      "配置ID1000等值按类型命名空间记录，不因其他配置出现相同数字就自动关联。",
+      "本轮连接的是效果归档原位及索引路径，没有为32项新解包预制体或验证粒子播放。"
+    ]
+  },
+  {
+    "module": "状态反馈与运动校正",
+    "sources": [
+      {
+        "title": "状态反馈、字段原位和运动校正报告",
+        "url": "../state-feedback.md"
+      }
+    ],
+    "id": "state-feedback-visual-gap",
+    "title": "Visual配置两个stateSet未匹配：保留原字段与缺口",
+    "kind": "research_gap",
+    "status": "unknown",
+    "summary": "实际StateSetVisualConfig有两项stateSet：167044934与-144039886（low32=4150927410），均不在2327个已重建集合定义中。字段实际是motRadiusScaler、sepRadiusScaler、sepDisScaler、simWeightScaler，不能仅凭类名解释为渲染效果、碰撞半径或可用性能开关。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整实际Visual配置；无猜测的集合映射",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": \"0\"\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": \"-2699760472783236485\"\n  },\n  \"m_Name\": \"StateSetVisualConfig\",\n  \"visualConfigs\": [\n    {\n      \"stateSet\": 167044934,\n      \"motRadiusScaler\": 0.5,\n      \"sepRadiusScaler\": 0.6000000238418579,\n      \"sepDisScaler\": 0.6000000238418579,\n      \"simWeightScaler\": 1.0\n    },\n    {\n      \"stateSet\": -144039886,\n      \"motRadiusScaler\": 2.0,\n      \"sepRadiusScaler\": 2.0,\n      \"sepDisScaler\": 2.0,\n      \"simWeightScaler\": 1.0\n    }\n  ]\n}"
+      },
+      {
+        "language": "json",
+        "label": "两个非零未匹配项均保持known_set=false、state_hashes=null",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"class\": \"StateSetVisualConfig\",\n    \"item\": 0,\n    \"field\": \"stateSet\",\n    \"raw_value\": 167044934,\n    \"low32\": 167044934,\n    \"zero_value\": false,\n    \"known_set\": false,\n    \"state_hashes\": null,\n    \"named_states\": [],\n    \"direct_motion_names\": []\n  },\n  {\n    \"class\": \"StateSetVisualConfig\",\n    \"item\": 1,\n    \"field\": \"stateSet\",\n    \"raw_value\": -144039886,\n    \"low32\": 4150927410,\n    \"zero_value\": false,\n    \"known_set\": false,\n    \"state_hashes\": null,\n    \"named_states\": [],\n    \"direct_motion_names\": []\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15bc80",
+        "detail": "实际StateSetVisualConfig pathID=-876540322546143694，96字节，object SHA256=7451d33fc786d09a2ccbf518f8f78d81dd69dbc066b8f0eb16c5641af57c847f；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\set-links.json",
+        "sha256": "80231b01a105fd79a80336805223b8fc4198e21334f2071941ca136f64936d75",
+        "detail": "非零值与原集合定义全量比较，无强行补齐"
+      }
+    ],
+    "relations": [
+      {
+        "label": "已取得的集合原始定义",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "完整对象与字节地址",
+        "target": "state-feedback-scope"
+      }
+    ],
+    "unknowns": [
+      "可能的其他数据域、生成版本、加载开关和实际消费者均未确认；不选择其中一种当作结论。",
+      "Scalar字段的对象、坐标、单位及应用公式尚未恢复，不拿静态值实施游戏调参。"
+    ]
+  },
+  {
+    "module": "状态反馈与运动校正",
+    "sources": [
+      {
+        "title": "状态反馈、字段原位和运动校正报告",
+        "url": "../state-feedback.md"
+      }
+    ],
+    "id": "motion-warp-data",
+    "title": "运动校正数据：178个动画 × 6个bodySize的完整1068记录",
+    "kind": "data_relation",
+    "status": "inferred",
+    "signature": "state_feedback_probe.py --clip-name NAME [--body-size INT] — 本项目静态配置查询",
+    "summary": "1068条(clipHash,bodySize)键无重复，严格覆盖178动画×6种bodySize，64位ID均匹配动画字典非零字段组。每动画的startTime/endTime、totalRotationY、MatchBones在六种body间相同，totalOffset逐位均非全同，12组MatchBonePos有区别。命名含101 male、69 female、8 zombie；8个dodge均为ceiling_dodge，不能推广成地面闪避/振刀窗口。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整矩阵、相等/不同字段及命名范围；关键字次数不冒充运行类型",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"records\": 1068,\n  \"different_clip_ids\": 178,\n  \"animation_matches\": 1068,\n  \"body_size_counts\": {\n    \"90001\": 178,\n    \"90005\": 178,\n    \"90006\": 178,\n    \"91001\": 178,\n    \"91002\": 178,\n    \"91004\": 178\n  },\n  \"clip_body_pairs_unique\": true,\n  \"six_body_groups\": 178,\n  \"per_field_equal_group_counts\": {\n    \"startTime\": 178,\n    \"endTime\": 178,\n    \"totalOffset\": 0,\n    \"totalRotationY\": 178,\n    \"MatchBones\": 178,\n    \"MatchBonePos\": 166\n  },\n  \"name_prefix_groups\": {\n    \"zombie\": 8,\n    \"male\": 101,\n    \"female\": 69\n  },\n  \"name_keyword_counts\": {\n    \"attack\": 0,\n    \"dodge\": 8,\n    \"shock\": 0,\n    \"parry\": 0,\n    \"hurt\": 0,\n    \"wall\": 73,\n    \"beam\": 28,\n    \"climb\": 42\n  },\n  \"with_match_bones\": 72,\n  \"start_min\": 0.0,\n  \"end_max\": 1.961606502532959\n}"
+      },
+      {
+        "language": "json",
+        "label": "同一ceiling dodge在两种bodySize的实际配置：运动区间单位及算法未确认",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 44,\n    \"raw_signed_clip_hash\": \"3923182694325812085\",\n    \"clip_hash_uint64\": \"3923182694325812085\",\n    \"body_size\": 90001,\n    \"animation\": {\n      \"id\": \"3923182694325812085\",\n      \"name\": \"male_unarmed_ceiling_dodge_front_01\",\n      \"value_offset\": 4568624,\n      \"record_sha256\": \"72e416ea6904d3041cf6718586c30ff9144cf4bb0ffdae2998c99af0e6d32cce\"\n    },\n    \"nonzero_archive_f3\": true,\n    \"config\": {\n      \"clipHash\": \"3923182694325812085\",\n      \"bodySize\": 90001,\n      \"startTime\": 0.25,\n      \"endTime\": 0.5800000429153442,\n      \"totalOffset\": {\n        \"x\": 4.5593196773552336e-07,\n        \"y\": -0.05137354135513306,\n        \"z\": 1.7119956016540527\n      },\n      \"totalRotationY\": 0.0,\n      \"MatchBones\": [],\n      \"MatchBonePos\": {\n        \"x\": 0.0,\n        \"y\": 0.0,\n        \"z\": 0.0\n      }\n    }\n  },\n  {\n    \"item\": 222,\n    \"raw_signed_clip_hash\": \"3923182694325812085\",\n    \"clip_hash_uint64\": \"3923182694325812085\",\n    \"body_size\": 90005,\n    \"animation\": {\n      \"id\": \"3923182694325812085\",\n      \"name\": \"male_unarmed_ceiling_dodge_front_01\",\n      \"value_offset\": 4568624,\n      \"record_sha256\": \"72e416ea6904d3041cf6718586c30ff9144cf4bb0ffdae2998c99af0e6d32cce\"\n    },\n    \"nonzero_archive_f3\": true,\n    \"config\": {\n      \"clipHash\": \"3923182694325812085\",\n      \"bodySize\": 90005,\n      \"startTime\": 0.25,\n      \"endTime\": 0.5800000429153442,\n      \"totalOffset\": {\n        \"x\": 4.5593188247039507e-07,\n        \"y\": -0.05137352645397186,\n        \"z\": 1.7119951248168945\n      },\n      \"totalRotationY\": 0.0,\n      \"MatchBones\": [],\n      \"MatchBonePos\": {\n        \"x\": 0.0,\n        \"y\": 0.0,\n        \"z\": 0.0\n      }\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "该实际记录的全部字段原位/原hex；clipHash以字符串保精度",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"path\": \"allData[44].clipHash\",\n    \"type\": \"SInt64\",\n    \"object_relative_offset\": 2432,\n    \"end\": 2440,\n    \"raw_hex\": \"75fb3fe4dff17136\",\n    \"value\": \"3923182694325812085\"\n  },\n  {\n    \"path\": \"allData[44].bodySize\",\n    \"type\": \"int\",\n    \"object_relative_offset\": 2440,\n    \"end\": 2444,\n    \"raw_hex\": \"915f0100\",\n    \"value\": 90001\n  },\n  {\n    \"path\": \"allData[44].startTime\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2444,\n    \"end\": 2448,\n    \"raw_hex\": \"0000803e\",\n    \"value\": 0.25\n  },\n  {\n    \"path\": \"allData[44].endTime\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2448,\n    \"end\": 2452,\n    \"raw_hex\": \"e27a143f\",\n    \"value\": 0.5800000429153442\n  },\n  {\n    \"path\": \"allData[44].totalOffset.x\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2452,\n    \"end\": 2456,\n    \"raw_hex\": \"d0c6f434\",\n    \"value\": 4.5593196773552336e-07\n  },\n  {\n    \"path\": \"allData[44].totalOffset.y\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2456,\n    \"end\": 2460,\n    \"raw_hex\": \"106d52bd\",\n    \"value\": -0.05137354135513306\n  },\n  {\n    \"path\": \"allData[44].totalOffset.z\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2460,\n    \"end\": 2464,\n    \"raw_hex\": \"ac22db3f\",\n    \"value\": 1.7119956016540527\n  },\n  {\n    \"path\": \"allData[44].totalRotationY\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2464,\n    \"end\": 2468,\n    \"raw_hex\": \"00000000\",\n    \"value\": 0.0\n  },\n  {\n    \"path\": \"allData[44].MatchBonePos.x\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2472,\n    \"end\": 2476,\n    \"raw_hex\": \"00000000\",\n    \"value\": 0.0\n  },\n  {\n    \"path\": \"allData[44].MatchBonePos.y\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2476,\n    \"end\": 2480,\n    \"raw_hex\": \"00000000\",\n    \"value\": 0.0\n  },\n  {\n    \"path\": \"allData[44].MatchBonePos.z\",\n    \"type\": \"float\",\n    \"object_relative_offset\": 2480,\n    \"end\": 2484,\n    \"raw_hex\": \"00000000\",\n    \"value\": 0.0\n  }\n]"
+      },
+      {
+        "language": "powershell",
+        "label": "只读查询静态运动校正数据",
+        "sourceKind": "project_source",
+        "content": "python -X utf8 tools/game-research/state_feedback_probe.py --clip-name male_unarmed_ceiling_dodge_front_01 --body-size 90001"
+      },
+      {
+        "language": "json",
+        "label": "无body/指定body/不存在body三种CLI查询，分别6/1/0条",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"clip_name\": \"male_unarmed_ceiling_dodge_front_01\",\n    \"body_size\": null,\n    \"matches\": 6\n  },\n  {\n    \"clip_name\": \"male_unarmed_ceiling_dodge_front_01\",\n    \"body_size\": 90001,\n    \"matches\": 1\n  },\n  {\n    \"clip_name\": \"male_unarmed_ceiling_dodge_front_01\",\n    \"body_size\": 1,\n    \"matches\": 0\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x19d698",
+        "detail": "实际MotionWarpingRuntimeData pathID=8562471871579344345，56080字节，object SHA256=d5f1e3519bc05f301619c8a1e42f7e3527e73569ddec3cc73143a9103e52354f；字段相对位置加该CAB offset即为CAB字段地址。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\motion-warp-links.json",
+        "sha256": "f2889114e1dd4ab6e8b25a15c155d18a85877fd32ad0095d42a2c10d0af8abfa",
+        "detail": "全1068个实际配置、int64原位和动画记录offset/hash"
+      },
+      {
+        "path": "artifacts\\game-research\\state-feedback\\motion-warp-groups.json",
+        "sha256": "760f6fd80b65bb15aa069cca426026e7250314aaa93b57d16c0a660e11b85658",
+        "detail": "178个完整六体型键组和逐字段等价核对"
+      }
+    ],
+    "relations": [
+      {
+        "label": "两组动画ID的原始区别",
+        "target": "animation-id-domains"
+      },
+      {
+        "label": "另一个动态转换姿态配置",
+        "target": "dynamic-transition-config-links"
+      },
+      {
+        "label": "状态转换匿名字段限制",
+        "target": "transition-wire-fields"
+      }
+    ],
+    "unknowns": [
+      "startTime/endTime是运动校正配置名，未取得实际时间单位、消费公式或分支；不计算或宣称攻击/无敌/振刀窗口。",
+      "bodySize编号、MatchBones整数、位置/旋转坐标空间和单位未命名；不从近似差值补造体型缩放公式。",
+      "名称主要涉及wall/beam/climb，8个ceiling dodge是特定命名样本；178动画不是全游戏动作。",
+      "配置与动态转换各自有原字段，尚未证明两者的调用顺序、混合算法或联网确认关系。"
+    ]
+  }
+]

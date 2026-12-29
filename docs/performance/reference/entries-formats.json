@@ -1,0 +1,122 @@
+[
+  {
+    "id": "format-unity-serialized-files",
+    "title": "Unity SerializedFile：版本、对象表与类型树覆盖",
+    "kind": "format",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "五个普通根级资源共 24608 个对象，自报 Unity 2019.4.41f2、序列化格式 21，全部关闭内嵌类型树。两个已解出的 CAB 同为该版本，但保留内嵌类型树；因此能够继续读取配置字段。解析器版本为局部安装的 UnityPy 1.25.2。",
+    "signature": "SerializedFile -> object(path_id, class_id, byte_start, byte_size, serialized_type)",
+    "relations": [
+      {"label": "严格读取方法", "target": "format-structured-probe", "note": "本项目探测脚本根据内嵌类型树覆盖选择完整读取或标准对象头。"},
+      {"label": "游戏配置 CAB", "target": "format-gameplay-cab", "note": "派生 CAB 的完整对象边界和类型树实际通过读取。"},
+      {"label": "二进制配置 TextAsset", "target": "format-config-textassets", "note": "TextAsset 容器字段可读不代表内部配置 schema 已恢复。"}
+    ],
+    "evidence": [
+      {"path": "artifacts/game-research/combat-structured/summary.json", "detail": "文件版本、对象类型计数、内嵌类型树开关、解析覆盖和源文件指纹。"},
+      {"path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/globalgamemanagers", "sha256": "4bece6d680584803bde35438864ce020eec63d901006ca1b729895f4903c1e49", "detail": "22 对象；InputManager 的 254 个轴按标准 Unity 类型完整读取。"},
+      {"path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/globalgamemanagers.assets", "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2", "detail": "22995 对象，包括 22878 MonoScript 和 7 MonoBehaviour。"}
+    ],
+    "unknowns": ["标准资源对象头不包含被剥离的自定义 MonoBehaviour 字段。", "内嵌版本字符串不等于恢复了开发者完整 Unity 源码或补丁历史。"],
+    "researchNotes": ["全部输入文件在读取前后核对大小、mtime 和 SHA256；未修改原始资源。", "资源 pathID 是有符号 64 位整数；在 JavaScript 关联时须保留十进制字符串，避免 Number 精度损失。"],
+    "sources": [{"title": "UnityPy 官方 MonoBehaviour 说明", "url": "https://github.com/K0lb3/UnityPy/blob/master/README.md#monobehaviour"}]
+  },
+  {
+    "id": "format-structured-probe",
+    "title": "structured_probe.py：严格对象读取与证据保存",
+    "kind": "function",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "本项目的只读探测函数加载指定 SerializedFile，对有类型树的对象严格消费全部字节。无自定义类型树的 MonoBehaviour 只读标准头；失败和不足消费保留为失败，不用名称补造字段。该函数是研究工具代码，不是游戏函数。",
+    "signature": "probe_file(path: pathlib.Path, unitypy) -> dict",
+    "code": [
+      {"language": "python", "label": "本项目严格完整消费调用的实际源码", "sourceKind": "project_source", "content": "# check_read=True 保证没有把标准头误标成完整对象解析。\ntree = obj.read_typetree(check_read=True)"},
+      {"language": "python", "label": "本项目 TextAsset 字节还原摘录", "sourceKind": "project_source", "content": "payload = tree.get(\"m_Script\", b\"\")\nif isinstance(payload, str):\n    payload = payload.encode(\"utf-8\", \"surrogateescape\")"}
+    ],
+    "relations": [{"label": "脚本指针关联", "target": "format-monobehaviour-script-reference", "note": "通过 m_Script 的 FileID/PathID 关联已读取对象，不执行任何 DLL。"}],
+    "evidence": [
+      {"path": "tools/game-research/structured_probe.py", "detail": "probe_file、summarize、write_json；输出固定到 ignored combat-structured。--input 指定已解出的 CAB，--extend 保留前次报告，--summarize-only 只处理已保存结构。"},
+      {"path": "artifacts/game-research/combat-structured/structured-probe.json", "detail": "逐对象 pathID、类型、字节偏移/长度、完整/标准头/失败状态。JSON 原子替换并保留 surrogateescape 字节。"}
+    ],
+    "unknowns": ["未加载游戏 DLL、未使用 IL2CPP 类型生成器，也未恢复游戏方法体。", "部分对象严格读取后消费字节不足；类型树、版本扩展或解析器兼容性等原因尚待核验，不关闭严格字节检查以把部分读取包装为完整结果。"],
+    "researchNotes": ["运行：python tools/game-research/structured_probe.py；已有结构摘要：追加 --summarize-only。", "局部依赖 tools/game-research/python 已忽略；不会修改全局 Python 环境。"],
+    "sources": [{"title": "UnityPy ObjectReader 实现", "url": "https://github.com/K0lb3/UnityPy/blob/master/UnityPy/files/ObjectReader.py"}]
+  },
+  {
+    "id": "format-monobehaviour-script-reference",
+    "title": "MonoBehaviour → MonoScript：精确引用与代码边界",
+    "kind": "struct",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "m_Script 是 FileID:int32 与 PathID:int64 的 PPtr。FileID=0 指当前 SerializedFile；其他 FileID 按外部文件表关联。本次根级资源 429 个 MonoBehaviour 中，428 个脚本引用能在已选资源内解析。MonoScript 提供类名/命名空间/程序集元数据，不提供方法体。",
+    "signature": "PPtr<MonoScript> { int m_FileID; SInt64 m_PathID; }",
+    "code": [{"language": "text", "label": "从实际类型树导出的指针结构", "sourceKind": "raw_excerpt", "content": "PPtr<MonoScript> m_Script\n  int m_FileID\n  SInt64 m_PathID"}],
+    "relations": [
+      {"label": "输入配置对象", "target": "combat-input-config", "note": "已观察到 DeviceInputConfig 的脚本引用及字段。"},
+      {"label": "输入队列配置", "target": "combat-action-break-queue", "note": "已观察到 ActionBreakQueueConfig 的脚本引用；尚不构成执行调用链。"},
+      {"label": "跨状态缓存配置", "target": "combat-cross-state-input-cache", "note": "已观察到 CrossStateInputCacheConfig 的引用及类型树。"}
+    ],
+    "evidence": [
+      {"path": "artifacts/game-research/combat-structured/monobehaviour-script-links.json", "detail": "逐实例关联原始 FileID/PathID、文件名、脚本元数据与解析覆盖。"},
+      {"path": "artifacts/game-research/combat-structured/globalgamemanagers.assets.8873.MonoScript.json", "detail": "BlockParryAgent，pathID 8873，Assembly-CSharp.dll；类引用元数据，不是振刀方法体。"},
+      {"path": "artifacts/game-research/combat-structured/globalgamemanagers.assets.878.MonoScript.json", "detail": "Gen_ComboConfig_BinaryReader，pathID 878，XlsCode.dll；未取得其函数实现。"}
+    ],
+    "unknowns": ["资源对象引用不是函数调用边；不能据此宣称某函数调用另一函数。", "根级五文件没有重点振刀/蓄力类的序列化实例，不表示运行时不会创建它们。"]
+  },
+  {
+    "id": "format-gameplay-cab",
+    "title": "gameplayconfig CAB：内嵌字段、偏移与严格覆盖",
+    "kind": "asset",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "从 a89c86ec6df2a5d1 容器审计解出的 CAB-51bb… 包含 1184 对象：872 MonoBehaviour、114 MonoScript、197 Texture2D、1 AssetBundle。869 个 MonoBehaviour 完整读出内嵌字段，3 个因消费长度不足保留失败。已保存全部完整 MonoBehaviour 的 JSON 与类型树。",
+    "relations": [
+      {"label": "输入队列字段", "target": "combat-action-break-queue", "note": "pathID 8322858256506176295，CAB 内偏移 590624，长度 252。"},
+      {"label": "跨状态缓存字段", "target": "combat-cross-state-input-cache", "note": "pathID 901337601927478837，偏移 1586576，长度 768。"},
+      {"label": "设备输入配置", "target": "combat-input-config", "note": "pathID -4900778118229796970，偏移 1093696，长度 1172。"}
+    ],
+    "code": [{"language": "text", "label": "类型树简写（[] 表示数组，不是游戏源码）", "sourceKind": "pseudocode", "content": "UInt8 DiffAttackShockEnable\nfloat NewQuickShockKeyInterval\nfloat JumpQuickShockInterval\nInputQueueItem[] InputQueueItemList\n  SInt64 motionInput\n  float motionInterval\n  SInt64[] comboInputQueue\n  float comboInterval\n  SInt64 shockBreaktype\nfloat comboInputInterval"}],
+    "evidence": [
+      {"path": "artifacts/game-research/combat/a89c86ec6df2a5d1/CAB-51bb9f485c2ef7121c1548b6fc4e670b", "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d", "detail": "由已审计容器解出的派生文件；原游戏文件未改。这里偏移均相对派生 CAB，不是 DLL RVA。"},
+      {"path": "artifacts/game-research/combat/a89c86ec6df2a5d1/block-audit.json", "detail": "原始容器指纹、AppRes 路径对应、逐块长度和 padding 核验。"},
+      {"path": "artifacts/game-research/combat-structured/CAB-51bb9f485c2ef7121c1548b6fc4e670b.8322858256506176295.MonoBehaviour.typetree.txt", "offset": "590624", "detail": "252 字节对象严格消费通过；类型树有 float，但没有时间单位声明。"}
+    ],
+    "unknowns": ["NewQuickShockKeyInterval=60、comboInputInterval≈0.2、KeepCacheMaxTime≈0.6 等是配置值；单位及调用分支未由使用代码确认。", "不能把输入缓存/按键组合配置等同振刀有效帧或闪避无敌帧。", "3 个对象实际读取不足：528/192、21584/19400、2284/1256 字节；未声称它们完整解析。"],
+    "researchNotes": ["ui_preview_hit_damage_config 字段主要为命中数字 UI、字体材质和图标，未当作碰撞/伤害判定证据。", "AssetBundle 的路径到 PPtr 容器结构另有完整 JSON，可与 AppRes 索引交叉核对。"]
+  },
+  {
+    "id": "format-config-textassets",
+    "title": "proto 配置 CAB：112 个二进制 TextAsset",
+    "kind": "format",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "CAB-efdb… 包含 112 TextAsset 和 1 AssetBundle，全部按内嵌类型树严格读出。TextAsset 只有 m_Name/m_Script 两个容器字段，内部是二进制配置；已无损导出 payload 并记录长度、SHA256、前缀。尚未将其认定为网络协议或游戏源码。",
+    "signature": "TextAsset serialized fields: string m_Name, string m_Script",
+    "relations": [{"label": "字节还原方法", "target": "format-structured-probe", "note": "使用 UTF-8 surrogateescape 的逆转换保持原始二进制字节。"}],
+    "evidence": [
+      {"path": "artifacts/game-research/combat/878e0777f8c80044/CAB-efdb126b4a7eec83c6e1a3ae29cb9051", "sha256": "61bc61aee8d9b37759d422f01d9f5b3cb0252000b83388e78c6d69f6bbc14d1e", "detail": "派生 CAB，自报 Unity 2019.4.41f2，serialized v21，enable_type_tree=true。"},
+      {"path": "artifacts/game-research/combat-structured/CAB-efdb126b4a7eec83c6e1a3ae29cb9051.-9203225413143831933.TextAsset.bin", "detail": "game_movement_config，payload 652 字节；pathID -9203225413143831933。"},
+      {"path": "artifacts/game-research/combat-structured/summary.json", "detail": "text_assets 保存 112 个配置名称、pathID、容器字节长度与 payload 原件指纹。"}
+    ],
+    "unknowns": ["字节形态与 protobuf wire 编码相符只是一条研究线索；没有 descriptor/schema 时不能给数字字段赋业务语义。", "资源路径含 proto/config 不证明内容是客户端到服务端网络消息。", "未确认 movement 配置数值对应闪避时长、碰撞时间或服务端窗口。"]
+  },
+  {
+    "id": "format-unity-time-manager",
+    "title": "Unity TimeManager：项目固定时间步与战斗 tick 边界",
+    "kind": "struct",
+    "module": "资源解析",
+    "status": "observed",
+    "summary": "globalgamemanagers 的 TimeManager pathID 8 完整读取 16 字节。Fixed Timestep 约 0.01666667 秒，Maximum Allowed Timestep 约 0.05 秒，TimeScale=1。该值是 Unity 项目固定更新配置，不能据此断言游戏战斗或服务端运行在 60 Hz，也不能补全自定义动作窗口的单位。",
+    "code": [{"language": "json", "label": "严格读取的 TimeManager 字段", "sourceKind": "raw_excerpt", "content": "{\n  \"Fixed Timestep\": 0.01666666939854622,\n  \"Maximum Allowed Timestep\": 0.05000000074505806,\n  \"m_TimeScale\": 1.0,\n  \"Maximum Particle Timestep\": 0.05000000074505806\n}"}],
+    "relations": [{"label": "严格读取覆盖", "target": "format-structured-probe", "note": "TimeManager 完整消费通过；PhysicsManager 严格读取消费不足，保留失败，原因未确认。"}],
+    "evidence": [
+      {"path": "artifacts/game-research/combat-structured/globalgamemanagers.8.TimeManager.json", "offset": "318408", "detail": "源文件内偏移 318408，长度 16，标准 Unity 类型读取完整。"},
+      {"path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/globalgamemanagers", "sha256": "4bece6d680584803bde35438864ce020eec63d901006ca1b729895f4903c1e49", "offset": "318424", "detail": "PhysicsManager pathID 10，声明 992 字节，标准类型仅消费 260 字节；结果为 failed。"}
+    ],
+    "unknowns": ["运行时可能覆盖项目时间配置，尚未动态核验。", "战斗逻辑、网络同步与服务器 tick 可能采用独立时间源。", "PhysicsManager 的剩余布局未解析；消费不足是否源于类型树、版本扩展或解析器兼容性尚待核验，没有完整碰撞层/步进配置证据。"],
+    "sources": [
+      {"title": "Unity 2019.4 Time.fixedDeltaTime", "url": "https://docs.unity3d.com/2019.4/Documentation/ScriptReference/Time-fixedDeltaTime.html"},
+      {"title": "Unity 2019.4 Time 项目配置", "url": "https://docs.unity3d.com/2019.4/Documentation/Manual/class-TimeManager.html"}
+    ]
+  }
+]

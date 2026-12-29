@@ -5,22 +5,39 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use task_nexus_lib::{
-    config, governor, hardware, hardware_topology, power, thread, tweaks, AppError,
-    advanced_affinity,
+    advanced_affinity, config, governor, hardware, hardware_topology, power, thread, tweaks,
+    AppError,
 };
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Emitter,
-    Manager,
+    Emitter, Manager,
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
-mod optimizer;
 mod naraka;
+mod optimizer;
+
+fn require_legacy_control_available() -> Result<(), String> {
+    if task_nexus_lib::performance::is_session_active()
+        || task_nexus_lib::benchmark::is_capture_active()
+    {
+        return Err("永劫试验会话进行中，请先停止并恢复，再使用通用调度".into());
+    }
+    Ok(())
+}
+
+fn restore_before_exit() -> Result<(), String> {
+    if task_nexus_lib::benchmark::is_capture_active() {
+        return Err("正在采集，请先取消或等待采集完成后退出".into());
+    }
+    task_nexus_lib::performance::restore_on_exit()?;
+    tauri::async_runtime::block_on(task_nexus_lib::monitor::pause_auto_enforcement_and_restore())
+        .map(|_| ())
+}
 
 // ============================================================================
 // Tauri Commands - CPU 信息
@@ -67,8 +84,8 @@ async fn get_process_icon(path: String) -> Result<String, String> {
 
 #[tauri::command]
 fn set_admin_autostart(enable: bool) -> Result<(), String> {
-    use std::process::Command;
-    use std::os::windows::process::CommandExt; // 必须引入这个 trait 才能用 creation_flags
+    use std::os::windows::process::CommandExt;
+    use std::process::Command; // 必须引入这个 trait 才能用 creation_flags
 
     // 获取当前 exe 路径
     let app_path = std::env::current_exe()
@@ -77,7 +94,7 @@ fn set_admin_autostart(enable: bool) -> Result<(), String> {
         .to_string();
 
     let task_name = "TaskNexusAutoStart";
-    
+
     // Windows API 常量：CREATE_NO_WINDOW
     // 这是让黑框完全消失的魔法数字
     const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -100,7 +117,7 @@ fn set_admin_autostart(enable: bool) -> Result<(), String> {
     } else {
         // 关闭自启：静默删除任务
         format!(
-            r#"Unregister-ScheduledTask -TaskName "{}" -Confirm:$false -ErrorAction SilentlyContinue"#, 
+            r#"Unregister-ScheduledTask -TaskName "{}" -Confirm:$false -ErrorAction SilentlyContinue"#,
             task_name
         )
     };
@@ -108,10 +125,12 @@ fn set_admin_autostart(enable: bool) -> Result<(), String> {
     // 执行命令
     let output = Command::new("powershell")
         .args(&[
-            "-NoProfile",        // 不加载用户配置文件（加快启动速度，减少闪烁风险）
-            "-NonInteractive",   // 不允许交互
-            "-WindowStyle", "Hidden", // 告诉 PowerShell 自身要隐藏
-            "-Command", &script
+            "-NoProfile",      // 不加载用户配置文件（加快启动速度，减少闪烁风险）
+            "-NonInteractive", // 不允许交互
+            "-WindowStyle",
+            "Hidden", // 告诉 PowerShell 自身要隐藏
+            "-Command",
+            &script,
         ])
         .creation_flags(CREATE_NO_WINDOW) // 👈 核心：告诉 Windows 内核不要创建窗口
         .output()
@@ -188,7 +207,8 @@ fn get_autostart_status() -> Result<serde_json::Value, String> {
         }));
     }
 
-    let parsed: serde_json::Value = serde_json::from_str(&stdout).unwrap_or(serde_json::Value::Null);
+    let parsed: serde_json::Value =
+        serde_json::from_str(&stdout).unwrap_or(serde_json::Value::Null);
     let execute = parsed
         .get("actions")
         .and_then(|a| a.get(0))
@@ -238,6 +258,7 @@ async fn set_affinity(
     mode: String,
     primary_core: Option<u32>,
 ) -> Result<serde_json::Value, String> {
+    require_legacy_control_available()?;
     let mask = core_mask.parse::<u64>().map_err(|_| "无效的核心掩码")?;
     governor::set_affinity(pid, mask, &mode, primary_core)
         .await
@@ -252,6 +273,7 @@ async fn set_process_affinity(
     pid: u32,
     affinity_mask: String,
 ) -> Result<serde_json::Value, String> {
+    require_legacy_control_available()?;
     let mask = affinity_mask.trim().trim_start_matches("0x").to_string();
     let r = governor::set_process_affinity(pid, mask.clone())
         .await
@@ -279,24 +301,23 @@ async fn batch_apply_affinity(
     mask_hex: String,
     lock_heavy_thread: bool,
 ) -> Result<serde_json::Value, String> {
+    require_legacy_control_available()?;
+    if lock_heavy_thread {
+        return Err("无法从 CPU 占用可靠识别游戏主线程；本操作未应用".into());
+    }
     let mask = u64::from_str_radix(&mask_hex, 16).map_err(|_| "无效的十六进制掩码")?;
     if mask == 0 {
         return Err("掩码不能为空 (进程至少需要一个核心)".into());
     }
 
-    // 找到掩码中的第一个核心，用于线程绑定
-    let mut target_core = 0;
-    for i in 0..64 {
-        if (mask & (1 << i)) != 0 {
-            target_core = i;
-            break;
-        }
-    }
-
+    let requested_count = pids.len();
     let mut success_count = 0;
     for pid in pids {
         // 1. 设置进程亲和性
-        if governor::set_process_affinity(pid, mask_hex.clone()).await.is_ok() {
+        if governor::set_process_affinity(pid, mask_hex.clone())
+            .await
+            .is_ok()
+        {
             success_count += 1;
             let _ = app.emit(
                 "apply-status",
@@ -308,11 +329,6 @@ async fn batch_apply_affinity(
                     "ts": chrono::Local::now().timestamp_millis()
                 }),
             );
-            
-            // 2. 如果开启了主线程锁定
-            if lock_heavy_thread {
-                let _ = thread::smart_bind_thread(pid, target_core as u32).await;
-            }
         } else {
             let _ = app.emit(
                 "apply-status",
@@ -328,8 +344,9 @@ async fn batch_apply_affinity(
     }
 
     Ok(serde_json::json!({
-        "success": true,
-        "count": success_count
+        "success": success_count == requested_count && requested_count > 0,
+        "count": success_count,
+        "failed": requested_count - success_count
     }))
 }
 
@@ -338,83 +355,120 @@ async fn apply_profile_to_running_processes(
     app: tauri::AppHandle,
     name: String,
 ) -> Result<serde_json::Value, String> {
+    require_legacy_control_available()?;
     let profiles = config::get_profiles().await.map_err(|e| e.to_string())?;
     let target = profiles
         .into_iter()
         .find(|p| p.name.eq_ignore_ascii_case(&name))
         .ok_or_else(|| format!("Profile not found: {}", name))?;
 
+    // 先验证整条配置；持久策略只使用显式进程掩码，不猜测主线程。
+    let affinity_hex = target.affinity.trim();
+    let affinity_hex = affinity_hex
+        .strip_prefix("0x")
+        .or_else(|| affinity_hex.strip_prefix("0X"))
+        .unwrap_or(affinity_hex);
+    let mask = u64::from_str_radix(affinity_hex, 16)
+        .map_err(|_| "无效的十六进制核心掩码".to_string())?;
+    if mask == 0 {
+        return Err("核心掩码不能为空".into());
+    }
+    let priority = governor::priority_value(&target.priority)?;
+    if target.cpu_limit_percent.is_some_and(|p| !(1..=100).contains(&p)) {
+        return Err("CPU 上限必须为 1-100".into());
+    }
+    let cores = (0..64)
+        .filter(|i| mask & (1u64 << i) != 0)
+        .collect::<Vec<u32>>();
     let processes = governor::get_process_snapshot()
         .await
         .map_err(|e: AppError| e.to_string())?;
 
     let mut matched = 0u32;
     let mut success = 0u32;
-    let affinity_hex = target.affinity.trim().trim_start_matches("0x").to_string();
-
+    let mut results = Vec::new();
     for p in processes {
         if !p.name.eq_ignore_ascii_case(&target.name) {
             continue;
         }
         matched += 1;
-        let mut ok = true;
-        let mut message = String::new();
-
-        if let Err(e) = governor::set_process_affinity(p.pid, affinity_hex.clone()).await {
-            ok = false;
-            message = e.to_string();
-        }
-
-        if ok {
-            if let Some(level) = task_nexus_lib::PriorityLevel::from_str(&target.priority) {
-                if let Err(e) = governor::set_priority(p.pid, level).await {
-                    ok = false;
-                    message = e.to_string();
-                }
+        let mut attempted = false;
+        let result = (|| -> Result<(), String> {
+            require_legacy_control_available()?;
+            let process = governor::ProcessControl::open(p.pid)?;
+            let path = process.executable_path()?;
+            let actual_name = std::path::Path::new(&path)
+                .file_name()
+                .and_then(|name| name.to_str())
+                .ok_or_else(|| "无法核验进程名称".to_string())?;
+            if !actual_name.eq_ignore_ascii_case(&target.name)
+                || (!p.path.is_empty() && !path.eq_ignore_ascii_case(&p.path))
+            {
+                return Err("进程身份已变化，未应用配置，请刷新后重试".into());
             }
-        }
-
-        if ok {
-            if let Some(percent) = target.cpu_limit_percent {
-                if let Err(e) = governor::set_cpu_rate_limit(p.pid, percent).await {
-                    ok = false;
-                    message = e.to_string();
-                }
+            let before = process.read()?;
+            attempted = true;
+            if target.mode == "soft" {
+                // 软模式不扩大或覆盖硬亲和性，也不覆盖线程自己的 CPU Sets。
+                process.set_logical_cpu_sets(&cores)?;
+            } else if before.affinity != mask {
+                process.set_hard_affinity(mask)?;
             }
-        }
-
+            if before.priority != priority {
+                process.set_priority_raw(priority)?;
+            }
+            if before.cpu_limit != target.cpu_limit_percent {
+                // None 仅清除本应用拥有的 Job 上限，不改变未知第三方 Job。
+                process.set_cpu_limit(target.cpu_limit_percent)?;
+            }
+            Ok(())
+        })();
+        let ok = result.is_ok();
+        let message = match result {
+            Ok(()) => String::new(),
+            Err(error) if attempted => format!(
+                "{}；本次未全部完成，部分字段可能已修改，未用默认值回滚",
+                error
+            ),
+            Err(error) => error,
+        };
         if ok {
             success += 1;
         }
-
-        let _ = app.emit(
-            "apply-status",
-            serde_json::json!({
-                "source": "profile",
-                "profile": target.name,
-                "pid": p.pid,
-                "ok": ok,
-                "mask": affinity_hex,
-                "message": message,
-                "ts": chrono::Local::now().timestamp_millis()
-            }),
-        );
+        let status = serde_json::json!({
+            "source": "profile",
+            "profile": target.name,
+            "pid": p.pid,
+            "ok": ok,
+            "mode": target.mode,
+            "mask": affinity_hex,
+            "message": message,
+            "ts": chrono::Local::now().timestamp_millis()
+        });
+        let _ = app.emit("apply-status", &status);
+        results.push(status);
     }
 
     Ok(serde_json::json!({
-        "success": true,
+        "success": matched > 0 && matched == success,
         "matched": matched,
-        "applied": success
+        "applied": success,
+        "failed": matched - success,
+        "results": results
     }))
 }
 
 /// 批量还原进程至默认状态 (全核心掩码 + 正常优先级)
 #[tauri::command]
 async fn batch_reset_to_default(pids: Vec<u32>) -> Result<String, String> {
+    require_legacy_control_available()?;
     // 1. 获取 CPU 拓扑以计算全掩码
     let topo = hardware_topology::get_cpu_topology().map_err(|e| e.to_string())?;
     let mut all_cores_mask: u64 = 0;
     for core in topo {
+        if core.id >= 64 {
+            return Err("当前操作不支持多处理器组".into());
+        }
         all_cores_mask |= 1u64 << core.id;
     }
 
@@ -422,26 +476,26 @@ async fn batch_reset_to_default(pids: Vec<u32>) -> Result<String, String> {
     for pid in pids {
         // A. 重置进程亲和性 (全核心)
         if let Ok(_) = governor::set_process_affinity(pid, format!("{:x}", all_cores_mask)).await {
-            // B. 重置线程亲和性 (释放可能的手动锁定)
-            if let Ok(threads) = thread::get_process_threads(pid) {
-                for t in threads {
-                    let _ = thread::set_thread_affinity(t.tid, all_cores_mask);
-                }
-            }
+            // 不猜测或覆盖游戏自己的线程布局；这里只恢复进程级默认值。
+            task_nexus_lib::cpu_sets::set_process_cpu_sets(pid, vec![])?;
+            governor::set_priority(pid, task_nexus_lib::PriorityLevel::Normal)
+                .await
+                .map_err(|e| e.to_string())?;
 
-            // C. 重置优先级为 Normal
-            let _ = governor::set_priority(pid, task_nexus_lib::PriorityLevel::Normal).await;
-            
             success_count += 1;
         }
     }
 
-    Ok(format!("已将 {} 个进程还原为默认状态", success_count))
+    Ok(format!(
+        "已为 {} 个进程设置全核心及 Normal 优先级；未修改线程布局",
+        success_count
+    ))
 }
 
 /// 设置进程优先级
 #[tauri::command]
 async fn set_process_priority(pid: u32, priority: String) -> Result<bool, String> {
+    require_legacy_control_available()?;
     let level = task_nexus_lib::PriorityLevel::from_str(&priority).ok_or("无效的优先级")?;
     governor::set_priority(pid, level)
         .await
@@ -451,6 +505,7 @@ async fn set_process_priority(pid: u32, priority: String) -> Result<bool, String
 
 #[tauri::command]
 async fn set_process_cpu_limit(pid: u32, percent: u32) -> Result<bool, String> {
+    require_legacy_control_available()?;
     #[cfg(windows)]
     {
         governor::set_cpu_rate_limit(pid, percent)
@@ -467,6 +522,7 @@ async fn set_process_cpu_limit(pid: u32, percent: u32) -> Result<bool, String> {
 
 #[tauri::command]
 async fn clear_process_cpu_limit(pid: u32) -> Result<bool, String> {
+    require_legacy_control_available()?;
     #[cfg(windows)]
     {
         governor::clear_cpu_rate_limit(pid)
@@ -484,6 +540,7 @@ async fn clear_process_cpu_limit(pid: u32) -> Result<bool, String> {
 /// 清理进程内存
 #[tauri::command]
 async fn trim_process_memory(pid: u32) -> Result<u64, String> {
+    require_legacy_control_available()?;
     governor::trim_memory(pid)
         .await
         .map_err(|e: AppError| e.to_string())
@@ -533,6 +590,7 @@ fn get_process_threads(pid: u32) -> Result<Vec<thread::ThreadInfo>, String> {
 
 #[tauri::command]
 fn set_process_cpu_sets(pid: u32, core_ids: Vec<u32>) -> Result<(), String> {
+    require_legacy_control_available()?;
     task_nexus_lib::cpu_sets::set_process_cpu_sets(pid, core_ids)
 }
 
@@ -544,6 +602,7 @@ fn get_process_cpu_sets(pid: u32) -> Result<Vec<u32>, String> {
 /// 设置线程亲和性
 #[tauri::command]
 async fn set_thread_affinity(tid: u32, core_mask: u64) -> Result<bool, String> {
+    require_legacy_control_available()?;
     thread::set_thread_affinity(tid, core_mask)
         .map(|_| true)
         .map_err(|e: AppError| e.to_string())
@@ -552,6 +611,7 @@ async fn set_thread_affinity(tid: u32, core_mask: u64) -> Result<bool, String> {
 /// 自动绑定最重线程到指定核心
 #[tauri::command]
 async fn bind_heaviest_thread(pid: u32, target_core: u32) -> Result<u32, String> {
+    require_legacy_control_available()?;
     thread::smart_bind_thread(pid, target_core)
         .await
         .map_err(|e: AppError| e.to_string())
@@ -572,6 +632,7 @@ async fn get_memory_info() -> Result<task_nexus_lib::MemoryInfo, String> {
 /// 清理系统内存
 #[tauri::command]
 async fn clear_memory() -> Result<serde_json::Value, String> {
+    require_legacy_control_available()?;
     governor::clear_system_memory()
         .await
         .map_err(|e: AppError| e.to_string())
@@ -616,8 +677,7 @@ async fn import_power_plan(path: String) -> Result<serde_json::Value, String> {
 /// 打开电源面板
 #[tauri::command]
 async fn open_power_settings() -> Result<bool, String> {
-    power::open_power_settings()
-        .map_err(|e: AppError| e.to_string())
+    power::open_power_settings().map_err(|e: AppError| e.to_string())
 }
 
 /// 删除电源计划
@@ -643,15 +703,13 @@ async fn get_tweaks() -> Result<serde_json::Value, String> {
 /// 获取当前定时器分辨率
 #[tauri::command]
 async fn get_timer_resolution() -> Result<f64, String> {
-    tweaks::get_timer_resolution()
-        .map_err(|e: AppError| e.to_string())
+    tweaks::get_timer_resolution().map_err(|e: AppError| e.to_string())
 }
 
 /// 设置系统定时器精度
 #[tauri::command]
 async fn set_timer_resolution(res_ms: f64) -> Result<f64, String> {
-    tweaks::set_timer_resolution(res_ms)
-        .map_err(|e: AppError| e.to_string())
+    tweaks::set_timer_resolution(res_ms).map_err(|e: AppError| e.to_string())
 }
 
 /// 应用优化项
@@ -774,7 +832,12 @@ async fn get_auto_enforce_enabled() -> Result<bool, String> {
 
 #[tauri::command]
 async fn set_auto_enforce_enabled(enable: bool) -> Result<bool, String> {
-    task_nexus_lib::monitor::set_auto_enforce_enabled(enable);
+    if enable {
+        require_legacy_control_available()?;
+        task_nexus_lib::monitor::set_auto_enforce_enabled(true);
+    } else {
+        task_nexus_lib::monitor::pause_auto_enforcement_and_restore().await?;
+    }
     config::set_config_value("autoEnforceEnabled", serde_json::Value::Bool(enable))
         .await
         .map_err(|e| e.to_string())?;
@@ -793,7 +856,7 @@ async fn activate_license(key: String) -> Result<bool, String> {
     config::set_config_value("license", serde_json::Value::String(key.clone()))
         .await
         .map_err(|e| e.to_string())?;
-    
+
     let is_valid = task_nexus_lib::security::verify_license(&key);
     Ok(is_valid)
 }
@@ -831,7 +894,7 @@ pub fn run() {
     // ------------------------------------------------------------------------
     // Automatic Error Logging Setup
     // ------------------------------------------------------------------------
-    
+
     // 1. Configure File Appender (Rolling daily)
     // Use LocalAppData/Task Nexus/logs for reliability
     let log_dir = dirs::data_local_dir()
@@ -846,7 +909,11 @@ pub fn run() {
     // 2. Init Tracing (Stdout + File)
     tracing_subscriber::registry()
         .with(tracing_subscriber::fmt::layer().with_writer(std::io::stdout))
-        .with(tracing_subscriber::fmt::layer().with_writer(file_appender).with_ansi(false)) // File output
+        .with(
+            tracing_subscriber::fmt::layer()
+                .with_writer(file_appender)
+                .with_ansi(false),
+        ) // File output
         .with(tracing_subscriber::EnvFilter::new(
             std::env::var("RUST_LOG").unwrap_or_else(|_| "info".to_string()),
         ))
@@ -866,16 +933,18 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = app
-                .get_webview_window("main")
-                .map(|w| {
-                    let _ = w.show();
-                    let _ = w.set_focus();
-                });
+            let _ = app.get_webview_window("main").map(|w| {
+                let _ = w.show();
+                let _ = w.set_focus();
+            });
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .setup(move |app| {
+            // GUI 和独立 CLI 不可并发写会话/配置，锁随进程自动释放。
+            let controller = task_nexus_lib::control_lock::ControllerLock::acquire()
+                .map_err(std::io::Error::other)?;
+            app.manage(controller);
             // 初始化配置
             let app_handle = app.handle();
             if let Err(e) = config::init_config(app_handle) {
@@ -884,13 +953,15 @@ pub fn run() {
             if let Ok(cfg) = config::get_config_sync() {
                 task_nexus_lib::monitor::set_auto_enforce_enabled(cfg.auto_enforce_enabled);
             }
+            // 先处理上次异常退出留下的恢复记录，再启动监控。
+            task_nexus_lib::performance::recover_on_startup();
 
             // Enable SeDebugPrivilege for maximum optimization capability
             let _ = governor::enable_debug_privilege();
 
             // Start Monitor
             monitor_clone.start(app.handle().clone());
-            
+
             // Hardware Monitor is now integrated into monitor_clone
 
             // 确保窗口在初始化后可见
@@ -952,10 +1023,30 @@ pub fn run() {
                     api.prevent_close();
                     // 隐藏窗口到托盘
                     let _ = window.hide();
+                } else {
+                    let restore = restore_before_exit();
+                    if let Err(error) = restore {
+                        api.prevent_close();
+                        tracing::error!("关闭前恢复失败: {error}");
+                        let _ = window.emit("tn-restore-error", error);
+                    }
                 }
             }
         })
         .invoke_handler(tauri::generate_handler![
+            task_nexus_lib::performance::tn_get_status,
+            task_nexus_lib::performance::tn_start_session,
+            task_nexus_lib::performance::tn_stop_session,
+            task_nexus_lib::game_profile::tn_preview_game_profile,
+            task_nexus_lib::game_profile::tn_apply_game_profile,
+            task_nexus_lib::game_profile::tn_restore_game_profile,
+            task_nexus_lib::game_profile::tn_list_game_backups,
+            task_nexus_lib::benchmark::tn_start_capture,
+            task_nexus_lib::benchmark::tn_capture_status,
+            task_nexus_lib::benchmark::tn_cancel_capture,
+            task_nexus_lib::benchmark::tn_import_capture,
+            task_nexus_lib::benchmark::tn_list_benchmarks,
+            task_nexus_lib::benchmark::tn_compare_benchmarks,
             // CPU 信息
             get_cpu_info,
             get_cpu_loads,
@@ -1046,10 +1137,38 @@ pub fn run() {
             task_nexus_lib::registry::open_backup_folder,
             task_nexus_lib::registry::get_backup_path,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { api, .. } = event {
+                let restore = restore_before_exit();
+                if let Err(error) = restore {
+                    api.prevent_exit();
+                    tracing::error!("退出前恢复失败: {error}");
+                    let _ = app.emit("tn-restore-error", &error);
+                    if let Some(w) = app.get_webview_window("main") {
+                        let _ = w.show();
+                    }
+                }
+            }
+        });
 }
 
 fn main() {
+    // 只读诊断用于真实后端验收，不启动窗口、不改变系统设置。
+    if std::env::args().any(|a| a == "--tn-status") {
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        match rt.block_on(task_nexus_lib::performance::tn_get_status()) {
+            Ok(status) => println!("{}", serde_json::to_string_pretty(&status).unwrap()),
+            Err(error) => {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     run();
 }

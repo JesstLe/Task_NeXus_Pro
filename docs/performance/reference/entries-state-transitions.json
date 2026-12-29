@@ -1,0 +1,452 @@
+[
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "transition-archive-scope",
+    "title": "两份转换归档：18285条基础记录、97173条扩展记录",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "复用4份固定载荷，不新增全盘解包。两份转换归档共115458条，逐条保留原始字段、varint字节、fixed32原位和偏移；可与实际flat状态及动画索引连接。基础记录有1对两端都未匹配，扩展记录全部非零端点均匹配。数据记录不等于已恢复状态转换执行函数。",
+    "code": [
+      {
+        "language": "json",
+        "label": "各字段序号、匹配/零值/未匹配与反例原记录",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"base\": {\n    \"records\": 18285,\n    \"endpoint_wire_fields\": [\n      2,\n      3\n    ],\n    \"endpoint_counts\": [\n      {\n        \"matched\": 18284,\n        \"unmatched\": 1\n      },\n      {\n        \"matched\": 18284,\n        \"unmatched\": 1\n      }\n    ],\n    \"distinct_ordered_pairs\": 15875,\n    \"unmatched_records\": [\n      {\n        \"ordinal\": 18062,\n        \"value_offset\": 568971,\n        \"bytes\": 26,\n        \"record_sha256\": \"3fe8259a49a0365b9439145a860c581b1a80580b80b05e70218e3ceaea7aee55\",\n        \"fields\": [\n          {\n            \"number\": 1,\n            \"wire\": 0,\n            \"tag_offset\": 568971,\n            \"value_offset\": 568972,\n            \"uint64\": \"0\",\n            \"raw_hex\": \"00\"\n          },\n          {\n            \"number\": 2,\n            \"wire\": 0,\n            \"tag_offset\": 568973,\n            \"value_offset\": 568974,\n            \"uint64\": \"983601675\",\n            \"raw_hex\": \"8ba482d503\"\n          },\n          {\n            \"number\": 3,\n            \"wire\": 0,\n            \"tag_offset\": 568979,\n            \"value_offset\": 568980,\n            \"uint64\": \"926760655\",\n            \"raw_hex\": \"cffdf4b903\"\n          },\n          {\n            \"number\": 4,\n            \"wire\": 0,\n            \"tag_offset\": 568985,\n            \"value_offset\": 568986,\n            \"uint64\": \"1\",\n            \"raw_hex\": \"01\"\n          },\n          {\n            \"number\": 5,\n            \"wire\": 5,\n            \"tag_offset\": 568987,\n            \"value_offset\": 568988,\n            \"raw_hex\": \"0000803f\",\n            \"float32_candidate\": 1.0\n          },\n          {\n            \"number\": 6,\n            \"wire\": 5,\n            \"tag_offset\": 568992,\n            \"value_offset\": 568993,\n            \"raw_hex\": \"00000000\",\n            \"float32_candidate\": 0.0\n          }\n        ],\n        \"endpoint_hashes\": [\n          983601675,\n          926760655\n        ]\n      }\n    ]\n  },\n  \"extended\": {\n    \"records\": 97173,\n    \"endpoint_wire_fields\": [\n      1,\n      2\n    ],\n    \"endpoint_counts\": [\n      {\n        \"zero\": 852,\n        \"matched\": 96321\n      },\n      {\n        \"matched\": 97173\n      }\n    ],\n    \"distinct_ordered_pairs\": 97173,\n    \"unmatched_records\": []\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "其他具名连接与证据边界",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"pair_overlap\": {\n    \"same_order_pairs\": 337,\n    \"reversed_pairs\": 172\n  },\n  \"charge\": {\n    \"root_category_counts\": {\n      \"1\": 14,\n      \"2\": 4,\n      \"3\": 7,\n      \"4\": 4\n    },\n    \"numeric_records\": 1164,\n    \"numeric_endpoint_matches\": 2328,\n    \"numeric_groups_weapon_suit_matches\": 14,\n    \"named_records\": 40,\n    \"nonempty_name_occurrences\": 78,\n    \"distinct_names\": 27,\n    \"name_crc_state_matches\": 78,\n    \"name_crc_tag_matches\": 0,\n    \"unknown_config_records\": 8\n  },\n  \"native\": {\n    \"objects\": 3,\n    \"tag_links\": 10,\n    \"matched_tag_links\": 10,\n    \"state_links\": 43,\n    \"matched_state_links\": 43,\n    \"pose_clip_links\": 282,\n    \"pose_clip_matches\": 282\n  },\n  \"stereo_dodge\": {\n    \"records\": 7,\n    \"name_crc_state_matches\": 0,\n    \"name_crc_tag_matches\": 0\n  },\n  \"limits\": [\n    \"Endpoint order is saved field order, not proven source/target direction.\",\n    \"Fixed32 float interpretations retain bits; units and consumers unknown.\",\n    \"flat.short_hash is a legacy project alias for f2, now corroborated by named Tag fields; not a recovered native shortNameHash declaration.\",\n    \"minDuration/maxDuration are named native configuration data, not proven attack/dodge/parry windows.\"\n  ]\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animator_transition_archive.bytes",
+        "sha256": "d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b",
+        "offset": "0xaacd034",
+        "detail": "TextAsset pathID=-6261413637893168332；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animator_transition_ex_archive.bytes",
+        "sha256": "d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0",
+        "offset": "0xab59b10",
+        "detail": "TextAsset pathID=5955709698081174344；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\charge_action_trans_param_archive.bytes",
+        "sha256": "08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21",
+        "offset": "0xb0c1b94",
+        "detail": "TextAsset pathID=-5662739904876653641；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\character_stereo_dodge_config_archive.bytes",
+        "sha256": "ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9",
+        "offset": "0xb0b3a30",
+        "detail": "TextAsset pathID=8432208512544178371；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\summary.json",
+        "sha256": "f2f7f21eafaf2c986d9840533ff97dd69cd712f4a8f4d7a12e81fa5fb7791f07",
+        "detail": "固定载荷指纹、字段分布及关联计数"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\validation.json",
+        "sha256": "7e07276ef4b1a82575d349ea3690b75a95c104a8ce60cf17bfb97ee002714b81",
+        "detail": "原CAB切片、全部记录、原生类型树、64位精度和CLI集中核验"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原始字段与顺序歧义",
+        "target": "transition-wire-fields"
+      },
+      {
+        "label": "具名蓄力状态",
+        "target": "charge-transition-state-links"
+      },
+      {
+        "label": "实际播放状态与动画",
+        "target": "state-motion-links"
+      }
+    ],
+    "unknowns": [
+      "匿名字段的原生声明、读取函数、比较操作、进入/退出方向、优先级及线程未取得。",
+      "本批没有新增核心攻击、闪避或振刀函数体，也没有证明精确判定窗口。"
+    ]
+  },
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "transition-wire-fields",
+    "title": "转换字段保留原位：端点顺序、0值和fixed32单位仍待确认",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "基础记录取f2/f3、扩展记录取f1/f2，按同一32位原位模式与状态f1连接。基础归档有15875个不同有序对，扩展有97173个。两者同序重合337对、反序重合172对，不能据重合单独确定方向。扩展首端点0单列，不擅自叫AnyState；float32候选保留原字节，不附秒/帧或归一化时间单位。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际首记录与唯一未匹配对；varint uint64以字符串保留",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"base\": {\n    \"ordinal\": 0,\n    \"value_offset\": 2,\n    \"bytes\": 31,\n    \"record_sha256\": \"019b478746b921cfffb39ef40c0080b2367b419efc1b9bbeb9b3356b07619c18\",\n    \"fields\": [\n      {\n        \"number\": 1,\n        \"wire\": 0,\n        \"tag_offset\": 2,\n        \"value_offset\": 3,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"number\": 2,\n        \"wire\": 0,\n        \"tag_offset\": 4,\n        \"value_offset\": 5,\n        \"uint64\": \"18446744071665456079\",\n        \"raw_hex\": \"cfa7a6b1f8ffffffff01\"\n      },\n      {\n        \"number\": 3,\n        \"wire\": 0,\n        \"tag_offset\": 15,\n        \"value_offset\": 16,\n        \"uint64\": \"805269192\",\n        \"raw_hex\": \"c8ddfdff02\"\n      },\n      {\n        \"number\": 4,\n        \"wire\": 0,\n        \"tag_offset\": 21,\n        \"value_offset\": 22,\n        \"uint64\": \"1\",\n        \"raw_hex\": \"01\"\n      },\n      {\n        \"number\": 5,\n        \"wire\": 5,\n        \"tag_offset\": 23,\n        \"value_offset\": 24,\n        \"raw_hex\": \"0000803f\",\n        \"float32_candidate\": 1.0\n      },\n      {\n        \"number\": 6,\n        \"wire\": 5,\n        \"tag_offset\": 28,\n        \"value_offset\": 29,\n        \"raw_hex\": \"00000000\",\n        \"float32_candidate\": 0.0\n      }\n    ],\n    \"endpoint_hashes\": [\n      2250871759,\n      805269192\n    ]\n  },\n  \"extended\": {\n    \"ordinal\": 0,\n    \"value_offset\": 2,\n    \"bytes\": 20,\n    \"record_sha256\": \"3c2775b01fbafe39d8f4d8408d97ec97a3003b0f340ac1212cd1a43ca177070e\",\n    \"fields\": [\n      {\n        \"number\": 1,\n        \"wire\": 0,\n        \"tag_offset\": 2,\n        \"value_offset\": 3,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"number\": 2,\n        \"wire\": 0,\n        \"tag_offset\": 4,\n        \"value_offset\": 5,\n        \"uint64\": \"65340443\",\n        \"raw_hex\": \"9b88941f\"\n      },\n      {\n        \"number\": 3,\n        \"wire\": 0,\n        \"tag_offset\": 9,\n        \"value_offset\": 10,\n        \"uint64\": \"1\",\n        \"raw_hex\": \"01\"\n      },\n      {\n        \"number\": 4,\n        \"wire\": 5,\n        \"tag_offset\": 11,\n        \"value_offset\": 12,\n        \"raw_hex\": \"cdcc4c3e\",\n        \"float32_candidate\": 0.20000000298023224\n      },\n      {\n        \"number\": 5,\n        \"wire\": 0,\n        \"tag_offset\": 16,\n        \"value_offset\": 17,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"number\": 6,\n        \"wire\": 0,\n        \"tag_offset\": 18,\n        \"value_offset\": 19,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"number\": 7,\n        \"wire\": 0,\n        \"tag_offset\": 20,\n        \"value_offset\": 21,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      }\n    ],\n    \"endpoint_hashes\": [\n      0,\n      65340443\n    ]\n  },\n  \"unmatched_base\": [\n    {\n      \"ordinal\": 18062,\n      \"value_offset\": 568971,\n      \"bytes\": 26,\n      \"record_sha256\": \"3fe8259a49a0365b9439145a860c581b1a80580b80b05e70218e3ceaea7aee55\",\n      \"fields\": [\n        {\n          \"number\": 1,\n          \"wire\": 0,\n          \"tag_offset\": 568971,\n          \"value_offset\": 568972,\n          \"uint64\": \"0\",\n          \"raw_hex\": \"00\"\n        },\n        {\n          \"number\": 2,\n          \"wire\": 0,\n          \"tag_offset\": 568973,\n          \"value_offset\": 568974,\n          \"uint64\": \"983601675\",\n          \"raw_hex\": \"8ba482d503\"\n        },\n        {\n          \"number\": 3,\n          \"wire\": 0,\n          \"tag_offset\": 568979,\n          \"value_offset\": 568980,\n          \"uint64\": \"926760655\",\n          \"raw_hex\": \"cffdf4b903\"\n        },\n        {\n          \"number\": 4,\n          \"wire\": 0,\n          \"tag_offset\": 568985,\n          \"value_offset\": 568986,\n          \"uint64\": \"1\",\n          \"raw_hex\": \"01\"\n        },\n        {\n          \"number\": 5,\n          \"wire\": 5,\n          \"tag_offset\": 568987,\n          \"value_offset\": 568988,\n          \"raw_hex\": \"0000803f\",\n          \"float32_candidate\": 1.0\n        },\n        {\n          \"number\": 6,\n          \"wire\": 5,\n          \"tag_offset\": 568992,\n          \"value_offset\": 568993,\n          \"raw_hex\": \"00000000\",\n          \"float32_candidate\": 0.0\n        }\n      ],\n      \"endpoint_hashes\": [\n        983601675,\n        926760655\n      ]\n    }\n  ]\n}"
+      },
+      {
+        "language": "json",
+        "label": "低基数字段完整分布；hex为原fixed32，枚举/flags名称未知",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"base\": {\n    \"f1/wire0\": {\n      \"0\": 17549,\n      \"6\": 588,\n      \"7\": 24,\n      \"1\": 60,\n      \"2\": 5,\n      \"3\": 19,\n      \"11\": 40\n    },\n    \"f4/wire0\": {\n      \"1\": 18225,\n      \"0\": 60\n    },\n    \"f5/wire5\": {\n      \"0000803f\": 18082,\n      \"6666663f\": 54,\n      \"3333733f\": 15,\n      \"cdcc4c3f\": 90,\n      \"0000003f\": 12,\n      \"3333333f\": 9,\n      \"52b85e3f\": 2,\n      \"9a99593f\": 3,\n      \"5c8f423f\": 1,\n      \"0000403f\": 2,\n      \"48e13a3f\": 2,\n      \"0ad7633f\": 1,\n      \"9a99193f\": 8,\n      \"8fc2753f\": 2,\n      \"9a99993e\": 2\n    },\n    \"f6/wire5\": {\n      \"00000000\": 15927,\n      \"cdcc4c3e\": 1919,\n      \"0000803f\": 1,\n      \"39b4883e\": 2,\n      \"9a99993e\": 71,\n      \"cdcccc3e\": 7,\n      \"cdcc4c3d\": 3,\n      \"0000803e\": 16,\n      \"c3f5a83e\": 5,\n      \"9a99193e\": 209,\n      \"6666e63e\": 3,\n      \"cdcccc3d\": 86,\n      \"0000403f\": 2,\n      \"d7a3f03e\": 4,\n      \"295c8f3e\": 2,\n      \"b81e053e\": 11,\n      \"52b89e3e\": 1,\n      \"3333333e\": 1,\n      \"7b14ae3e\": 1,\n      \"8fc2f53d\": 3,\n      \"ae47e13d\": 1,\n      \"aaf1923e\": 4,\n      \"0000003f\": 6\n    }\n  },\n  \"extended\": {\n    \"f3/wire0\": {\n      \"1\": 96530,\n      \"2\": 612,\n      \"3\": 30,\n      \"0\": 1\n    },\n    \"f4/wire5\": {\n      \"cdcc4c3e\": 78071,\n      \"9a99993e\": 606,\n      \"cdcccc3d\": 5791,\n      \"00000000\": 3591,\n      \"0000803f\": 10,\n      \"0ad7233c\": 8182,\n      \"9a99993f\": 1,\n      \"9a99193e\": 625,\n      \"0000003f\": 14,\n      \"cdcccc3e\": 138,\n      \"9a99193f\": 4,\n      \"0ad7233d\": 1,\n      \"0000803e\": 52,\n      \"cdcc4c3d\": 23,\n      \"0ad7233e\": 15,\n      \"ec51b83d\": 2,\n      \"0ad7a33c\": 14,\n      \"295c8f3e\": 2,\n      \"8fc2f53d\": 1,\n      \"ec51383e\": 2,\n      \"cecc4c3e\": 1,\n      \"0000c03e\": 3,\n      \"0c022b3e\": 1,\n      \"c3f5a83e\": 3,\n      \"8fc2f53c\": 18,\n      \"0ad7a33d\": 2\n    },\n    \"f5/wire0\": {\n      \"0\": 67145,\n      \"1\": 30028\n    },\n    \"f6/wire0\": {\n      \"0\": 87631,\n      \"32768\": 7346,\n      \"128\": 555,\n      \"131072\": 242,\n      \"386\": 15,\n      \"32\": 2,\n      \"256\": 789,\n      \"2\": 456,\n      \"4096\": 103,\n      \"524288\": 9,\n      \"36864\": 1,\n      \"2097152\": 5,\n      \"262144\": 3,\n      \"163840\": 12,\n      \"1048576\": 4\n    },\n    \"f7/wire0\": {\n      \"0\": 97111,\n      \"2\": 25,\n      \"1\": 37\n    }\n  }\n}"
+      },
+      {
+        "language": "python",
+        "label": "本项目32位位模式检查；不是游戏函数",
+        "sourceKind": "project_source",
+        "content": "def u32(value):\n    if not 0 <= value <= 0xffffffffffffffff:\n        raise ValueError(\"Not uint64\")\n    if value >> 32 not in (0, 0xffffffff) or (value >> 32 == 0xffffffff and not value & 0x80000000):\n        raise ValueError(\"Not a zero/sign-extended 32-bit pattern\")\n    return value & 0xffffffff\n"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animator_transition_archive.bytes",
+        "sha256": "d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b",
+        "offset": "0xaacd034",
+        "detail": "TextAsset pathID=-6261413637893168332；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animator_transition_ex_archive.bytes",
+        "sha256": "d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0",
+        "offset": "0xab59b10",
+        "detail": "TextAsset pathID=5955709698081174344；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\base-records.json",
+        "sha256": "61e5ca61739dc0422838ec98dc47ae6764d3b5cdf3eaebca650ae40261ac37e8",
+        "detail": "18285个完整记录、6字段和原位置"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\extended-records.json",
+        "sha256": "b47dc898c1d0c3fc68ce1b56bc74efc9a3d68c13415afb2ba4f0d4e784af75bd",
+        "detail": "97173个完整记录、7字段和原位置"
+      }
+    ],
+    "relations": [
+      {
+        "label": "集合成员与位图另行处理",
+        "target": "state-set-bitmap"
+      },
+      {
+        "label": "状态域与标签域区分",
+        "target": "state-tag-domains"
+      }
+    ],
+    "unknowns": [
+      "f1/f3等小整数不能无依据命名为layer、角色、条件枚举或更新模式。",
+      "fixed32读成有限float是位解释候选；未取得定义时，0.2、1.0等值不能当作振刀/取消/无敌窗口。",
+      "原始两个归档的合并、覆盖、查找方向和零值语义未确认。"
+    ]
+  },
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "charge-transition-state-links",
+    "title": "蓄力参数四类结构：武器套装与78次具名状态CRC连接",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "charge_action_trans_param_archive的四个根类别分别解析：f1有14组1164条数值端点记录，14组ID全匹配WeaponConfig_WeaponSuit，2328个端点全匹配状态f1；f3有7组40条具名记录，78个非空名称的UTF-8 CRC32全匹配状态f1，0个匹配状态f2。另8条f2/f4记录的键是嵌套消息，不能错误地套用数值组结构。",
+    "code": [
+      {
+        "language": "json",
+        "label": "类别、记录和匹配范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"root_category_counts\": {\n    \"1\": 14,\n    \"2\": 4,\n    \"3\": 7,\n    \"4\": 4\n  },\n  \"numeric_records\": 1164,\n  \"numeric_endpoint_matches\": 2328,\n  \"numeric_groups_weapon_suit_matches\": 14,\n  \"named_records\": 40,\n  \"nonempty_name_occurrences\": 78,\n  \"distinct_names\": 27,\n  \"name_crc_state_matches\": 78,\n  \"name_crc_tag_matches\": 0,\n  \"unknown_config_records\": 8\n}"
+      },
+      {
+        "language": "json",
+        "label": "14个武器套装连接，保留DDBL行offset/hash",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"group_key\": \"3120007\",\n    \"records\": 71,\n    \"weapon_suit_row\": {\n      \"key\": 3120007,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"879b2f00\",\n      \"index_key_offset\": 95210,\n      \"offset\": 98338,\n      \"sha256\": \"a9489639328c90942aca9a41ed7ee25fc267117dd1ffdbe7836cabc4975c3fd6\",\n      \"head32\": \"879b2f000400000010306053515711300101000000915f010000bdc22f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120012\",\n    \"records\": 71,\n    \"weapon_suit_row\": {\n      \"key\": 3120012,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"8c9b2f00\",\n      \"index_key_offset\": 95250,\n      \"offset\": 99258,\n      \"sha256\": \"464e192fb14970f956020c2aa4a09afcbd57dfb84b4090fd3ddcc5b56fa922f9\",\n      \"head32\": \"8c9b2f000400000010306053515711300101000000955f010000a7c22f009fc2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120068\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120068,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"c49b2f00\",\n      \"index_key_offset\": 95610,\n      \"offset\": 106650,\n      \"sha256\": \"ecf3370e824eed8108d78375e9da229fdccb4e0605de1e6a7074797d43d19e96\",\n      \"head32\": \"c49b2f000400000010306053515711300101000000915f01000051d22f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120069\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120069,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"c59b2f00\",\n      \"index_key_offset\": 95618,\n      \"offset\": 106834,\n      \"sha256\": \"647863e4bb3ffa28e46d1797ce6a125808b9b1b9686de2dab72ed7a4cc016060\",\n      \"head32\": \"c59b2f000400000010306053515711300101000000955f01000052d22f009fc2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120041\",\n    \"records\": 94,\n    \"weapon_suit_row\": {\n      \"key\": 3120041,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"a99b2f00\",\n      \"index_key_offset\": 95442,\n      \"offset\": 103358,\n      \"sha256\": \"3861d1ae8396b562cb40734f8f66ecef90b31bcefa45134bdf22eafa2a155a09\",\n      \"head32\": \"a99b2f000400000010306053515711300101000000915f0100001fc42f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120042\",\n    \"records\": 94,\n    \"weapon_suit_row\": {\n      \"key\": 3120042,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"aa9b2f00\",\n      \"index_key_offset\": 95450,\n      \"offset\": 103542,\n      \"sha256\": \"57af37dcd9148863fd75ce4f37c3fdf31e0c5c12e415b0b1c12a49ec26f2067f\",\n      \"head32\": \"aa9b2f000400000010306053515711300101000000955f01000020c42f009fc2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120123\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120123,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"fb9b2f00\",\n      \"index_key_offset\": 96026,\n      \"offset\": 114328,\n      \"sha256\": \"6e435c82becd9112b4cb819f9a2dec009ad2e0865923345986cb74c31dfc62bb\",\n      \"head32\": \"fb9b2f000400000010306053515711300101000000915f010000cec42f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120124\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120124,\n      \"bytes\": 184,\n      \"key_encoded_hex\": \"fc9b2f00\",\n      \"index_key_offset\": 96034,\n      \"offset\": 114512,\n      \"sha256\": \"fdbccb49139b2b6b51495e6e76a6224d4aa506021d6abb544793a64d32041852\",\n      \"head32\": \"fc9b2f000400000010306053515711300101000000955f010000cfc42f009fc2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3121021\",\n    \"records\": 126,\n    \"weapon_suit_row\": {\n      \"key\": 3121021,\n      \"bytes\": 306,\n      \"key_encoded_hex\": \"7d9f2f00\",\n      \"index_key_offset\": 96938,\n      \"offset\": 132544,\n      \"sha256\": \"c16b849e662621474efa5f3278c91f1bd4e718a3cd768092eef8dd5826ad15dd\",\n      \"head32\": \"7d9f2f000400000010306053515711300102000000915f0100003cc62f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3121022\",\n    \"records\": 126,\n    \"weapon_suit_row\": {\n      \"key\": 3121022,\n      \"bytes\": 306,\n      \"key_encoded_hex\": \"7e9f2f00\",\n      \"index_key_offset\": 96946,\n      \"offset\": 132850,\n      \"sha256\": \"3418b5ea2815fe3eb063dbcea31be6037c36239496569ae259afa8ee0d44c161\",\n      \"head32\": \"7e9f2f000400000010306053515711300102000000915f0100003dc62f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120600\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120600,\n      \"bytes\": 196,\n      \"key_encoded_hex\": \"d89d2f00\",\n      \"index_key_offset\": 96802,\n      \"offset\": 129228,\n      \"sha256\": \"041a7e9152e450f4dae4a2c35272df419b60154da011027a75f97b598b9a4efc\",\n      \"head32\": \"d89d2f000400000010306053515711300101000000915f01000013e32f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3120601\",\n    \"records\": 72,\n    \"weapon_suit_row\": {\n      \"key\": 3120601,\n      \"bytes\": 196,\n      \"key_encoded_hex\": \"d99d2f00\",\n      \"index_key_offset\": 96810,\n      \"offset\": 129424,\n      \"sha256\": \"a8ede02b3cbd9d2a847617e27b070893d39fc5267cf2eb8794de4d35b50d7746\",\n      \"head32\": \"d99d2f000400000010306053515711300101000000955f01000014e32f009fc2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3121041\",\n    \"records\": 73,\n    \"weapon_suit_row\": {\n      \"key\": 3121041,\n      \"bytes\": 260,\n      \"key_encoded_hex\": \"919f2f00\",\n      \"index_key_offset\": 97042,\n      \"offset\": 135018,\n      \"sha256\": \"3d589ad9e795257eff5b7f0a4ef4d0144b6ceafce0e235b82acc5c22251770e8\",\n      \"head32\": \"919f2f000400000010306053515711300102000000915f010000e7e72f00a2c2\",\n      \"key_bytes\": 4\n    }\n  },\n  {\n    \"group_key\": \"3121042\",\n    \"records\": 77,\n    \"weapon_suit_row\": {\n      \"key\": 3121042,\n      \"bytes\": 260,\n      \"key_encoded_hex\": \"929f2f00\",\n      \"index_key_offset\": 97050,\n      \"offset\": 135278,\n      \"sha256\": \"f61f66b4e9de3cbeaf5eb7452ee89e138f1b0a616bdb9531eb33d5fb396ce9e0\",\n      \"head32\": \"929f2f000400000010306053515711300102000000915f010000e8e72f00a2c2\",\n      \"key_bytes\": 4\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "实际状态字符串及CRC32；78次中27个不同名称",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"field\": 1,\n    \"name\": \"attack_101\",\n    \"crc32_utf8\": 770101480,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 18,\n    \"record_ordinal\": 0\n  },\n  {\n    \"field\": 2,\n    \"name\": \"attack_102_prepare\",\n    \"crc32_utf8\": 733489033,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 18,\n    \"record_ordinal\": 0\n  },\n  {\n    \"field\": 1,\n    \"name\": \"attack_804_prepare\",\n    \"crc32_utf8\": 602890374,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 19,\n    \"record_ordinal\": 0\n  },\n  {\n    \"field\": 2,\n    \"name\": \"dinner_charge_enter_jump_01\",\n    \"crc32_utf8\": 819953340,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 19,\n    \"record_ordinal\": 0\n  },\n  {\n    \"field\": 1,\n    \"name\": \"attack_810_prepare\",\n    \"crc32_utf8\": 2445367988,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 19,\n    \"record_ordinal\": 1\n  },\n  {\n    \"field\": 2,\n    \"name\": \"dinner_charge_enter_jump_01\",\n    \"crc32_utf8\": 819953340,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 19,\n    \"record_ordinal\": 1\n  },\n  {\n    \"field\": 1,\n    \"name\": \"attack_804_prepare\",\n    \"crc32_utf8\": 602890374,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 20,\n    \"record_ordinal\": 0\n  },\n  {\n    \"field\": 2,\n    \"name\": \"dinner_charge_enter_jump_01\",\n    \"crc32_utf8\": 819953340,\n    \"flat_f1_state_match\": true,\n    \"flat_f2_tag_match\": false,\n    \"group_ordinal\": 20,\n    \"record_ordinal\": 0\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "两个不同类别的实际配置；嵌套键和fixed32都保留未知语义",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"ordinal\": 14,\n    \"root_field\": 2,\n    \"value_offset\": 36102,\n    \"bytes\": 44,\n    \"record_sha256\": \"819f68c47f7d5a78b3f0a02686d9f3fbca6a6acac471a6caafd30900bbe63f23\",\n    \"fields\": [\n      {\n        \"number\": 1,\n        \"wire\": 2,\n        \"tag_offset\": 36102,\n        \"value_offset\": 36104,\n        \"bytes\": 2,\n        \"raw_hex\": \"0872\"\n      },\n      {\n        \"number\": 2,\n        \"wire\": 5,\n        \"tag_offset\": 36106,\n        \"value_offset\": 36107,\n        \"raw_hex\": \"00000000\",\n        \"float32_candidate\": 0.0\n      },\n      {\n        \"number\": 3,\n        \"wire\": 5,\n        \"tag_offset\": 36111,\n        \"value_offset\": 36112,\n        \"raw_hex\": \"00008040\",\n        \"float32_candidate\": 4.0\n      },\n      {\n        \"number\": 4,\n        \"wire\": 5,\n        \"tag_offset\": 36116,\n        \"value_offset\": 36117,\n        \"raw_hex\": \"0000a040\",\n        \"float32_candidate\": 5.0\n      },\n      {\n        \"number\": 5,\n        \"wire\": 5,\n        \"tag_offset\": 36121,\n        \"value_offset\": 36122,\n        \"raw_hex\": \"00000041\",\n        \"float32_candidate\": 8.0\n      },\n      {\n        \"number\": 6,\n        \"wire\": 5,\n        \"tag_offset\": 36126,\n        \"value_offset\": 36127,\n        \"raw_hex\": \"0000003f\",\n        \"float32_candidate\": 0.5\n      },\n      {\n        \"number\": 7,\n        \"wire\": 5,\n        \"tag_offset\": 36131,\n        \"value_offset\": 36132,\n        \"raw_hex\": \"3333333f\",\n        \"float32_candidate\": 0.699999988079071\n      },\n      {\n        \"number\": 8,\n        \"wire\": 5,\n        \"tag_offset\": 36136,\n        \"value_offset\": 36137,\n        \"raw_hex\": \"0000f041\",\n        \"float32_candidate\": 30.0\n      },\n      {\n        \"number\": 9,\n        \"wire\": 5,\n        \"tag_offset\": 36141,\n        \"value_offset\": 36142,\n        \"raw_hex\": \"00004042\",\n        \"float32_candidate\": 48.0\n      }\n    ],\n    \"nested_key_uint64\": \"114\"\n  },\n  {\n    \"ordinal\": 25,\n    \"root_field\": 4,\n    \"value_offset\": 38402,\n    \"bytes\": 44,\n    \"record_sha256\": \"c5f3fb2740ee1fb116d6bf3fd3713cd6cb0fdb47f07bef36f89d4ed01b20cf07\",\n    \"fields\": [\n      {\n        \"number\": 1,\n        \"wire\": 2,\n        \"tag_offset\": 38402,\n        \"value_offset\": 38404,\n        \"bytes\": 2,\n        \"raw_hex\": \"0872\"\n      },\n      {\n        \"number\": 2,\n        \"wire\": 5,\n        \"tag_offset\": 38406,\n        \"value_offset\": 38407,\n        \"raw_hex\": \"00000000\",\n        \"float32_candidate\": 0.0\n      },\n      {\n        \"number\": 3,\n        \"wire\": 5,\n        \"tag_offset\": 38411,\n        \"value_offset\": 38412,\n        \"raw_hex\": \"00008040\",\n        \"float32_candidate\": 4.0\n      },\n      {\n        \"number\": 4,\n        \"wire\": 5,\n        \"tag_offset\": 38416,\n        \"value_offset\": 38417,\n        \"raw_hex\": \"0000a040\",\n        \"float32_candidate\": 5.0\n      },\n      {\n        \"number\": 5,\n        \"wire\": 5,\n        \"tag_offset\": 38421,\n        \"value_offset\": 38422,\n        \"raw_hex\": \"00000041\",\n        \"float32_candidate\": 8.0\n      },\n      {\n        \"number\": 6,\n        \"wire\": 5,\n        \"tag_offset\": 38426,\n        \"value_offset\": 38427,\n        \"raw_hex\": \"0000003f\",\n        \"float32_candidate\": 0.5\n      },\n      {\n        \"number\": 7,\n        \"wire\": 5,\n        \"tag_offset\": 38431,\n        \"value_offset\": 38432,\n        \"raw_hex\": \"3333333f\",\n        \"float32_candidate\": 0.699999988079071\n      },\n      {\n        \"number\": 8,\n        \"wire\": 5,\n        \"tag_offset\": 38436,\n        \"value_offset\": 38437,\n        \"raw_hex\": \"0000a041\",\n        \"float32_candidate\": 20.0\n      },\n      {\n        \"number\": 9,\n        \"wire\": 5,\n        \"tag_offset\": 38441,\n        \"value_offset\": 38442,\n        \"raw_hex\": \"0000a041\",\n        \"float32_candidate\": 20.0\n      }\n    ],\n    \"nested_key_uint64\": \"114\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\charge_action_trans_param_archive.bytes",
+        "sha256": "08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21",
+        "offset": "0xb0c1b94",
+        "detail": "TextAsset pathID=-5662739904876653641；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\charge-groups.json",
+        "sha256": "31580210a19556f61457a9c3157872610fcffb97635cdd893811b473b32d3262",
+        "detail": "四类根结构全部29条；1164数值/40具名子记录"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\named-state-links.json",
+        "sha256": "86fbd24a1786b04e5335e6c07560e9f34baa0acfbcf7509905179462bb339b1d",
+        "detail": "78次实际非空名称、字段和CRC32连接"
+      },
+      {
+        "path": "artifacts\\game-research\\battle-catalog\\indices\\WeaponConfig.json",
+        "sha256": "4659f2dc7362616fdb950fee1f7af1b081ee200bfacbb7bedb91afdf18330681"
+      },
+      {
+        "path": "artifacts\\game-research\\battle-catalog\\decoded\\WeaponConfig.ddbl",
+        "sha256": "0334001e84848d54909a3f4fb75911dc58d4a9f920b3fb1d4cbcd6732d41bb96"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原生成表恢复",
+        "target": "catalog-scope"
+      },
+      {
+        "label": "hash域解释修正",
+        "target": "state-tag-domains"
+      },
+      {
+        "label": "原始转换记录",
+        "target": "transition-wire-fields"
+      }
+    ],
+    "unknowns": [
+      "attack_101等字符串为此归档的原样文本；CRC吻合支持状态标识关系，不提供完整状态路径、函数名或调用。",
+      "两条空名称保留，不补造状态；这些字段也没有证明蓄力开始、放刀时点或可取消条件。",
+      "root f2/f4嵌套键114/118/209/220及8个fixed32字段的原声明、单位和消费者仍未知。"
+    ]
+  },
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "state-tag-domains",
+    "title": "状态字段1与标签字段2：修正旧short_hash研究别名",
+    "kind": "field_mapping",
+    "status": "inferred",
+    "summary": "具名CrossStateInputCache字段的8个TagFrom/TagTo值、ForceBowHoldOverride的2个TagRaw值全部匹配flat状态字段2；相应36个非零State字段全部匹配字段1。另78次具名状态字符串CRC全部匹配f1、没有匹配f2。故f2更有证据支持标签/分组hash，旧short_hash仅保留为项目兼容别名，不能冒充原生shortNameHash字段。",
+    "code": [
+      {
+        "language": "json",
+        "label": "10个真实Tag字段：记录序号、原int32、low32、分组成员数",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 7,\n    \"field\": \"TagFrom\",\n    \"domain\": \"tag\",\n    \"raw_int32\": 878108615,\n    \"low32\": 878108615,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 475\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 7,\n    \"field\": \"TagTo\",\n    \"domain\": \"tag\",\n    \"raw_int32\": 878108615,\n    \"low32\": 878108615,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 475\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 8,\n    \"field\": \"TagFrom\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -635822784,\n    \"low32\": 3659144512,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 80\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 8,\n    \"field\": \"TagTo\",\n    \"domain\": \"tag\",\n    \"raw_int32\": 1223430848,\n    \"low32\": 1223430848,\n    \"other_domain_numeric_overlap\": true,\n    \"matching_state_count\": 5\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 17,\n    \"field\": \"TagFrom\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -1086730467,\n    \"low32\": 3208236829,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 8\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 17,\n    \"field\": \"TagTo\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -581823278,\n    \"low32\": 3713144018,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 2\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 18,\n    \"field\": \"TagFrom\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -581823278,\n    \"low32\": 3713144018,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 2\n  },\n  {\n    \"class\": \"CrossStateInputCacheConfig\",\n    \"item\": 18,\n    \"field\": \"TagTo\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -486371301,\n    \"low32\": 3808595995,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 8\n  },\n  {\n    \"class\": \"ForceBowHoldOverrideConfig\",\n    \"item\": 0,\n    \"field\": \"TagRaw\",\n    \"domain\": \"tag\",\n    \"raw_int32\": 805269192,\n    \"low32\": 805269192,\n    \"other_domain_numeric_overlap\": true,\n    \"matching_state_count\": 2\n  },\n  {\n    \"class\": \"ForceBowHoldOverrideConfig\",\n    \"item\": 1,\n    \"field\": \"TagRaw\",\n    \"domain\": \"tag\",\n    \"raw_int32\": -245792343,\n    \"low32\": 4049174953,\n    \"other_domain_numeric_overlap\": false,\n    \"matching_state_count\": 7\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "实际ForceBowHoldOverrideConfig及State/Tag分别连接；64位PPtr字符串化",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"class\": \"ForceBowHoldOverrideConfig\",\n  \"source\": \"E:\\\\Documents\\\\WorkSpace\\\\TN\\\\artifacts\\\\game-research\\\\combat\\\\a89c86ec6df2a5d1\\\\CAB-51bb9f485c2ef7121c1548b6fc4e670b\",\n  \"source_sha256\": \"f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d\",\n  \"path_id\": \"2134156585862196612\",\n  \"cab_offset\": 1089360,\n  \"bytes\": 112,\n  \"tree_file\": \"artifacts\\\\game-research\\\\combat-structured\\\\CAB-51bb9f485c2ef7121c1548b6fc4e670b.2134156585862196612.MonoBehaviour.json\",\n  \"tree\": {\n    \"m_GameObject\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": \"0\"\n    },\n    \"m_Enabled\": 1,\n    \"m_Script\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": \"5168477789296211343\"\n    },\n    \"m_Name\": \"ForceBowHoldOverrideConfig\",\n    \"forceBowHoldOverrideItemList\": [\n      {\n        \"StateRaw\": 0,\n        \"TagRaw\": 805269192,\n        \"StateRedirect\": 1455847442\n      },\n      {\n        \"StateRaw\": 0,\n        \"TagRaw\": -245792343,\n        \"StateRedirect\": 1201672492\n      },\n      {\n        \"StateRaw\": 1541976613,\n        \"TagRaw\": 0,\n        \"StateRedirect\": 1201672492\n      },\n      {\n        \"StateRaw\": 853291474,\n        \"TagRaw\": 0,\n        \"StateRedirect\": 1455847442\n      }\n    ]\n  },\n  \"links\": [\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 0,\n      \"field\": \"TagRaw\",\n      \"domain\": \"tag\",\n      \"raw_int32\": 805269192,\n      \"low32\": 805269192,\n      \"matching_state_hashes\": [\n        361969557,\n        805269192\n      ],\n      \"other_domain_numeric_overlap\": true\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 0,\n      \"field\": \"StateRedirect\",\n      \"domain\": \"state\",\n      \"raw_int32\": 1455847442,\n      \"low32\": 1455847442,\n      \"matching_state_hashes\": [\n        1455847442\n      ],\n      \"other_domain_numeric_overlap\": true\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 1,\n      \"field\": \"TagRaw\",\n      \"domain\": \"tag\",\n      \"raw_int32\": -245792343,\n      \"low32\": 4049174953,\n      \"matching_state_hashes\": [\n        889521281,\n        1680887394,\n        1802857910,\n        1849547284,\n        1994204332,\n        2340445946,\n        2543746319\n      ],\n      \"other_domain_numeric_overlap\": false\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 1,\n      \"field\": \"StateRedirect\",\n      \"domain\": \"state\",\n      \"raw_int32\": 1201672492,\n      \"low32\": 1201672492,\n      \"matching_state_hashes\": [\n        1201672492\n      ],\n      \"other_domain_numeric_overlap\": false\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 2,\n      \"field\": \"StateRaw\",\n      \"domain\": \"state\",\n      \"raw_int32\": 1541976613,\n      \"low32\": 1541976613,\n      \"matching_state_hashes\": [\n        1541976613\n      ],\n      \"other_domain_numeric_overlap\": false\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 2,\n      \"field\": \"StateRedirect\",\n      \"domain\": \"state\",\n      \"raw_int32\": 1201672492,\n      \"low32\": 1201672492,\n      \"matching_state_hashes\": [\n        1201672492\n      ],\n      \"other_domain_numeric_overlap\": false\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 3,\n      \"field\": \"StateRaw\",\n      \"domain\": \"state\",\n      \"raw_int32\": 853291474,\n      \"low32\": 853291474,\n      \"matching_state_hashes\": [\n        853291474\n      ],\n      \"other_domain_numeric_overlap\": true\n    },\n    {\n      \"class\": \"ForceBowHoldOverrideConfig\",\n      \"item\": 3,\n      \"field\": \"StateRedirect\",\n      \"domain\": \"state\",\n      \"raw_int32\": 1455847442,\n      \"low32\": 1455847442,\n      \"matching_state_hashes\": [\n        1455847442\n      ],\n      \"other_domain_numeric_overlap\": true\n    }\n  ]\n}"
+      },
+      {
+        "language": "json",
+        "label": "研究解释更新与兼容边界",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"flat_f1\": \"具名状态CRC及State字段连接\",\n  \"flat_f2\": \"具名Tag字段连接，旧输出键short_hash\",\n  \"definition_f3\": \"按flat f2匹配的分组选择；旧输出键short_hashes\",\n  \"set_model\": \"2327定义与683610关系不变；仅修正人类解释\"\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x183590",
+        "detail": "实际内嵌类型树CrossStateInputCacheConfig；pathID=901337601927478837，对象768字节；已从CAB完整复读，未执行程序集。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x109f50",
+        "detail": "实际内嵌类型树ForceBowHoldOverrideConfig；pathID=2134156585862196612，对象112字节；已从CAB完整复读，未执行程序集。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x183f10",
+        "detail": "实际内嵌类型树DynamicTransitionConfig；pathID=7238401818594797093，对象19796字节；已从CAB完整复读，未执行程序集。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\native-configs.json",
+        "sha256": "3042fec609202cc974341b44adf83804219fbb508302c9bad6f9f490ef36cc21",
+        "detail": "3个完整原生配置、53个具名字段连接"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\tag-index.json",
+        "sha256": "029c5b58f9a1c04f5703d5f9062f7564943a515274d836d54f464997bf159eb9",
+        "detail": "flat f2到实际f1成员的完整反向索引"
+      }
+    ],
+    "relations": [
+      {
+        "label": "旧集合算法与历史别名",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "原输入队列与缓存连接",
+        "target": "input-state-guard-links"
+      },
+      {
+        "label": "具名状态字符串",
+        "target": "charge-transition-state-links"
+      },
+      {
+        "label": "后续全量状态/标签名称",
+        "target": "animation-state-tag-names"
+      }
+    ],
+    "unknowns": [
+      "数值域关联支持字段解释，但没有取得原生结构声明、赋值或比较函数。",
+      "部分Tag值也恰好是f1状态值，两域有交集；不能以某个值同时命中就强行共用域。",
+      "旧短名解释已修正；原生Hash算法、字符串大小写/命名空间及全游戏所有状态覆盖仍需更强证据。"
+    ]
+  },
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "dynamic-transition-config-links",
+    "title": "动态转换配置：7个目标状态、282个姿态clip引用",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "实际DynamicTransitionConfig含Enable、EnableOverrideAll、7条allData及282条allPoseData。7个targetHash全匹配状态f1；282个clipHash按int64原位转换uint64后全部精确匹配animation_info_archive。minDuration/maxDuration及姿态关节位置保留实际字段和值，未据此补造混合公式或战斗窗口。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际7个目标配置；原生具名字段不等于消费者函数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"Enable\": 1,\n  \"EnableOverrideAll\": 0,\n  \"allData\": [\n    {\n      \"targetHash\": -629128945,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": -0.19918878376483917,\n          \"y\": 0.11964760720729828,\n          \"z\": 0.0966455414891243\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.17050039768218994,\n          \"y\": 0.11871178448200226,\n          \"z\": -0.1373099535703659\n        },\n        \"neckPosition\": {\n          \"x\": 0.04147384315729141,\n          \"y\": 1.0692999362945557,\n          \"z\": 0.3899906575679779\n        },\n        \"leftHandPosition\": {\n          \"x\": -0.455271452665329,\n          \"y\": 0.9249399900436401,\n          \"z\": 0.202931746840477\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.3301001191139221,\n          \"y\": 1.0013818740844727,\n          \"z\": -0.0550442636013031\n        }\n      }\n    },\n    {\n      \"targetHash\": -149872246,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": -0.1991889327764511,\n          \"y\": 0.11964790523052216,\n          \"z\": 0.09664585441350937\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.1705000102519989,\n          \"y\": 0.11871154606342316,\n          \"z\": -0.13730984926223755\n        },\n        \"neckPosition\": {\n          \"x\": 0.041473835706710815,\n          \"y\": 1.0692999362945557,\n          \"z\": 0.3899906873703003\n        },\n        \"leftHandPosition\": {\n          \"x\": -0.05907231196761131,\n          \"y\": 0.8493324518203735,\n          \"z\": 0.7135482430458069\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.45524197816848755,\n          \"y\": 0.8256839513778687,\n          \"z\": 0.5152543783187866\n        }\n      }\n    },\n    {\n      \"targetHash\": 1541129372,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": -0.29029813408851624,\n          \"y\": 0.10612040013074875,\n          \"z\": 0.07435774058103561\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.1732410192489624,\n          \"y\": 0.10243067145347595,\n          \"z\": -0.23725883662700653\n        },\n        \"neckPosition\": {\n          \"x\": -0.009110203012824059,\n          \"y\": 1.5127198696136475,\n          \"z\": 0.004377145320177078\n        },\n        \"leftHandPosition\": {\n          \"x\": -0.33238622546195984,\n          \"y\": 0.9719035625457764,\n          \"z\": 0.1699456423521042\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.2866648733615875,\n          \"y\": 0.9781811237335205,\n          \"z\": -0.2035980373620987\n        }\n      }\n    },\n    {\n      \"targetHash\": -1757372876,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": -0.2902982532978058,\n          \"y\": 0.10612093657255173,\n          \"z\": 0.07435673475265503\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.17324112355709076,\n          \"y\": 0.10243108868598938,\n          \"z\": -0.23725925385951996\n        },\n        \"neckPosition\": {\n          \"x\": -0.009110216982662678,\n          \"y\": 1.5127201080322266,\n          \"z\": 0.004377227276563644\n        },\n        \"leftHandPosition\": {\n          \"x\": -0.3323862552642822,\n          \"y\": 0.9719038009643555,\n          \"z\": 0.16994567215442657\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.28666460514068604,\n          \"y\": 0.9781812429428101,\n          \"z\": -0.20359812676906586\n        }\n      }\n    },\n    {\n      \"targetHash\": -1921739075,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"neckPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"leftHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        }\n      }\n    },\n    {\n      \"targetHash\": 1489596449,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"neckPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"leftHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        }\n      }\n    },\n    {\n      \"targetHash\": -1284191322,\n      \"enable\": 1,\n      \"minDuration\": 0.05000000074505806,\n      \"maxDuration\": 0.20000000298023224,\n      \"poseData\": {\n        \"leftFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightFootPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"neckPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"leftHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        },\n        \"rightHandPosition\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        }\n      }\n    }\n  ],\n  \"DynamicTransitionRangeMin\": 0.0,\n  \"DynamicTransitionRangeMax\": 0.30000001192092896,\n  \"DynamicTransitionScaleFactor\": 0.5\n}"
+      },
+      {
+        "language": "json",
+        "label": "7个targetHash原int32与状态连接",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 0,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": -629128945,\n    \"low32\": 3665838351,\n    \"matching_state_hashes\": [\n      3665838351\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 1,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": -149872246,\n    \"low32\": 4145095050,\n    \"matching_state_hashes\": [\n      4145095050\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 2,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": 1541129372,\n    \"low32\": 1541129372,\n    \"matching_state_hashes\": [\n      1541129372\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 3,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": -1757372876,\n    \"low32\": 2537594420,\n    \"matching_state_hashes\": [\n      2537594420\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 4,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": -1921739075,\n    \"low32\": 2373228221,\n    \"matching_state_hashes\": [\n      2373228221\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 5,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": 1489596449,\n    \"low32\": 1489596449,\n    \"matching_state_hashes\": [\n      1489596449\n    ],\n    \"other_domain_numeric_overlap\": false\n  },\n  {\n    \"class\": \"DynamicTransitionConfig\",\n    \"item\": 6,\n    \"field\": \"targetHash\",\n    \"domain\": \"state\",\n    \"raw_int32\": -1284191322,\n    \"low32\": 3010775974,\n    \"matching_state_hashes\": [\n      3010775974\n    ],\n    \"other_domain_numeric_overlap\": false\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "282条中的3个实际动画引用；有符号和无符号64位值分别保留为字符串",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 0,\n    \"raw_signed_clip_hash\": \"9127387045384419920\",\n    \"clip_hash_uint64\": \"9127387045384419920\",\n    \"animation\": {\n      \"id\": \"9127387045384419920\",\n      \"name\": \"mo_pve_a_chaos_sniper_01_run_inertia_left_01\",\n      \"value_offset\": 6337266,\n      \"bytes\": 67,\n      \"record_sha256\": \"58c0379e569101b83376cd13f0a7ea81be4f8d8985c699cc36ed43a81fdb77c9\"\n    }\n  },\n  {\n    \"item\": 1,\n    \"raw_signed_clip_hash\": \"697787768002205452\",\n    \"clip_hash_uint64\": \"697787768002205452\",\n    \"animation\": {\n      \"id\": \"697787768002205452\",\n      \"name\": \"mo_pve_a_chaos_sniper_01_run_inertia_right_01\",\n      \"value_offset\": 3461988,\n      \"bytes\": 68,\n      \"record_sha256\": \"9415f70fa69b72028c639ca7b7d502e5fad4928ba57ace7553e38bb8e6b39fec\"\n    }\n  },\n  {\n    \"item\": 2,\n    \"raw_signed_clip_hash\": \"749934331158825458\",\n    \"clip_hash_uint64\": \"749934331158825458\",\n    \"animation\": {\n      \"id\": \"749934331158825458\",\n      \"name\": \"mo_pve_a_chaos_sniper_01_wind_pressure_pve_move_inertia_left_01\",\n      \"value_offset\": 3478804,\n      \"bytes\": 86,\n      \"record_sha256\": \"8c8e1c2ac700c31fefcbc93162e341660f95cf67fe33d9db49355e1fc5ab3989\"\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "实际姿态数据样本；坐标空间和单位未确认",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"first_allPoseData\": {\n    \"clipHash\": \"9127387045384419920\",\n    \"poseData\": {\n      \"leftFootPosition\": {\n        \"x\": -0.2506532669067383,\n        \"y\": 0.28165146708488464,\n        \"z\": -0.6149570345878601\n      },\n      \"rightFootPosition\": {\n        \"x\": 0.09640663862228394,\n        \"y\": 0.0218049343675375,\n        \"z\": 0.4120372235774994\n      },\n      \"neckPosition\": {\n        \"x\": -0.0212179496884346,\n        \"y\": 1.2643965482711792,\n        \"z\": 0.3137668967247009\n      },\n      \"leftHandPosition\": {\n        \"x\": -0.340995192527771,\n        \"y\": 1.053432822227478,\n        \"z\": 0.3069121539592743\n      },\n      \"rightHandPosition\": {\n        \"x\": -0.03235795348882675,\n        \"y\": 0.8731553554534912,\n        \"z\": 0.7342895269393921\n      }\n    }\n  },\n  \"allPoseData_count\": 282\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x183f10",
+        "detail": "实际内嵌类型树DynamicTransitionConfig；pathID=7238401818594797093，对象19796字节；已从CAB完整复读，未执行程序集。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\pose-animation-links.json",
+        "sha256": "e623b0f3a4ccb19b4255ebc5539daceedc485534162dbc1adddadb26105c3e7a",
+        "detail": "全部282条实际clipHash连接"
+      }
+    ],
+    "relations": [
+      {
+        "label": "实际动画字典",
+        "target": "state-motion-links"
+      },
+      {
+        "label": "匿名转换归档",
+        "target": "transition-wire-fields"
+      }
+    ],
+    "unknowns": [
+      "minDuration/maxDuration名称含时长，但当前未取得时间基准、单位、启用路径和实际应用算法。",
+      "姿态位置、RangeMin/Max及ScaleFactor不足以推断距离公式、插值方式或运行时分支。",
+      "动画混合配置与输入延迟、攻击生效、无敌和振刀成功判定属于不同证据问题。"
+    ]
+  },
+  {
+    "module": "状态转换与标签",
+    "sources": [
+      {
+        "title": "状态转换归档及配置连接报告",
+        "url": "../state-transitions.md"
+      }
+    ],
+    "id": "stereo-dodge-archive",
+    "title": "立体闪避归档：7条角色备注及未匹配的行为名称",
+    "kind": "asset",
+    "status": "observed",
+    "summary": "character_stereo_dodge_config_archive实际有7条记录，包含默认、席拉、万钧、巫真、李寻欢、黄曦等原始备注。保存hadi_flydodge等行为字符串、两个外层fixed32及内层两个fixed32；这些字符串的CRC32全部未匹配本批flat状态或标签，不能硬接成已找到的状态执行逻辑。",
+    "code": [
+      {
+        "language": "json",
+        "label": "7条原始备注、行为名和阴性范围",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"ordinal\": 0,\n    \"key_uint64\": \"0\",\n    \"label\": \"默认\",\n    \"name\": \"hadi_flydodge\",\n    \"name_crc32\": 2845164870,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 1,\n    \"key_uint64\": \"1\",\n    \"label\": \"席拉奥义闪避\",\n    \"name\": \"fuwenshi_stereododge\",\n    \"name_crc32\": 752226306,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 2,\n    \"key_uint64\": \"2\",\n    \"label\": \"万钧F闪避\",\n    \"name\": \"wanjun_stereododge_f1\",\n    \"name_crc32\": 3315280472,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 3,\n    \"key_uint64\": \"3\",\n    \"label\": \"万钧奥义状态闪避\",\n    \"name\": \"wanjun_stereododge\",\n    \"name_crc32\": 1146675206,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 4,\n    \"key_uint64\": \"4\",\n    \"label\": \"巫真奥义状态闪避\",\n    \"name\": \"wuzhen_uniqueskilldodge\",\n    \"name_crc32\": 1690964439,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 5,\n    \"key_uint64\": \"5\",\n    \"label\": \"李寻欢v2穿插闪避\",\n    \"name\": \"lixunhuan_V2_dodge\",\n    \"name_crc32\": 1295317724,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  },\n  {\n    \"ordinal\": 6,\n    \"key_uint64\": \"6\",\n    \"label\": \"黄曦奥义状态闪避\",\n    \"name\": \"wuzhen_uniqueskilldodge\",\n    \"name_crc32\": 1690964439,\n    \"flat_f1_state_match\": false,\n    \"flat_f2_tag_match\": false\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "默认记录全部字段；嵌套f4只有两个fixed32，不补造Vector3或时间单位",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"ordinal\": 0,\n  \"value_offset\": 2,\n  \"bytes\": 49,\n  \"record_sha256\": \"c5223ef23133d70a449f1c21d65d3b2a13199a665b3818d0a9f41eb08a98d844\",\n  \"key_uint64\": \"0\",\n  \"label\": \"默认\",\n  \"fields\": [\n    {\n      \"number\": 1,\n      \"wire\": 5,\n      \"tag_offset\": 14,\n      \"value_offset\": 15,\n      \"raw_hex\": \"0000a041\",\n      \"float32_candidate\": 20.0\n    },\n    {\n      \"number\": 2,\n      \"wire\": 5,\n      \"tag_offset\": 19,\n      \"value_offset\": 20,\n      \"raw_hex\": \"cdcc4c3f\",\n      \"float32_candidate\": 0.800000011920929\n    },\n    {\n      \"number\": 3,\n      \"wire\": 2,\n      \"tag_offset\": 24,\n      \"value_offset\": 26,\n      \"bytes\": 13,\n      \"raw_hex\": \"686164695f666c79646f646765\"\n    },\n    {\n      \"number\": 4,\n      \"wire\": 2,\n      \"tag_offset\": 39,\n      \"value_offset\": 41,\n      \"bytes\": 10,\n      \"raw_hex\": \"0d0000b4c2150000b442\"\n    }\n  ],\n  \"nested_fields\": [\n    {\n      \"number\": 1,\n      \"wire\": 5,\n      \"tag_offset\": 41,\n      \"value_offset\": 42,\n      \"raw_hex\": \"0000b4c2\",\n      \"float32_candidate\": -90.0\n    },\n    {\n      \"number\": 2,\n      \"wire\": 5,\n      \"tag_offset\": 46,\n      \"value_offset\": 47,\n      \"raw_hex\": \"0000b442\",\n      \"float32_candidate\": 90.0\n    }\n  ],\n  \"name\": \"hadi_flydodge\",\n  \"name_crc32\": 2845164870,\n  \"flat_f1_state_match\": false,\n  \"flat_f2_tag_match\": false\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\character_stereo_dodge_config_archive.bytes",
+        "sha256": "ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9",
+        "offset": "0xb0b3a30",
+        "detail": "TextAsset pathID=8432208512544178371；offset属于CAB，条目中的record/field offset属于该载荷；完整payload已从CAB切片复核。"
+      },
+      {
+        "path": "artifacts\\game-research\\state-transitions\\stereo-dodge.json",
+        "sha256": "db8c600c17a120db4724c1952009cb2571fef986ad3e2496fb201ff94f40c3bd",
+        "detail": "全部7条记录、原位置、hash和fixed32原位"
+      }
+    ],
+    "relations": [
+      {
+        "label": "已匹配的状态/标签域",
+        "target": "state-tag-domains"
+      },
+      {
+        "label": "静态事件中闪避备注",
+        "target": "global-event-combat-index"
+      }
+    ],
+    "unknowns": [
+      "未匹配只排除本快照的UTF-8 CRC32候选，不能证明名称无效、在服务端或不执行。",
+      "固定数值20/0.8、-90/90等的业务字段、单位和消费者未知；不当作无敌秒数、速度或角度。"
+    ]
+  }
+]

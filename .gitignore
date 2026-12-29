@@ -4,3 +4,8 @@ node_modules
 
 release/
 target/
+
+# 本机性能采样和第三方测量工具
+tools/presentmon/*.exe
+artifacts/
+tools/game-research/python/

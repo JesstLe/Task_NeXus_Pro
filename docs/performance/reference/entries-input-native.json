@@ -1,0 +1,373 @@
+[
+  {
+    "id": "input-native-scope",
+    "title": "原生输入研究范围与可读边界",
+    "kind": "research_map",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "137 个根级/插件 PE 文件只枚举路径和大小；显式选择 22 个文件读取内容并固定 SHA256。主 EXE、三份 GameAssembly 和三份 UnityPlayer 的 .text 原始大小均为 0，未反汇编其 VM 载荷。普通插件中保留可读导出短链和定向 IAT 引用。未读取反作弊模块内容、未启动游戏、未加载 DLL。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      }
+    ],
+    "code": [
+      {
+        "language": "json",
+        "label": "22 个受检文件的 PE 表面摘要，不是源码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"file\": \"NarakaBladepoint.exe\",\n    \"sha256\": \"d27d0b18497ee97aa7c2174d9f603b2fd325a5588c95cd914456247355eaf63a\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 57369,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"GameAssembly.dll\",\n    \"sha256\": \"09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 10246112,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"GameAssembly_Super.dll\",\n    \"sha256\": \"cd82103e27c2a5ee4b74b7427e0601f70a9ddf0a332b44fa0d13e0b03bdf534c\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 5782070,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"GameAssembly_Super_IBT.dll\",\n    \"sha256\": \"50a4f3c99746f661ef986cda3daedefbf6800feebd8a78d257b38c032d4092d9\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 5782070,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"UnityPlayer.dll\",\n    \"sha256\": \"043cb9886e23dee9ba570236758d870311bf299f1fac9d1ea955fef92bb102da\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 32287860,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"UnityPlayer_LVB.dll\",\n    \"sha256\": \"b6bf577c6b65102f092fa62f714edda419b4b89c98dbfdb4a2ad4265b2556ddd\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 42738838,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"UnityPlayer_LVB_IBT.dll\",\n    \"sha256\": \"05525aa6bb31d0b4f9a5e2a5e37a5dd96b5e1cfcebe5d50acfa61fe2821b85d7\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 42738838,\n        \"raw_offset\": \"0x0\",\n        \"raw_size\": 0,\n        \"executable\": true,\n        \"file_backed\": false\n      }\n    ],\n    \"scope\": \"protected_core_surface_only\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/SDL.dll\",\n    \"sha256\": \"bd4042e365401dea5d83360f46fb5006df82ab341340889a0273e30095f538bd\",\n    \"machine\": \"0x14c\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 247684,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 247808,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/LhyhPlugin.dll\",\n    \"sha256\": \"644e229fa0eb69e4bd9022e405f042c0f377231dfa523f8aece9d9f91af1d1fd\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 88823,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 89088,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/UnityClipboard.dll\",\n    \"sha256\": \"61227c3f75dc743d63e8f49c9399dfbb331ef0c2b9198ae2a038cc0d0dfee865\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 9500,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 9728,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/libOni.dll\",\n    \"sha256\": \"7e3a4686c0584875ceeaa104c6ba80d3c3c74a0d1561d113aa328da46f202854\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 455747,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 456192,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/XGamingRuntimeThunks.dll\",\n    \"sha256\": \"980ce5afbd9277698dbcdd0f20f18ffb29c351b525f27ec2e02b1288a27b0c9b\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 51048,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 51200,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/Microsoft_Xbox_Services_141_GDK_C_Thunks.dll\",\n    \"sha256\": \"01b474b568e0ef438af7cac43b197e262d694099d3d345366ec76f93af8a8bfa\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 1451500,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 1451520,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/MicroCloudSDK.dll\",\n    \"sha256\": \"f890269107c9064b5d17bc4142c2b503816b6a3fb7ad81ce7ae7fc9de91886a4\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 2715638,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 2715648,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/WinCC.dll\",\n    \"sha256\": \"03d1ba605b28fcd2f6eb73b9bbc46c6d67480ca797259d82293477818357182c\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 113120,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 113152,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/GfxReflexPluginWrapper.dll\",\n    \"sha256\": \"2ee74f7676867684ac783f6c9a86b6edff4f6eca6aa55ff1668ba85d6525d537\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 7042,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 7168,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/GfxPluginNVIDIAReflex.dll\",\n    \"sha256\": \"4fa395f4e0ed9af9354d43eed8e50d6aefb2a48df45a4c6b5749383f49e58764\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 25743,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 26112,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/CCVideoPlayer.exe\",\n    \"sha256\": \"f4527784267f57c0cf374b82d60e5fad7f62dbf49a758c8779f8793dbba6eef4\",\n    \"machine\": \"0x14c\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 143657,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 143872,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/MLiveCCPlayer.dll\",\n    \"sha256\": \"f6d49c7489adcb17b82e124fc36c6b8421fe850746723addd259d02019b36358\",\n    \"machine\": \"0x14c\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 185114,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 185344,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/MLiveCCPlayer64.dll\",\n    \"sha256\": \"90cf090dc131de64caf17ac27ea304059998bc12cb40ca0771eb8a5265ee4ffa\",\n    \"machine\": \"0x8664\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 197418,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 197632,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/MLiveCCPlayerApp.exe\",\n    \"sha256\": \"1f29b2febf6705a8451ae9f9a0b7f0b5a6b820e68f15648c32d1b5d7a110e7cb\",\n    \"machine\": \"0x14c\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 432585,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 432640,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  },\n  {\n    \"file\": \"NarakaBladepoint_Data/Plugins/x86_64/VideoPlayer.dll\",\n    \"sha256\": \"a666ce88faec11131789de04960f1ed1a12429bbea173ca5be8502022dc90892\",\n    \"machine\": \"0x14c\",\n    \"text\": [\n      {\n        \"name\": \".text\",\n        \"rva\": \"0x1000\",\n        \"virtual_size\": 9474042,\n        \"raw_offset\": \"0x400\",\n        \"raw_size\": 9474048,\n        \"executable\": true,\n        \"file_backed\": true\n      }\n    ],\n    \"scope\": \"ordinary_pe_surface_and_targeted_text_xrefs\"\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "核心引擎输入导入",
+        "target": "input-native-unity-imports"
+      },
+      {
+        "label": "SDL 静态短链",
+        "target": "input-native-sdl-events"
+      },
+      {
+        "label": "全链路缺口",
+        "target": "chain-overview"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint.exe",
+        "sha256": "d27d0b18497ee97aa7c2174d9f603b2fd325a5588c95cd914456247355eaf63a",
+        "detail": "machine=0x8664；.text raw_size=0；只读 PE 表面。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\SDL.dll",
+        "sha256": "bd4042e365401dea5d83360f46fb5006df82ab341340889a0273e30095f538bd",
+        "detail": "目录名为 x86_64，但 PE machine=0x14c；首选 ImageBase=0x68100000。"
+      }
+    ],
+    "unknowns": [
+      "未恢复主游戏的原生输入采样方法体、调用频率及实际启用的核心 DLL 版本。",
+      "22 文件是定向 allowlist，未查全部 137 个文件内容，更未逐条反汇编全部安装目录。",
+      "静态导入和导出不证明运行时加载或调用。"
+    ],
+    "researchNotes": [
+      "先获得同版本公开符号/未保护发行构建或文档，沿 Unity 的 Raw Input IAT 引用恢复采样函数；当前不盲解 VM 载荷。",
+      "普通模块只扫描 .text 中 FF15/FF25 RIP 相对引用；其他编码、间接动态解析及函数指针链未穷尽。"
+    ]
+  },
+  {
+    "id": "input-native-unity-imports",
+    "title": "UnityPlayer：Raw Input 与消息循环导入表",
+    "kind": "type_locator",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "三个 UnityPlayer 变体均声明 Raw Input 注册/读取、消息循环和按键状态 API。这里展示真实导入名称、IAT RVA 和名称文件偏移，尚无可读的核心采样调用点。IAT RVA 属于加载映像地址域，名称偏移属于磁盘文件；不能把导入槽称为采样函数体。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      },
+      {
+        "title": "Microsoft Raw Input Overview",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/inputdev/about-raw-input"
+      }
+    ],
+    "signature": "USER32!RegisterRawInputDevices / GetRawInputData / GetAsyncKeyState（导入符号）",
+    "code": [
+      {
+        "language": "json",
+        "label": "UnityPlayer.dll 定向导入记录；非反汇编",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"PeekMessageA\",\n    \"iat_rva\": \"0x3c537b8\",\n    \"name_offset\": \"0x1b5232\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetMessageW\",\n    \"iat_rva\": \"0x3c539c8\",\n    \"name_offset\": \"0xf3ebea\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"TranslateMessage\",\n    \"iat_rva\": \"0x3c539d0\",\n    \"name_offset\": \"0x4e75d0\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"DispatchMessageW\",\n    \"iat_rva\": \"0x3c539e0\",\n    \"name_offset\": \"0x1cd340\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetKeyState\",\n    \"iat_rva\": \"0x3c53a48\",\n    \"name_offset\": \"0x14db6\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetRawInputDeviceList\",\n    \"iat_rva\": \"0x3c53aa0\",\n    \"name_offset\": \"0x4ef9ec\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"RegisterRawInputDevices\",\n    \"iat_rva\": \"0x3c53aa8\",\n    \"name_offset\": \"0xf2463a\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetRawInputDeviceInfoW\",\n    \"iat_rva\": \"0x3c53ab0\",\n    \"name_offset\": \"0xf407e6\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetRawInputData\",\n    \"iat_rva\": \"0x3c53ab8\",\n    \"name_offset\": \"0x1c59f2\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  },\n  {\n    \"dll\": \"USER32.dll\",\n    \"name\": \"GetAsyncKeyState\",\n    \"iat_rva\": \"0x3c53b08\",\n    \"name_offset\": \"0x1a6020\",\n    \"delay_import\": false,\n    \"input_or_timing_match\": true\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "读取范围",
+        "target": "input-native-scope"
+      },
+      {
+        "label": "资源输入配置，运行时消费者尚未接通",
+        "target": "combat-input-config"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\UnityPlayer.dll",
+        "sha256": "043cb9886e23dee9ba570236758d870311bf299f1fac9d1ea955fef92bb102da",
+        "detail": "GetRawInputData 的 IAT RVA 与名称文件偏移；.text 没有文件原始字节。",
+        "rva": "0x3c53ab8",
+        "offset": "0x1c59f2"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\UnityPlayer_LVB.dll",
+        "sha256": "b6bf577c6b65102f092fa62f714edda419b4b89c98dbfdb4a2ad4265b2556ddd",
+        "detail": "独立核对导入表，存在同组 Raw Input API。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\UnityPlayer_LVB_IBT.dll",
+        "sha256": "05525aa6bb31d0b4f9a5e2a5e37a5dd96b5e1cfcebe5d50acfa61fe2821b85d7",
+        "detail": "独立核对导入表，存在同组 Raw Input API。"
+      }
+    ],
+    "unknowns": [
+      "注册 RAWINPUTDEVICE 的设备、flags、窗口、线程未知；WM_INPUT 处理函数和 GetRawInputData 的调用频率未知。",
+      "未证实输入事件如何写入游戏输入缓存或驱动攻击/闪避/振刀状态机。",
+      "22 文件的导入中未找到 XInput/DirectInput 命名入口；定向检索 XInputGetState/XInputGetKeystroke 未命中，不排除动态解析或保护载荷。"
+    ],
+    "researchNotes": [
+      "Microsoft 文档说明 Raw Input 注册和 WM_INPUT 读取的一般关系；这不等于已经证实本游戏的调用顺序。",
+      "SDL 中另有 DirectInputCreateA 字符串（file offset 0x43286），目前只有字符串证据。"
+    ]
+  },
+  {
+    "id": "input-native-sdl-events",
+    "title": "SDL.dll：PollEvent → PumpEvents / PeepEvents",
+    "kind": "function",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "32 位 SDL 的真实导出短链。PollEvent 先调用 PumpEvents，再以常量 1、2、0xffffffff 调用 PeepEvents，最后返回结果是否大于 0。PumpEvents 调用对象偏移 +0x130 的未解析函数指针，调用内部 RVA 0x72f0，并按条件尾跳 SDL_JoystickUpdate。尚未恢复该指针的实际初始化者和 OS 事件后端。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      },
+      {
+        "title": "Microsoft Running 32-bit Applications",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications"
+      }
+    ],
+    "signature": "SDL_PollEvent @ RVA 0x6b70；SDL_PumpEvents @ RVA 0x6b20（真实导出名；未编造原始 C 签名）",
+    "code": [
+      {
+        "language": "asm",
+        "label": "SDL_PollEvent：导出锚定可达指令",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x6b70 /    0x5f70  55                             push ebp\n   0x6b71 /    0x5f71  89 e5                          mov ebp, esp\n   0x6b73 /    0x5f73  83 ec 18                       sub esp, 0x18\n   0x6b76 /    0x5f76  e8 a5 ff ff ff                 call 0x6b20\n   0x6b7b /    0x5f7b  8b 45 08                       mov eax, dword ptr [ebp + 8]\n   0x6b7e /    0x5f7e  c7 44 24 0c ff ff ff ff        mov dword ptr [esp + 0xc], 0xffffffff\n   0x6b86 /    0x5f86  c7 44 24 08 02 00 00 00        mov dword ptr [esp + 8], 2\n   0x6b8e /    0x5f8e  c7 44 24 04 01 00 00 00        mov dword ptr [esp + 4], 1\n   0x6b96 /    0x5f96  89 04 24                       mov dword ptr [esp], eax\n   0x6b99 /    0x5f99  e8 52 fc ff ff                 call 0x67f0\n   0x6b9e /    0x5f9e  c9                             leave \n   0x6b9f /    0x5f9f  85 c0                          test eax, eax\n   0x6ba1 /    0x5fa1  0f 9f c0                       setg al\n   0x6ba4 /    0x5fa4  0f b6 c0                       movzx eax, al\n   0x6ba7 /    0x5fa7  c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "SDL_PumpEvents：包含未解析间接调用和已识别尾跳",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x6b20 /    0x5f20  55                             push ebp\n   0x6b21 /    0x5f21  89 e5                          mov ebp, esp\n   0x6b23 /    0x5f23  83 ec 18                       sub esp, 0x18\n   0x6b26 /    0x5f26  8b 15 28 75 14 68              mov edx, dword ptr [0x68147528]\n   0x6b2c /    0x5f2c  85 d2                          test edx, edx\n   0x6b2e /    0x5f2e  74 02                          je 0x6b32\n   0x6b30 /    0x5f30  c9                             leave \n   0x6b31 /    0x5f31  c3                             ret \n   0x6b32 /    0x5f32  a1 90 93 14 68                 mov eax, dword ptr [0x68149390]\n   0x6b37 /    0x5f37  85 c0                          test eax, eax\n   0x6b39 /    0x5f39  74 09                          je 0x6b44\n   0x6b3b /    0x5f3b  89 04 24                       mov dword ptr [esp], eax\n   0x6b3e /    0x5f3e  ff 90 30 01 00 00              call dword ptr [eax + 0x130]\n   0x6b44 /    0x5f44  e8 a7 07 00 00                 call 0x72f0\n   0x6b49 /    0x5f49  80 3d 98 93 14 68 00           cmp byte ptr [0x68149398], 0\n   0x6b50 /    0x5f50  74 de                          je 0x6b30\n   0x6b52 /    0x5f52  f7 05 24 75 14 68 80 0f 00 00  test dword ptr [0x68147524], 0xf80\n   0x6b5c /    0x5f5c  74 d2                          je 0x6b30\n   0x6b5e /    0x5f5e  c9                             leave \n   0x6b5f /    0x5f5f  e9 9c 4e 02 00                 jmp 0x2ba00"
+      }
+    ],
+    "relations": [
+      {
+        "label": "缓存状态读取",
+        "target": "input-native-sdl-state"
+      },
+      {
+        "label": "同库计时路径",
+        "target": "input-native-sdl-timer"
+      },
+      {
+        "label": "主引擎表面线索",
+        "target": "input-native-unity-imports"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\SDL.dll",
+        "sha256": "bd4042e365401dea5d83360f46fb5006df82ab341340889a0273e30095f538bd",
+        "detail": "PE machine=0x14c；PollEvent 两个 E8 直接调用目标分别吻合导出表 PumpEvents/PeepEvents。",
+        "rva": "0x6b70",
+        "offset": "0x5f70"
+      }
+    ],
+    "unknowns": [
+      "22 个 allowlist 模块未找到 SDL.dll 的静态/延迟导入者，定向 SDL.dll 字符串只见 SDL 本身；实际加载者未知。",
+      "64 位进程不能作为可执行模块直接加载 32 位 DLL；不能将本 SDL 短链称为 64 位 Naraka 主进程调用链。",
+      "没有运行时证据证明该库参与游戏键鼠采样；同目录 32 位播放器的存在也不证明它们调用 SDL。",
+      "按导出入口做有界控制流遍历（2048 字节 / 512 指令），不是原始调试符号给出的完整函数范围。"
+    ],
+    "researchNotes": [
+      "若普通辅助模块出现确定的 LoadLibrary/GetProcAddress 引用，再沿调用点核对 SDL 的角色；不要只凭目录名推断。",
+      "下一条可读链入口是 PumpEvents 的对象 +0x130 回调赋值；未解析前不能命名为 Win32/DirectInput 消费函数。"
+    ]
+  },
+  {
+    "id": "input-native-sdl-state",
+    "title": "SDL_GetKeyState / SDL_GetMouseState：库内缓存读取",
+    "kind": "function",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "GetKeyState 可选写出 0x143，随后返回首选 VA 0x68148980；该短函数没有 OS 按键读取调用。GetMouseState 从两个 word 和一个 byte 全局位置取值。这里只确认指令的数据来源；缓存更新者、状态枚举和与游戏角色输入的对应关系未恢复。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      }
+    ],
+    "signature": "SDL_GetKeyState @ RVA 0x6eb0；SDL_GetMouseState @ RVA 0x7ea0",
+    "code": [
+      {
+        "language": "asm",
+        "label": "SDL_GetKeyState：9 条可达指令",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x6eb0 /    0x62b0  55                             push ebp\n   0x6eb1 /    0x62b1  89 e5                          mov ebp, esp\n   0x6eb3 /    0x62b3  8b 45 08                       mov eax, dword ptr [ebp + 8]\n   0x6eb6 /    0x62b6  85 c0                          test eax, eax\n   0x6eb8 /    0x62b8  74 06                          je 0x6ec0\n   0x6eba /    0x62ba  c7 00 43 01 00 00              mov dword ptr [eax], 0x143\n   0x6ec0 /    0x62c0  b8 80 89 14 68                 mov eax, 0x68148980\n   0x6ec5 /    0x62c5  5d                             pop ebp\n   0x6ec6 /    0x62c6  c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "SDL_GetMouseState：15 条可达指令",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x7ea0 /    0x72a0  55                             push ebp\n   0x7ea1 /    0x72a1  89 e5                          mov ebp, esp\n   0x7ea3 /    0x72a3  8b 55 08                       mov edx, dword ptr [ebp + 8]\n   0x7ea6 /    0x72a6  8b 45 0c                       mov eax, dword ptr [ebp + 0xc]\n   0x7ea9 /    0x72a9  85 d2                          test edx, edx\n   0x7eab /    0x72ab  74 09                          je 0x7eb6\n   0x7ead /    0x72ad  0f bf 0d 04 90 14 68           movsx ecx, word ptr [0x68149004]\n   0x7eb4 /    0x72b4  89 0a                          mov dword ptr [edx], ecx\n   0x7eb6 /    0x72b6  85 c0                          test eax, eax\n   0x7eb8 /    0x72b8  74 09                          je 0x7ec3\n   0x7eba /    0x72ba  0f bf 15 06 90 14 68           movsx edx, word ptr [0x68149006]\n   0x7ec1 /    0x72c1  89 10                          mov dword ptr [eax], edx\n   0x7ec3 /    0x72c3  0f b6 05 08 90 14 68           movzx eax, byte ptr [0x68149008]\n   0x7eca /    0x72ca  5d                             pop ebp\n   0x7ecb /    0x72cb  c3                             ret "
+      }
+    ],
+    "relations": [
+      {
+        "label": "事件泵静态调用",
+        "target": "input-native-sdl-events"
+      },
+      {
+        "label": "资源缓存配置；未建立消费者关联",
+        "target": "combat-cross-state-input-cache"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\SDL.dll",
+        "sha256": "bd4042e365401dea5d83360f46fb5006df82ab341340889a0273e30095f538bd",
+        "detail": "GetKeyState 返回 VA 0x68148980（RVA 0x48980）的缓存地址。",
+        "rva": "0x6eb0",
+        "offset": "0x62b0"
+      }
+    ],
+    "unknowns": [
+      "未找出这些全局缓存的实际写入路径，也未核验本库运行时被加载。",
+      "0x143 不可直接解释为游戏支持的键位数量；这里只保留导出函数写出的整数。"
+    ],
+    "researchNotes": [
+      "在已确认加载者之后，定向查找缓存地址的写入引用并恢复事件到缓存的转换；目前不以名字相似连接资源配置。"
+    ]
+  },
+  {
+    "id": "input-native-sdl-timer",
+    "title": "SDL_GetTicks：timeGetTime 与 QPC 分支",
+    "kind": "function",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "可读指令按全局标志分支：一支调用 timeGetTime 并与保存值做差；另一支调用 QueryPerformanceCounter、读取保存计数、使用 1000 常量，再调用内部 RVA 0x3c680。该内部算术例程未恢复，因此不补造完整 C 算式。SDL_WaitEvent 另有无事件时调用 SDL_Delay(10) 的代码，不能把它称为主游戏 10ms 输入轮询。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      }
+    ],
+    "signature": "SDL_GetTicks @ RVA 0x3af20；SDL_WaitEvent @ RVA 0x6bb0",
+    "code": [
+      {
+        "language": "asm",
+        "label": "SDL_GetTicks：包含两个真实 IAT 调用",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n  0x3af20 /   0x3a320  55                             push ebp\n  0x3af21 /   0x3a321  89 e5                          mov ebp, esp\n  0x3af23 /   0x3a323  53                             push ebx\n  0x3af24 /   0x3a324  83 ec 24                       sub esp, 0x24\n  0x3af27 /   0x3a327  a1 84 e9 14 68                 mov eax, dword ptr [0x6814e984]\n  0x3af2c /   0x3a32c  85 c0                          test eax, eax\n  0x3af2e /   0x3a32e  75 20                          jne 0x3af50\n  0x3af30 /   0x3a330  ff 15 fc 16 15 68              call dword ptr [0x681516fc]\n  0x3af36 /   0x3a336  8b 0d 98 e9 14 68              mov ecx, dword ptr [0x6814e998]\n  0x3af3c /   0x3a33c  89 c2                          mov edx, eax\n  0x3af3e /   0x3a33e  29 c8                          sub eax, ecx\n  0x3af40 /   0x3a340  39 ca                          cmp edx, ecx\n  0x3af42 /   0x3a342  73 05                          jae 0x3af49\n  0x3af44 /   0x3a344  f7 d1                          not ecx\n  0x3af46 /   0x3a346  8d 04 0a                       lea eax, [edx + ecx]\n  0x3af49 /   0x3a349  8b 5d fc                       mov ebx, dword ptr [ebp - 4]\n  0x3af4c /   0x3a34c  c9                             leave \n  0x3af4d /   0x3a34d  c3                             ret \n  0x3af50 /   0x3a350  8d 45 f0                       lea eax, [ebp - 0x10]\n  0x3af53 /   0x3a353  bb e8 03 00 00                 mov ebx, 0x3e8\n  0x3af58 /   0x3a358  89 04 24                       mov dword ptr [esp], eax\n  0x3af5b /   0x3a35b  ff 15 c0 14 15 68              call dword ptr [0x681514c0]\n  0x3af61 /   0x3a361  8b 45 f0                       mov eax, dword ptr [ebp - 0x10]\n  0x3af64 /   0x3a364  8b 55 f4                       mov edx, dword ptr [ebp - 0xc]\n  0x3af67 /   0x3a367  83 ec 04                       sub esp, 4\n  0x3af6a /   0x3a36a  2b 05 88 e9 14 68              sub eax, dword ptr [0x6814e988]\n  0x3af70 /   0x3a370  1b 15 8c e9 14 68              sbb edx, dword ptr [0x6814e98c]\n  0x3af76 /   0x3a376  69 ca e8 03 00 00              imul ecx, edx, 0x3e8\n  0x3af7c /   0x3a37c  f7 e3                          mul ebx\n  0x3af7e /   0x3a37e  8b 1d 94 e9 14 68              mov ebx, dword ptr [0x6814e994]\n  0x3af84 /   0x3a384  8d 14 11                       lea edx, [ecx + edx]\n  0x3af87 /   0x3a387  8b 0d 90 e9 14 68              mov ecx, dword ptr [0x6814e990]\n  0x3af8d /   0x3a38d  89 5c 24 0c                    mov dword ptr [esp + 0xc], ebx\n  0x3af91 /   0x3a391  89 04 24                       mov dword ptr [esp], eax\n  0x3af94 /   0x3a394  89 54 24 04                    mov dword ptr [esp + 4], edx\n  0x3af98 /   0x3a398  89 4c 24 08                    mov dword ptr [esp + 8], ecx\n  0x3af9c /   0x3a39c  e8 df 16 00 00                 call 0x3c680\n  0x3afa1 /   0x3a3a1  8b 5d fc                       mov ebx, dword ptr [ebp - 4]\n  0x3afa4 /   0x3a3a4  c9                             leave \n  0x3afa5 /   0x3a3a5  c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "SDL_WaitEvent：循环与 SDL_Delay(10) 指令",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x6bb0 /    0x5fb0  55                             push ebp\n   0x6bb1 /    0x5fb1  89 e5                          mov ebp, esp\n   0x6bb3 /    0x5fb3  53                             push ebx\n   0x6bb4 /    0x5fb4  83 ec 14                       sub esp, 0x14\n   0x6bb7 /    0x5fb7  8b 5d 08                       mov ebx, dword ptr [ebp + 8]\n   0x6bba /    0x5fba  e8 61 ff ff ff                 call 0x6b20\n   0x6bbf /    0x5fbf  c7 44 24 0c ff ff ff ff        mov dword ptr [esp + 0xc], 0xffffffff\n   0x6bc7 /    0x5fc7  c7 44 24 08 02 00 00 00        mov dword ptr [esp + 8], 2\n   0x6bcf /    0x5fcf  c7 44 24 04 01 00 00 00        mov dword ptr [esp + 4], 1\n   0x6bd7 /    0x5fd7  89 1c 24                       mov dword ptr [esp], ebx\n   0x6bda /    0x5fda  e8 11 fc ff ff                 call 0x67f0\n   0x6bdf /    0x5fdf  85 c0                          test eax, eax\n   0x6be1 /    0x5fe1  75 0e                          jne 0x6bf1\n   0x6be3 /    0x5fe3  c7 04 24 0a 00 00 00           mov dword ptr [esp], 0xa\n   0x6bea /    0x5fea  e8 c1 43 03 00                 call 0x3afb0\n   0x6bef /    0x5fef  eb c9                          jmp 0x6bba\n   0x6bf1 /    0x5ff1  83 f8 01                       cmp eax, 1\n   0x6bf4 /    0x5ff4  74 0d                          je 0x6c03\n   0x6bf6 /    0x5ff6  83 f8 ff                       cmp eax, -1\n   0x6bf9 /    0x5ff9  75 bf                          jne 0x6bba\n   0x6bfb /    0x5ffb  83 c4 14                       add esp, 0x14\n   0x6bfe /    0x5ffe  31 c0                          xor eax, eax\n   0x6c00 /    0x6000  5b                             pop ebx\n   0x6c01 /    0x6001  5d                             pop ebp\n   0x6c02 /    0x6002  c3                             ret \n   0x6c03 /    0x6003  83 c4 14                       add esp, 0x14\n   0x6c06 /    0x6006  b8 01 00 00 00                 mov eax, 1\n   0x6c0b /    0x600b  5b                             pop ebx\n   0x6c0c /    0x600c  5d                             pop ebp\n   0x6c0d /    0x600d  c3                             ret "
+      }
+    ],
+    "relations": [
+      {
+        "label": "SDL 所属路径尚未确认",
+        "target": "input-native-sdl-events"
+      },
+      {
+        "label": "普通插件计时调用的误归因边界",
+        "target": "input-native-qpc-boundary"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\SDL.dll",
+        "sha256": "bd4042e365401dea5d83360f46fb5006df82ab341340889a0273e30095f538bd",
+        "detail": "timeGetTime call RVA 0x3af30 / IAT RVA 0x516fc；QPC call RVA 0x3af5b / IAT RVA 0x514c0。",
+        "rva": "0x3af20",
+        "offset": "0x3a320"
+      }
+    ],
+    "unknowns": [
+      "分支初始化、内部算术例程及实际调用者尚未恢复。",
+      "计时 API 的存在不证明输入采样率、输入延迟或它与渲染帧的对齐关系。"
+    ],
+    "researchNotes": [
+      "先沿有效调用者确认使用场景，再研究计时基准初始化；不要从等待常量反推战斗输入窗口。"
+    ]
+  },
+  {
+    "id": "input-native-qpc-boundary",
+    "title": "普通插件 QPC 引用：初始化代码与采样用途边界",
+    "kind": "function",
+    "module": "原生输入",
+    "status": "observed",
+    "summary": "GfxReflexPluginWrapper 的一个可读短例程同时调用系统时间、线程 ID、进程 ID 和 QPC，混合异或局部地址，掩码为 48 位后写出一个值及其按位取反。该例程含 0x2b992ddfa232 常量。它呈现常见 CRT 安全 cookie 初始化形态（用途判断为模式推断，无原始函数符号）；本条不能充当 Reflex 输入采样或低延迟计时链证据。",
+    "sources": [
+      {
+        "title": "原生输入研究记录",
+        "url": "../native-input.md"
+      },
+      {
+        "title": "只读复现脚本",
+        "url": "../../../tools/game-research/native_input_probe.py"
+      }
+    ],
+    "signature": "研究位置 RVA 0x2194–0x2240（末端不含；PE RUNTIME_FUNCTION 边界，无原始函数名）",
+    "code": [
+      {
+        "language": "asm",
+        "label": "QPC 所在的可读短例程；IAT 注释由本文件导入表解析",
+        "sourceKind": "disassembly",
+        "content": "; 地址列为 RVA / file offset；分支操作数以 RVA 解码，绝对内存操作数保留首选 VA。\n   0x2194 /    0x1594  48 89 5c 24 18                 mov qword ptr [rsp + 0x18], rbx\n   0x2199 /    0x1599  55                             push rbp\n   0x219a /    0x159a  48 8b ec                       mov rbp, rsp\n   0x219d /    0x159d  48 83 ec 30                    sub rsp, 0x30\n   0x21a1 /    0x15a1  48 8b 05 60 2e 00 00           mov rax, qword ptr [rip + 0x2e60]\n   0x21a8 /    0x15a8  48 bb 32 a2 df 2d 99 2b 00 00  movabs rbx, 0x2b992ddfa232\n   0x21b2 /    0x15b2  48 3b c3                       cmp rax, rbx\n   0x21b5 /    0x15b5  75 74                          jne 0x222b\n   0x21b7 /    0x15b7  48 83 65 10 00                 and qword ptr [rbp + 0x10], 0\n   0x21bc /    0x15bc  48 8d 4d 10                    lea rcx, [rbp + 0x10]\n   0x21c0 /    0x15c0  ff 15 aa 0e 00 00              call qword ptr [rip + 0xeaa] ; IAT: GetSystemTimeAsFileTime\n   0x21c6 /    0x15c6  48 8b 45 10                    mov rax, qword ptr [rbp + 0x10]\n   0x21ca /    0x15ca  48 89 45 f0                    mov qword ptr [rbp - 0x10], rax\n   0x21ce /    0x15ce  ff 15 94 0e 00 00              call qword ptr [rip + 0xe94] ; IAT: GetCurrentThreadId\n   0x21d4 /    0x15d4  8b c0                          mov eax, eax\n   0x21d6 /    0x15d6  48 31 45 f0                    xor qword ptr [rbp - 0x10], rax\n   0x21da /    0x15da  ff 15 80 0e 00 00              call qword ptr [rip + 0xe80] ; IAT: GetCurrentProcessId\n   0x21e0 /    0x15e0  8b c0                          mov eax, eax\n   0x21e2 /    0x15e2  48 8d 4d 18                    lea rcx, [rbp + 0x18]\n   0x21e6 /    0x15e6  48 31 45 f0                    xor qword ptr [rbp - 0x10], rax\n   0x21ea /    0x15ea  ff 15 68 0e 00 00              call qword ptr [rip + 0xe68] ; IAT: QueryPerformanceCounter\n   0x21f0 /    0x15f0  8b 45 18                       mov eax, dword ptr [rbp + 0x18]\n   0x21f3 /    0x15f3  48 8d 4d f0                    lea rcx, [rbp - 0x10]\n   0x21f7 /    0x15f7  48 c1 e0 20                    shl rax, 0x20\n   0x21fb /    0x15fb  48 33 45 18                    xor rax, qword ptr [rbp + 0x18]\n   0x21ff /    0x15ff  48 33 45 f0                    xor rax, qword ptr [rbp - 0x10]\n   0x2203 /    0x1603  48 33 c1                       xor rax, rcx\n   0x2206 /    0x1606  48 b9 ff ff ff ff ff ff 00 00  movabs rcx, 0xffffffffffff\n   0x2210 /    0x1610  48 23 c1                       and rax, rcx\n   0x2213 /    0x1613  48 b9 33 a2 df 2d 99 2b 00 00  movabs rcx, 0x2b992ddfa233\n   0x221d /    0x161d  48 3b c3                       cmp rax, rbx\n   0x2220 /    0x1620  48 0f 44 c1                    cmove rax, rcx\n   0x2224 /    0x1624  48 89 05 dd 2d 00 00           mov qword ptr [rip + 0x2ddd], rax\n   0x222b /    0x162b  48 8b 5c 24 50                 mov rbx, qword ptr [rsp + 0x50]\n   0x2230 /    0x1630  48 f7 d0                       not rax\n   0x2233 /    0x1633  48 89 05 c6 2d 00 00           mov qword ptr [rip + 0x2dc6], rax\n   0x223a /    0x163a  48 83 c4 30                    add rsp, 0x30\n   0x223e /    0x163e  5d                             pop rbp\n   0x223f /    0x163f  c3                             ret "
+      }
+    ],
+    "relations": [
+      {
+        "label": "既有 Reflex 专项证据",
+        "target": "reflex-wrapper"
+      },
+      {
+        "label": "研究范围",
+        "target": "input-native-scope"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\GfxReflexPluginWrapper.dll",
+        "sha256": "2ee74f7676867684ac783f6c9a86b6edff4f6eca6aa55ff1668ba85d6525d537",
+        "detail": "QPC 调用处 RVA 0x21ea，文件偏移 0x15ea；RUNTIME_FUNCTION 范围 [0x2194,0x2240)。",
+        "rva": "0x2194",
+        "offset": "0x1594"
+      }
+    ],
+    "unknowns": [
+      "原始函数符号未取得；CRT 安全 cookie 用途是依据常量和数据流的解释。",
+      "其余普通模块虽有定向计时调用记录，未逐一恢复高层用途，不能归为输入采样或游戏逻辑。"
+    ],
+    "researchNotes": [
+      "后续引用计时 API 必须同时记录调用上下文，排除通用运行库初始化；函数名和实际用途需要独立符号或调用链佐证。"
+    ]
+  }
+]

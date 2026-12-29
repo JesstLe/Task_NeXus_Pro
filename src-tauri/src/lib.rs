@@ -14,6 +14,10 @@ pub mod watchdog;
 pub mod icons;
 pub mod registry;
 pub mod advanced_affinity;
+pub mod performance;
+pub mod game_profile;
+pub mod benchmark;
+pub mod control_lock;
 
 use serde::{Deserialize, Serialize};
 

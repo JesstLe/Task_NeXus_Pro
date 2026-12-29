@@ -1,0 +1,76 @@
+// One focused browser validation pass for the complete offline preview module.
+const {chromium}=require('C:/Users/Administrator/.agents/skills/browser-debugging/scripts/node_modules/playwright');
+const fs=require('fs');
+const path=require('path');
+const output=path.resolve(__dirname,'../../../artifacts/game-research/chain-sword-star/preview');
+let activeBrowser;
+(async()=>{
+  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader']});
+  activeBrowser=browser;
+  const context=await browser.newContext({viewport:{width:1380,height:1000},deviceScaleFactor:1});
+  const page=await context.newPage(),errors=[],requests=[];
+  page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>requests.push(r.url()));
+  await page.goto('file:///'+path.join(output,'index.html').replaceAll('\\','/'));
+  await page.waitForFunction(()=>window.previewError||(window.previewTextureLoaded&&window.previewState?.triangles>0&&window.previewLoadedTextureCount>=Object.keys(fxImages).length+1));
+  const renderError=await page.evaluate(()=>window.previewError);if(renderError)throw Error(renderError);
+  const initial=await page.evaluate(()=>({state:window.previewState,error:window.previewError,loaded:window.previewLoadedTextureCount}));
+  await page.locator('.viewer').screenshot({path:path.join(output,'browser-material.png')});
+  await page.locator('#fxMode').selectOption('off');
+  await page.locator('canvas').screenshot({path:path.join(output,'webgl-material.png')});
+  await page.locator('.viewer').screenshot({path:path.join(output,'browser-assembled.png')});
+  await page.locator('#displayMode').selectOption('texture');
+  await page.locator('canvas').screenshot({path:path.join(output,'webgl-main.png')});
+  await page.locator('#displayMode').selectOption('clay');
+  const clay=await page.evaluate(()=>window.previewState);
+  await page.locator('#displayMode').selectOption('material');
+  await page.locator('canvas').focus();await page.keyboard.press('ArrowRight');
+  const rotated=await page.evaluate(()=>window.previewState);
+  if(rotated.yaw===initial.state.yaw)throw Error('Keyboard rotation did not change yaw');
+  await page.locator('#reset').click();await page.locator('#fxMode').selectOption('geometry');
+  const geometry=await page.evaluate(()=>window.previewState);
+  if(geometry.fxDraws!==5)throw Error('Expected five FX meshes, got '+geometry.fxDraws);
+  await page.locator('#fxMode').selectOption('simple');
+  await page.waitForFunction(()=>window.previewLoadedTextureCount>=Object.keys(fxImages).length+1);
+  await page.locator('canvas').screenshot({path:path.join(output,'webgl-fx.png')});
+  await page.locator('.viewer').screenshot({path:path.join(output,'browser-fx.png')});
+  await page.locator('#animate').check();
+  await page.waitForFunction(()=>window.previewState.textureTime>.08);
+  await page.locator('#animate').uncheck();
+  const effects=await page.evaluate(()=>window.previewState);
+  await page.locator('#model').selectOption('-4716032289849453037');
+  const comparison=await page.evaluate(()=>window.previewState);
+  if(comparison.textured||comparison.fxDraws)throw Error('Comparison incorrectly inherited texture or FX');
+  await page.locator('#kind').selectOption('Mesh');await page.locator('#branch').selectOption('bingjian');
+  const inventory=await page.locator('#count').innerText();
+  await page.locator('#search').fill('-4571312367449093429');
+  const searchCount=await page.locator('#rows tr').count();if(searchCount!==1)throw Error('Primary mesh search mismatch');
+  await page.locator('#model').selectOption('assembly');await page.locator('#fxMode').selectOption('off');
+  const motion=[];
+  for(const [index,duration] of [[0,1],[1,2],[2,4]]){
+    await page.locator('#pose').selectOption(String(index));
+    const first=await page.locator('canvas').screenshot();
+    await page.locator('#poseTime').evaluate((e,value)=>{e.value=value;e.dispatchEvent(new Event('input'));},duration*.5);
+    const second=await page.locator('canvas').screenshot({path:path.join(output,'motion-'+index+'.png')});
+    const state=await page.evaluate(()=>({pose:window.poseState,render:window.previewState}));
+    if(state.render.glError||state.render.fxDraws||!state.pose.clip)throw Error('Motion state invalid');
+    if(index===0&&first.equals(second))throw Error('Show motion did not alter rendered pixels');
+    motion.push(state);
+  }
+  await page.locator('#posePlay').check();await page.waitForFunction(()=>window.poseState.time>2.05);await page.locator('#posePlay').uncheck();
+  await page.locator('#pose').selectOption('0');
+  fs.mkdirSync(path.join(output,'motion-frames'),{recursive:true});
+  for(let frame=0;frame<=30;frame++){
+    await page.locator('#poseTime').evaluate((e,value)=>{e.value=value;e.dispatchEvent(new Event('input'));},frame/30);
+    await page.locator('canvas').screenshot({path:path.join(output,'motion-frames',String(frame).padStart(2,'0')+'.png')});
+  }
+  await page.locator('#pose').selectOption('-1');
+  await page.setViewportSize({width:390,height:844});
+  const mobile=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,state:window.previewState}));
+  await page.screenshot({path:path.join(output,'browser-mobile.png')});
+  if(mobile.scrollWidth>mobile.width)throw Error('Mobile page overflow');
+  if(errors.length)throw Error(errors.join('\n'));if(effects.glError)throw Error('WebGL error '+effects.glError);
+  const report={url:'file:///'+path.join(output,'index.html').replaceAll('\\','/'),initial,clay,rotated,geometry,effects,comparison,inventory,searchCount,mobile,motion,errors,externalRequests:requests.filter(u=>/^https?:/.test(u)),status:'passed'};
+  fs.writeFileSync(path.join(output,'browser-verification.json'),JSON.stringify(report,null,2));
+  console.log(JSON.stringify({status:'passed',fxDraws:effects.fxDraws,loadedTextures:await page.evaluate(()=>window.previewLoadedTextureCount),externalRequests:report.externalRequests.length,mobileWidth:mobile.width}));
+  await browser.close();
+})().catch(async e=>{console.error(e);if(activeBrowser)await activeBrowser.close();process.exitCode=1;});

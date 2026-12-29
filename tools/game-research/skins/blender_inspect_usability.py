@@ -1,0 +1,2 @@
+import bpy,json
+print(json.dumps({'file':bpy.data.filepath,'scene':bpy.context.scene.name if bpy.context.scene else None,'views':[{'screen':screen.name,'type':area.type,'shading':area.spaces.active.shading.type,'sidebar':area.spaces.active.show_region_ui} for screen in bpy.data.screens for area in screen.areas if area.type=='VIEW_3D'],'panel_registered':hasattr(bpy.types,'STAR_PT_controls'),'stage_objects':[o.name for o in bpy.data.objects if 'ground' in o.name or 'light' in o.name.lower()],'windows':len(bpy.context.window_manager.windows)},ensure_ascii=False))

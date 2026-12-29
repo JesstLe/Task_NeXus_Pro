@@ -1,0 +1,440 @@
+[
+  {
+    "id": "xls-periodic-mask",
+    "title": "XLS：已验证的周期 XOR 解码规则",
+    "kind": "format",
+    "module": "XLS配置格式",
+    "status": "observed",
+    "summary": "三份目标载荷分别提出的共享575字节常量完全一致；冻结后直接解两份不参与拟合的同包对照。五份均恢复完整DDBL结构，合计27,048行。这里只恢复数据转换规则，没有恢复游戏调用此转换的函数。",
+    "signature": "研究工具 decode(data, name, salt)；并非原始游戏API签名",
+    "code": [
+      {
+        "language": "python",
+        "label": "xls_probe.py 中可复现的研究工具代码",
+        "sourceKind": "project_source",
+        "content": "# 本项目研究脚本的真实解码逻辑；不是恢复出的游戏函数。\nkey = name.encode(\"ascii\") + salt + str(len(data)).encode(\"ascii\")\ndecoded = bytes(value ^ key[i % len(key)] for i, value in enumerate(data))\n# salt 为 575 个 ASCII 字节，不是把 575 个十六进制字符再 hex-decode。\n# 当前样本 salt SHA-256:\n# abf2c7de1adf29146925708e39023c46e6d6b4950aa1a263d671a6fcd689bf86"
+      },
+      {
+        "language": "json",
+        "label": "原始/解后指纹及独立对照结果",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"BattleAction\",\n    \"original_bytes\": 1092118,\n    \"original_sha256\": \"1bf27833db1814882af79982d8071219a67a9e8f913bd78826c619ad8bdd97a9\",\n    \"decoded_sha256\": \"eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4\",\n    \"mask_period\": 594,\n    \"holdout\": false,\n    \"rows\": 13782,\n    \"exact_end\": true\n  },\n  {\n    \"name\": \"ComboConfig\",\n    \"original_bytes\": 50456,\n    \"original_sha256\": \"9cfab6b1de5191cc7a9e11ba3ca312e49e46f0c8e5431951d573c23efb46354a\",\n    \"decoded_sha256\": \"c1887618bd2590f0434def2ca1a617786f41734e25e8d27680a28d5fb68254b8\",\n    \"mask_period\": 591,\n    \"holdout\": false,\n    \"rows\": 1168,\n    \"exact_end\": true\n  },\n  {\n    \"name\": \"HitAction\",\n    \"original_bytes\": 11158,\n    \"original_sha256\": \"876ff8efa72aac195d9ac93d531b24b07b6928eac6e8647ecea788fc232ae2ee\",\n    \"decoded_sha256\": \"3e249f543d8c39934ad2d489115d510f0c1e0ce6eb41de904baf3b739d6f500c\",\n    \"mask_period\": 589,\n    \"holdout\": false,\n    \"rows\": 191,\n    \"exact_end\": true\n  },\n  {\n    \"name\": \"BattleConditionDefines\",\n    \"original_bytes\": 15580,\n    \"original_sha256\": \"e99c3d49fc1dbbc0b98efa2c5067f9d29654609960ac4026dbebd28e8d6faadf\",\n    \"decoded_sha256\": \"65e6e0d6f2b9b67de01b97eab666aa1b349938a2e729490cdb9ba8ae012224a4\",\n    \"mask_period\": 602,\n    \"holdout\": true,\n    \"rows\": 1286,\n    \"exact_end\": true\n  },\n  {\n    \"name\": \"HitDamage\",\n    \"original_bytes\": 1463708,\n    \"original_sha256\": \"2e12c8111f86f8686a2d57762d3472b446224f4435914cc747f57ac54bd3032e\",\n    \"decoded_sha256\": \"23e7635911e140e6dd1610711b54fd0504b39d1b324470312de8f01e7b2a59de\",\n    \"mask_period\": 591,\n    \"holdout\": true,\n    \"rows\": 10621,\n    \"exact_end\": true\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/raw/BattleAction.bytes",
+        "sha256": "1bf27833db1814882af79982d8071219a67a9e8f913bd78826c619ad8bdd97a9",
+        "offset": "0x0",
+        "detail": "原始载荷1092118B；周期594B"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/raw/ComboConfig.bytes",
+        "sha256": "9cfab6b1de5191cc7a9e11ba3ca312e49e46f0c8e5431951d573c23efb46354a",
+        "offset": "0x0",
+        "detail": "原始载荷50456B；周期591B"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/raw/HitAction.bytes",
+        "sha256": "876ff8efa72aac195d9ac93d531b24b07b6928eac6e8647ecea788fc232ae2ee",
+        "offset": "0x0",
+        "detail": "原始载荷11158B；周期589B"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/raw/BattleConditionDefines.bytes",
+        "sha256": "e99c3d49fc1dbbc0b98efa2c5067f9d29654609960ac4026dbebd28e8d6faadf",
+        "offset": "0x0",
+        "detail": "原始载荷15580B；周期602B"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/raw/HitDamage.bytes",
+        "sha256": "2e12c8111f86f8686a2d57762d3472b446224f4435914cc747f57ac54bd3032e",
+        "offset": "0x0",
+        "detail": "原始载荷1463708B；周期591B"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/shared-mask-constant.bin",
+        "sha256": "abf2c7de1adf29146925708e39023c46e6d6b4950aa1a263d671a6fcd689bf86",
+        "offset": "0x0",
+        "detail": "575个ASCII字节；从三份目标独立提出并一致，随后冻结，不从holdout重新拟合"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-ddbl-container",
+        "note": "验证依据是完整容器/索引，不只是可读文本"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-xls-payloads",
+        "note": "承接上一阶段未解出的原样载荷；历史报告保持原状"
+      }
+    ],
+    "unknowns": [
+      "尚未定位游戏内实际解码函数、调用位置和版本协商逻辑。",
+      "当前575字节常量和规则只对固定本地样本验证，不能外推所有版本/所有500张表。"
+    ],
+    "researchNotes": [
+      "先验线索：表名前缀XOR使三份文件均出现DDBL、固定值1及名称长度低字节。周期峰值为594/591/589，对应名称长度+575+文件长度十进制位数。每个周期列众数仅用于提出候选，不能单独证明正确。",
+      "完整结构和两份不参与拟合的对照才构成当前规则的独立支持；没有以XOR自反性或输出像文本代替校验。"
+    ]
+  },
+  {
+    "id": "xls-ddbl-container",
+    "title": "DDBL v1 容器、子表目录和行索引",
+    "kind": "format",
+    "module": "XLS配置格式",
+    "status": "observed",
+    "summary": "已恢复4字节magic、固定值1、UTF-16名称、绝对偏移目录、每表row-count/index-bytes、id/length索引和连续行区。五份文件15个目录项中13项指向真实子表，全部精确消费。两个零偏移项单独标记。",
+    "code": [
+      {
+        "language": "text",
+        "label": "从多份结构一致性恢复的布局，非游戏原始类型定义",
+        "sourceKind": "pseudocode",
+        "content": "// 恢复的字节布局；名称是研究工具别名，不是原始C/C++定义。\nfile:\n  byte[4] magic = \"DDBL\"\n  u32le fixed_value = 1       // 暂称version，未恢复原始字段名\n  u32le name_utf16_units\n  byte[name_utf16_units*2] name_utf16le\n  u32le directory_count\n  repeat directory_count:\n    u32le absolute_offset    // 相对解码后的完整载荷首字节\n    u32le subtable_name_utf16_units\n    byte[subtable_name_utf16_units*2] subtable_name_utf16le\n\nnonzero_offset_subtable:\n  u32le row_count\n  u32le index_bytes          // 所有验证样本均等于 row_count*8\n  repeat row_count:\n    u32le row_id\n    u32le row_bytes\n  repeat row_count:\n    byte[row_bytes] row      // 前4字节总与索引中的row_id一致\n\n// HitDamage有2个offset=0的目录项：记录无载荷指向，未虚构空行块。\n// 每个非零子表的末尾精确等于下个非零offset，最后一表精确抵达EOF。"
+      },
+      {
+        "language": "json",
+        "label": "每个子表位置与行数",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_Action\",\n    \"decoded_offset\": \"0xc6\",\n    \"rows\": 13075,\n    \"payload_offset\": \"0x19966\"\n  },\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_ActionGroup\",\n    \"decoded_offset\": \"0x108872\",\n    \"rows\": 6,\n    \"payload_offset\": \"0x1088aa\"\n  },\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_ActionLogic\",\n    \"decoded_offset\": \"0x108932\",\n    \"rows\": 701,\n    \"payload_offset\": \"0x109f22\"\n  },\n  {\n    \"file\": \"ComboConfig\",\n    \"table\": \"ComboConfig_Condition\",\n    \"decoded_offset\": \"0x94\",\n    \"rows\": 1112,\n    \"payload_offset\": \"0x235c\"\n  },\n  {\n    \"file\": \"ComboConfig\",\n    \"table\": \"ComboConfig_ConditionLogic\",\n    \"decoded_offset\": \"0xc190\",\n    \"rows\": 56,\n    \"payload_offset\": \"0xc358\"\n  },\n  {\n    \"file\": \"HitAction\",\n    \"table\": \"HitAction_Action\",\n    \"decoded_offset\": \"0x7c\",\n    \"rows\": 161,\n    \"payload_offset\": \"0x58c\"\n  },\n  {\n    \"file\": \"HitAction\",\n    \"table\": \"HitAction_ActionLogic\",\n    \"decoded_offset\": \"0x28f6\",\n    \"rows\": 30,\n    \"payload_offset\": \"0x29ee\"\n  },\n  {\n    \"file\": \"BattleConditionDefines\",\n    \"table\": \"BattleConditionDefines_SoulCondition\",\n    \"decoded_offset\": \"0x8c\",\n    \"rows\": 1286,\n    \"payload_offset\": \"0x28c4\"\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_ActionDamage\",\n    \"decoded_offset\": \"0x1a8\",\n    \"rows\": 8328,\n    \"payload_offset\": \"0x105f0\"\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_ActionGroup\",\n    \"decoded_offset\": \"0x129e5e\",\n    \"rows\": 120,\n    \"payload_offset\": \"0x12a226\"\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_DamageAttenuationGroup\",\n    \"decoded_offset\": \"0x12ae9a\",\n    \"rows\": 23,\n    \"payload_offset\": \"0x12af5a\"\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_DamageTempProp\",\n    \"decoded_offset\": \"0x0\",\n    \"rows\": null,\n    \"payload_offset\": null\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_EndureLevelDefence\",\n    \"decoded_offset\": \"0x0\",\n    \"rows\": null,\n    \"payload_offset\": null\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_PVEDamage\",\n    \"decoded_offset\": \"0x12b1dc\",\n    \"rows\": 1668,\n    \"payload_offset\": \"0x12e604\"\n  },\n  {\n    \"file\": \"HitDamage\",\n    \"table\": \"HitDamage_PVPVEDamage\",\n    \"decoded_offset\": \"0x157674\",\n    \"rows\": 482,\n    \"payload_offset\": \"0x15858c\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x0",
+        "detail": "UTF-16名称严格解码，目录连续，索引长度和行ID一致，最终EOF吻合"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/ComboConfig.ddbl",
+        "sha256": "c1887618bd2590f0434def2ca1a617786f41734e25e8d27680a28d5fb68254b8",
+        "offset": "0x0",
+        "detail": "UTF-16名称严格解码，目录连续，索引长度和行ID一致，最终EOF吻合"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/HitAction.ddbl",
+        "sha256": "3e249f543d8c39934ad2d489115d510f0c1e0ce6eb41de904baf3b739d6f500c",
+        "offset": "0x0",
+        "detail": "UTF-16名称严格解码，目录连续，索引长度和行ID一致，最终EOF吻合"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleConditionDefines.ddbl",
+        "sha256": "65e6e0d6f2b9b67de01b97eab666aa1b349938a2e729490cdb9ba8ae012224a4",
+        "offset": "0x0",
+        "detail": "UTF-16名称严格解码，目录连续，索引长度和行ID一致，最终EOF吻合"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/HitDamage.ddbl",
+        "sha256": "23e7635911e140e6dd1610711b54fd0504b39d1b324470312de8f01e7b2a59de",
+        "offset": "0x0",
+        "detail": "UTF-16名称严格解码，目录连续，索引长度和行ID一致，最终EOF吻合"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-periodic-mask",
+        "note": "数据转换前置步骤"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-target-tables",
+        "note": "三份目标的具体子表"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-column-schema-gap",
+        "note": "容器完整不等于逐列schema完整"
+      }
+    ],
+    "unknowns": [
+      "固定值1暂称版本字段，未取得游戏原始字段名。",
+      "HitDamage的DamageTempProp/EndureLevelDefence目录offset=0，未恢复加载器对此值的业务处理。",
+      "容器层字段的单位为字节/UTF-16代码单元/行数，未给任何业务float赋予时间单位。"
+    ]
+  },
+  {
+    "id": "xls-target-tables",
+    "title": "BattleAction、ComboConfig、HitAction 的可定位记录",
+    "kind": "resource",
+    "module": "XLS配置格式",
+    "status": "observed",
+    "summary": "三份目标共7子表、15,141行，原始载荷和解后内容各自有完整指纹。BattleAction_ActionLogic的701行均只有4字节ID，ComboConfig_ConditionLogic的56行均8字节；它们并没有直接给出所有逻辑实现。",
+    "code": [
+      {
+        "language": "json",
+        "label": "目标子表清单",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_Action\",\n    \"decoded_offset\": \"0xc6\",\n    \"rows\": 13075,\n    \"payload_offset\": \"0x19966\"\n  },\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_ActionGroup\",\n    \"decoded_offset\": \"0x108872\",\n    \"rows\": 6,\n    \"payload_offset\": \"0x1088aa\"\n  },\n  {\n    \"file\": \"BattleAction\",\n    \"table\": \"BattleAction_ActionLogic\",\n    \"decoded_offset\": \"0x108932\",\n    \"rows\": 701,\n    \"payload_offset\": \"0x109f22\"\n  },\n  {\n    \"file\": \"ComboConfig\",\n    \"table\": \"ComboConfig_Condition\",\n    \"decoded_offset\": \"0x94\",\n    \"rows\": 1112,\n    \"payload_offset\": \"0x235c\"\n  },\n  {\n    \"file\": \"ComboConfig\",\n    \"table\": \"ComboConfig_ConditionLogic\",\n    \"decoded_offset\": \"0xc190\",\n    \"rows\": 56,\n    \"payload_offset\": \"0xc358\"\n  },\n  {\n    \"file\": \"HitAction\",\n    \"table\": \"HitAction_Action\",\n    \"decoded_offset\": \"0x7c\",\n    \"rows\": 161,\n    \"payload_offset\": \"0x58c\"\n  },\n  {\n    \"file\": \"HitAction\",\n    \"table\": \"HitAction_ActionLogic\",\n    \"decoded_offset\": \"0x28f6\",\n    \"rows\": 30,\n    \"payload_offset\": \"0x29ee\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x0",
+        "detail": "详细id、offset、length、行hash见同目录<name>-index.json"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/ComboConfig.ddbl",
+        "sha256": "c1887618bd2590f0434def2ca1a617786f41734e25e8d27680a28d5fb68254b8",
+        "offset": "0x0",
+        "detail": "详细id、offset、length、行hash见同目录<name>-index.json"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/HitAction.ddbl",
+        "sha256": "3e249f543d8c39934ad2d489115d510f0c1e0ce6eb41de904baf3b739d6f500c",
+        "offset": "0x0",
+        "detail": "详细id、offset、length、行hash见同目录<name>-index.json"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "offset": "0x0",
+        "detail": "同一个已校验源资源包；派生CAB SHA-256=90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-action-records",
+        "note": "以明确id和位置连接后续动作研究"
+      },
+      {
+        "label": "相关证据",
+        "target": "schema-generated-reader-gap",
+        "note": "Gen_*_BinaryReader只有MonoScript身份，方法体未恢复"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-row-grammar",
+        "note": "继续到完整行语法和Logic数值对应"
+      }
+    ],
+    "unknowns": [
+      "三份目标的字节列边界已恢复；原始列名、32位槽的业务类型和枚举仍未知。",
+      "不能把ActionLogic子表名或行ID视为已恢复的函数指针、枚举名或执行规则。"
+    ]
+  },
+  {
+    "id": "xls-action-records",
+    "title": "振刀、闪避与命中层相关的真实动作表行",
+    "kind": "record",
+    "module": "XLS配置格式",
+    "status": "observed",
+    "summary": "BattleAction_Action所有13,075行的ID后均可严格读取长度前缀UTF-16文本。选取7条相关记录保留ID、原始行bytes、解码偏移与hash；这是动作表记录文本，仍不代表执行代码或判定时窗。",
+    "code": [
+      {
+        "language": "json",
+        "label": "仅7条必要记录；完整派生数据留在本地ignored artifacts",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": 3601464,\n    \"text_after_id\": \"闪避消耗精力\",\n    \"decoded_offset\": \"0x20f57\",\n    \"bytes\": 64,\n    \"sha256\": \"3c7822ec8a0885cde16e5c2aca8f429db387b88069556011880697e92597903c\",\n    \"raw_record_hex\": \"38 f4 36 00 06 00 00 00 ea 95 7f 90 88 6d 17 80 be 7c 9b 52 b0 67 37 00 00 00 00 00 00 01 02 00 00 00 01 01 00 00 00 fa 2a 00 00 01 01 00 00 00 19 27 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3601719,\n    \"text_after_id\": \"振刀斩杀动作打击\",\n    \"decoded_offset\": \"0x233bb\",\n    \"bytes\": 46,\n    \"sha256\": \"b13f433b3ae1bcdc185703c4e3bad01fa989def29dcdc99abdbdca46f5168433\",\n    \"raw_record_hex\": \"37 f5 36 00 08 00 00 00 2f 63 00 52 a9 65 40 67 a8 52 5c 4f 53 62 fb 51 d1 67 37 00 e9 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3602451,\n    \"text_after_id\": \"通用地面振刀红光显示\",\n    \"decoded_offset\": \"0x2d508\",\n    \"bytes\": 58,\n    \"sha256\": \"41cabed1909083af2b601588dfb4d1c4869f731c99892b46ef99623b4d58cb86\",\n    \"raw_record_hex\": \"13 f8 36 00 0a 00 00 00 1a 90 28 75 30 57 62 97 2f 63 00 52 a2 7e 49 51 3e 66 3a 79 28 68 37 00 00 00 00 00 01 01 00 00 00 e8 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3603790,\n    \"text_after_id\": \"检查“打闪避层不打无敌层”能否命中\",\n    \"decoded_offset\": \"0x3f970\",\n    \"bytes\": 72,\n    \"sha256\": \"cc860d0fcdb78ab13f5a3c3a52cebc3d361b33f06cf031381c7f1a94a0058239\",\n    \"raw_record_hex\": \"4e fd 36 00 11 00 00 00 c0 68 e5 67 1c 20 53 62 ea 95 7f 90 42 5c 0d 4e 53 62 e0 65 4c 65 42 5c 1d 20 fd 80 26 54 7d 54 2d 4e 08 69 37 00 01 00 00 00 01 01 00 00 00 0e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3603800,\n    \"text_after_id\": \"检查【默认打击层】是否能够命中（即检查对方闪避、无敌层能否躲掉）\",\n    \"decoded_offset\": \"0x3fbe8\",\n    \"bytes\": 102,\n    \"sha256\": \"e4c88d2452acfbb1069debd78344d0ee364932f704c8afc8fbe110284a7782e3\",\n    \"raw_record_hex\": \"58 fd 36 00 20 00 00 00 c0 68 e5 67 10 30 d8 9e a4 8b 53 62 fb 51 42 5c 11 30 2f 66 26 54 fd 80 1f 59 7d 54 2d 4e 08 ff 73 53 c0 68 e5 67 f9 5b b9 65 ea 95 7f 90 01 30 e0 65 4c 65 42 5c fd 80 26 54 b2 8e 89 63 09 ff 08 69 37 00 01 00 00 00 01 01 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3605426,\n    \"text_after_id\": \"李寻欢奥义特殊闪避开启化解判定\",\n    \"decoded_offset\": \"0x59857\",\n    \"bytes\": 68,\n    \"sha256\": \"b3e9f08f3efda14b941257be401799c8d4e9455fbeea9c06ec1c7725cda83d20\",\n    \"raw_record_hex\": \"b2 03 37 00 0f 00 00 00 4e 67 fb 5b 22 6b 65 59 49 4e 79 72 8a 6b ea 95 7f 90 00 5f 2f 54 16 53 e3 89 24 52 9a 5b 98 69 37 00 01 00 00 00 01 01 00 00 00 e9 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  },\n  {\n    \"id\": 3605427,\n    \"text_after_id\": \"李寻欢奥义特殊闪避关闭化解判定\",\n    \"decoded_offset\": \"0x5989b\",\n    \"bytes\": 68,\n    \"sha256\": \"31933720c75c155e4160962662b4d65f7740dc9e699a6658dfdf7da37e44f53d\",\n    \"raw_record_hex\": \"b3 03 37 00 0f 00 00 00 4e 67 fb 5b 22 6b 65 59 49 4e 79 72 8a 6b ea 95 7f 90 73 51 ed 95 16 53 e3 89 24 52 9a 5b 98 69 37 00 00 00 00 00 01 01 00 00 00 e9 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x20f57",
+        "detail": "row id=3601464，长度64，row SHA-256=3c7822ec8a0885cde16e5c2aca8f429db387b88069556011880697e92597903c"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x233bb",
+        "detail": "row id=3601719，长度46，row SHA-256=b13f433b3ae1bcdc185703c4e3bad01fa989def29dcdc99abdbdca46f5168433"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x2d508",
+        "detail": "row id=3602451，长度58，row SHA-256=41cabed1909083af2b601588dfb4d1c4869f731c99892b46ef99623b4d58cb86"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x3f970",
+        "detail": "row id=3603790，长度72，row SHA-256=cc860d0fcdb78ab13f5a3c3a52cebc3d361b33f06cf031381c7f1a94a0058239"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x3fbe8",
+        "detail": "row id=3603800，长度102，row SHA-256=e4c88d2452acfbb1069debd78344d0ee364932f704c8afc8fbe110284a7782e3"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x59857",
+        "detail": "row id=3605426，长度68，row SHA-256=b3e9f08f3efda14b941257be401799c8d4e9455fbeea9c06ec1c7725cda83d20"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x5989b",
+        "detail": "row id=3605427，长度68，row SHA-256=31933720c75c155e4160962662b4d65f7740dc9e699a6658dfdf7da37e44f53d"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-target-tables",
+        "note": "所属表与索引"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-window-evidence-gap",
+        "note": "标签没有定义窗口时长"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-column-schema-gap",
+        "note": "需恢复余下字段与消费者"
+      }
+    ],
+    "unknowns": [
+      "通用地面振刀红光显示属于表内文本，不能把视觉特效时间等同振刀有效时间。",
+      "3605426/3605427明确带李寻欢奥义限定，不能外推为通用闪避开关。",
+      "3603790/3603800提到命中层检查，但具体层位、布尔条件、调用时点和服务端确认尚未恢复。"
+    ]
+  },
+  {
+    "id": "xls-column-schema-gap",
+    "title": "XLS 剩余缺口：逐列字段、reader 与执行消费者",
+    "kind": "research-gap",
+    "module": "XLS配置格式",
+    "status": "unknown",
+    "summary": "容器、行内部字节语法及Logic数值对应已恢复，核心执行链仍没有完成。下一阶段应按真实行ID查原始字段语义、跨表引用和消费者；不能把结构化字段等同已执行的算法。",
+    "code": [
+      {
+        "language": "text",
+        "label": "证据层级与下一步，不是伪造调用栈",
+        "sourceKind": "pseudocode",
+        "content": "raw TextAsset [hash固定]\n → periodic XOR [5文件完整验证]\n → DDBL目录/索引 [27,048行精确消费]\n → 三目标及一对照行语法 [16,427行精确消费]\n → Logic候选ID [全表数值一致]\n → 原字段语义/reader及分派方法 [未恢复]\n → 碰撞/无敌/振刀生效条件与单位 [未恢复]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-ddbl-container",
+        "note": "已完成的格式层"
+      },
+      {
+        "label": "相关证据",
+        "target": "schema-generated-reader-gap",
+        "note": "对应生成reader调查"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-action-records",
+        "note": "可供下一步定向关联的真实行"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-row-grammar",
+        "note": "已恢复的字节列结构"
+      }
+    ],
+    "unknowns": [
+      "原始reader参数/返回值、列名、业务类型及枚举定义；结构上的可空序列已恢复。",
+      "行中数值可能是ID、计数、flags、float或嵌套长度，尚不能随意命名。",
+      "攻击、闪避、振刀有效期的开始/结束条件、时间单位、分支适用性和网络权威边界仍未知。"
+    ]
+  },
+  {
+    "id": "xls-row-grammar",
+    "title": "三份动作表：全行字节语法与 Logic ID 对应",
+    "kind": "format",
+    "module": "XLS配置格式",
+    "status": "observed",
+    "summary": "三份目标15,141行和BattleConditionDefines的1,286行全部按各表固定语法精确消费；恢复了字符串、可空数组、二维数组及32位槽的字节位置。原始字段名、32位槽业务类型与执行消费者仍未知。",
+    "signature": "研究工具 parse_record(data, table_name)；未恢复原游戏reader签名",
+    "code": [
+      {
+        "language": "text",
+        "label": "多行严格校验恢复的字节语法，不是原始源码",
+        "sourceKind": "pseudocode",
+        "content": "# 字节语法别名；不是游戏源类/字段名。word32仅表示32位bit模式。\ntext      := u32le utf16_units + utf16le[utf16_units]\nnullable(T) := u8 flag; if flag==1: u32le count + T[count]; if flag==0: no payload\nW := nullable(word32)\nM := nullable(W)\nS := nullable(text)\n\nBattleAction_Action :=\n  u32 id, text text0, u32 logic_id_candidate, word32 word0,\n  W word_vector0, M word_matrix0, word32 word1,\n  W word_vector1, M word_matrix1, text text1, S text_vector0, W word_vector2\nBattleAction_ActionGroup := u32 id, text text0\nBattleAction_ActionLogic := u32 id\n\nComboConfig_Condition :=\n  u32 id, u32 logic_id_candidate, word32 word0,\n  W word_vector0, M word_matrix0, W word_vector1, S text_vector0, u8 trailing_byte\nComboConfig_ConditionLogic := u32 id, word32 word0\n\nHitAction_Action :=\n  u32 id, u32 logic_id_candidate,\n  W word_vector0, M word_matrix0, W word_vector1, S text_vector0, text text0\nHitAction_ActionLogic := u32 id, text text0, word32 word0\n\nBattleConditionDefines_SoulCondition := u32 id\n# 每行均严格抵达索引给出的row_bytes末尾；保留None与空列表的区别。\n# word32可能原本是整数/float/flags/引用等；这里不强制确定业务类型。"
+      },
+      {
+        "language": "json",
+        "label": "全表数值对应：不把未恢复的消费者写成调用函数",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"source_table\": \"BattleAction_Action\",\n    \"target_table\": \"BattleAction_ActionLogic\",\n    \"matched_rows\": 13075,\n    \"total_rows\": 13075,\n    \"distinct_target_ids\": 678,\n    \"target_row_count\": 701,\n    \"meaning\": \"原始u32数值与同文件Logic表ID完全对应，未恢复消费者/原字段名\"\n  },\n  {\n    \"source_table\": \"ComboConfig_Condition\",\n    \"target_table\": \"ComboConfig_ConditionLogic\",\n    \"matched_rows\": 1112,\n    \"total_rows\": 1112,\n    \"distinct_target_ids\": 54,\n    \"target_row_count\": 56,\n    \"meaning\": \"原始u32数值与同文件Logic表ID完全对应，未恢复消费者/原字段名\"\n  },\n  {\n    \"source_table\": \"HitAction_Action\",\n    \"target_table\": \"HitAction_ActionLogic\",\n    \"matched_rows\": 161,\n    \"total_rows\": 161,\n    \"distinct_target_ids\": 30,\n    \"target_row_count\": 30,\n    \"meaning\": \"原始u32数值与同文件Logic表ID完全对应，未恢复消费者/原字段名\"\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "两条命中层记录：相同Logic候选ID，word_vector0分别为14和1",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": 3603790,\n    \"offset\": 260464,\n    \"bytes\": 72,\n    \"sha256\": \"cc860d0fcdb78ab13f5a3c3a52cebc3d361b33f06cf031381c7f1a94a0058239\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3603790\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 38,\n        \"value\": \"检查“打闪避层不打无敌层”能否命中\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 42,\n        \"bytes\": 4,\n        \"value\": 3631368\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 46,\n        \"bytes\": 4,\n        \"value\": 1\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 50,\n        \"bytes\": 9,\n        \"value\": [\n          14\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 59,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 60,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 64,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 65,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 66,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 70,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 71,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"exact_record_consumption\": true\n  },\n  {\n    \"id\": 3603800,\n    \"offset\": 261096,\n    \"bytes\": 102,\n    \"sha256\": \"e4c88d2452acfbb1069debd78344d0ee364932f704c8afc8fbe110284a7782e3\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3603800\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 68,\n        \"value\": \"检查【默认打击层】是否能够命中（即检查对方闪避、无敌层能否躲掉）\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 72,\n        \"bytes\": 4,\n        \"value\": 3631368\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 76,\n        \"bytes\": 4,\n        \"value\": 1\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 80,\n        \"bytes\": 9,\n        \"value\": [\n          1\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 89,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 90,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 94,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 95,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 96,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 100,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 101,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"exact_record_consumption\": true\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "HitAction_ActionLogic中的真实s/c/cs文本和尾部32位槽；含义未知",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": 10000,\n    \"offset\": \"0x29ee\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 10000\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 6,\n        \"value\": \"s\"\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 10,\n        \"bytes\": 4,\n        \"value\": 0\n      }\n    ]\n  },\n  {\n    \"id\": 10003,\n    \"offset\": \"0x2a0a\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 10003\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 6,\n        \"value\": \"c\"\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 10,\n        \"bytes\": 4,\n        \"value\": 0\n      }\n    ]\n  },\n  {\n    \"id\": 10013,\n    \"offset\": \"0x2a96\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 10013\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 8,\n        \"value\": \"cs\"\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 12,\n        \"bytes\": 4,\n        \"value\": 1\n      }\n    ]\n  },\n  {\n    \"id\": 10014,\n    \"offset\": \"0x2aa6\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 10014\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 6,\n        \"value\": \"c\"\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 10,\n        \"bytes\": 4,\n        \"value\": 1\n      }\n    ]\n  },\n  {\n    \"id\": 10018,\n    \"offset\": \"0x2ade\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 10018\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 8,\n        \"value\": \"cs\"\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 12,\n        \"bytes\": 4,\n        \"value\": 1\n      }\n    ]\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "offset": "0x0",
+        "detail": "所有记录以索引边界为准，逐字段读取后EOF一致；*-records.json保存每字段offset_in_row/bytes/value"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/ComboConfig.ddbl",
+        "sha256": "c1887618bd2590f0434def2ca1a617786f41734e25e8d27680a28d5fb68254b8",
+        "offset": "0x0",
+        "detail": "所有记录以索引边界为准，逐字段读取后EOF一致；*-records.json保存每字段offset_in_row/bytes/value"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/HitAction.ddbl",
+        "sha256": "3e249f543d8c39934ad2d489115d510f0c1e0ce6eb41de904baf3b739d6f500c",
+        "offset": "0x0",
+        "detail": "所有记录以索引边界为准，逐字段读取后EOF一致；*-records.json保存每字段offset_in_row/bytes/value"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleConditionDefines.ddbl",
+        "sha256": "65e6e0d6f2b9b67de01b97eab666aa1b349938a2e729490cdb9ba8ae012224a4",
+        "offset": "0x0",
+        "detail": "所有记录以索引边界为准，逐字段读取后EOF一致；*-records.json保存每字段offset_in_row/bytes/value"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "xls-ddbl-container",
+        "note": "容器层基础"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-action-records",
+        "note": "具体动作记录"
+      },
+      {
+        "label": "相关证据",
+        "target": "schema-generated-reader-gap",
+        "note": "字节语法未等同原始方法体"
+      },
+      {
+        "label": "相关证据",
+        "target": "xls-column-schema-gap",
+        "note": "业务类型和消费者仍需恢复"
+      }
+    ],
+    "unknowns": [
+      "logic_id_candidate只是当前字节列和Logic表ID的完全对应；未恢复分派/调用代码。",
+      "HitAction_ActionLogic短文本s/c/cs不能仅凭首字母直接解释成server/client。",
+      "32位槽不自动转成float或时间单位；14与1是否层编号/位掩码等尚未知。"
+    ],
+    "researchNotes": [
+      "BattleConditionDefines_SoulCondition的1286行全为4字节ID，不含字段字典、条件表达式或schema内容。",
+      "BattleAction_ActionGroup的6行在UTF-16字符串后直接结束，没有后续Logic ID。",
+      "HitAction_ActionLogic完整文本分布为s/c/cs，尾部word为0/1；ComboConfig_ConditionLogic尾word为0/1。原字段定义尚未取得。"
+    ]
+  }
+]

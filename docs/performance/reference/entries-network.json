@@ -1,0 +1,152 @@
+[
+  {
+    "id": "network-rpc-types",
+    "title": "Lhyh RPC 客户端类型定位",
+    "kind": "type_locator",
+    "module": "网络与命中",
+    "status": "observed",
+    "summary": "直接证据仅为客户端 Unity MonoScript 元数据中的类型身份和定位。字段记录不包含方法体，也不证明服务器部署、RPC 调用顺序或命中权威。",
+    "code": [
+      {
+        "language": "json",
+        "label": "结构化元数据摘录；不是方法源码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"pathID\": 531,\n    \"byteOffset\": \"0x7e360\",\n    \"byteSize\": 104,\n    \"m_ClassName\": \"LhyhRpcHandler\",\n    \"m_Namespace\": \"Lhyh.Core.Rpc\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 3969,\n    \"byteOffset\": \"0xe0670\",\n    \"byteSize\": 120,\n    \"m_ClassName\": \"LhyhAllRpcProtocols.Development\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 9499,\n    \"byteOffset\": \"0x17e7d8\",\n    \"byteSize\": 88,\n    \"m_ClassName\": \"LhyhRPCClient\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 11193,\n    \"byteOffset\": \"0x1aefc8\",\n    \"byteSize\": 112,\n    \"m_ClassName\": \"LhyhAllRpcProtocols.Release\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 12821,\n    \"byteOffset\": \"0x1dd8b0\",\n    \"byteSize\": 88,\n    \"m_ClassName\": \"LhyhRPCUtility\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 17192,\n    \"byteOffset\": \"0x25a678\",\n    \"byteSize\": 88,\n    \"m_ClassName\": \"LhyhRPCServer\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 20347,\n    \"byteOffset\": \"0x2b44a8\",\n    \"byteSize\": 88,\n    \"m_ClassName\": \"LhyhRPCProtocols\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "所属研究链路",
+        "target": "chain-overview",
+        "note": "在研究路线中属于网络/碰撞定位；实际调用边未恢复。"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "detail": "对象 classID=115，完整解析 MonoScript 标准字段；上列 offset 是序列化文件字节偏移，不是 PE RVA 或函数地址。"
+      },
+      {
+        "path": "artifacts/game-research/combat-structured/structured-probe.json",
+        "sha256": "3e51c7c84ac42caf4d0f2caf2533cd30deab03ce78d20dbf2d7ab6bb6daa0936",
+        "detail": "本次已保存索引快照；重跑提取会产生新快照 hash，原游戏指纹另列。"
+      }
+    ],
+    "unknowns": [
+      "函数签名、方法体、调用者与被调者尚未恢复。",
+      "Server 命名可能用于客户端代理/模拟或开发构建；不能单凭名字认定服务端规则。",
+      "命中结果的最终权威、补偿/回滚算法、判定 tick 与网络时序未知。"
+    ],
+    "researchNotes": [
+      "优先沿同名配置 Archive、序列化 m_Script/PPtr 和具体消费者定位；同名 Reader 可能有多个 pathID，保留全部，不自行去重成一个函数。",
+      "恢复代码后才确认客户端预判、命中上报及服务器确认关系；本阶段未抓取网络流量或发起游戏请求。"
+    ],
+    "sources": [
+      {
+        "title": "全链路目标与进度",
+        "url": "../research-goal.md"
+      }
+    ]
+  },
+  {
+    "id": "network-server-hit-types",
+    "title": "DynamicServerHit 类型定位",
+    "kind": "type_locator",
+    "module": "网络与命中",
+    "status": "observed",
+    "summary": "直接证据仅为客户端 Unity MonoScript 元数据中的类型身份和定位。字段记录不包含方法体，也不证明服务器部署、RPC 调用顺序或命中权威。",
+    "code": [
+      {
+        "language": "json",
+        "label": "结构化元数据摘录；不是方法源码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"pathID\": 625,\n    \"byteOffset\": \"0x80eb0\",\n    \"byteSize\": 136,\n    \"m_ClassName\": \"ReaderDynamicServerHitConfigArchive\",\n    \"m_Namespace\": \"Leihuo\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 1485,\n    \"byteOffset\": \"0x99b90\",\n    \"byteSize\": 112,\n    \"m_ClassName\": \"DynamicServerHitConfigAll\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 7528,\n    \"byteOffset\": \"0x1461c8\",\n    \"byteSize\": 104,\n    \"m_ClassName\": \"DynamicServerHitAgent\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 9597,\n    \"byteOffset\": \"0x1814c0\",\n    \"byteSize\": 152,\n    \"m_ClassName\": \"GenBindingDynamicServerHitConfigArchive\",\n    \"m_Namespace\": \"ProtoBufUtils\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 13971,\n    \"byteOffset\": \"0x1fe678\",\n    \"byteSize\": 128,\n    \"m_ClassName\": \"Gen_DynamicServerHitAgentPropDefine\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 14640,\n    \"byteOffset\": \"0x211620\",\n    \"byteSize\": 104,\n    \"m_ClassName\": \"DynamicServerHitManager\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  },\n  {\n    \"pathID\": 17520,\n    \"byteOffset\": \"0x263bf0\",\n    \"byteSize\": 136,\n    \"m_ClassName\": \"ReaderDynamicServerHitConfigArchive\",\n    \"m_Namespace\": \"Leihuo\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "所属研究链路",
+        "target": "chain-overview",
+        "note": "在研究路线中属于网络/碰撞定位；实际调用边未恢复。"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "detail": "对象 classID=115，完整解析 MonoScript 标准字段；上列 offset 是序列化文件字节偏移，不是 PE RVA 或函数地址。"
+      },
+      {
+        "path": "artifacts/game-research/combat-structured/structured-probe.json",
+        "sha256": "3e51c7c84ac42caf4d0f2caf2533cd30deab03ce78d20dbf2d7ab6bb6daa0936",
+        "detail": "本次已保存索引快照；重跑提取会产生新快照 hash，原游戏指纹另列。"
+      }
+    ],
+    "unknowns": [
+      "函数签名、方法体、调用者与被调者尚未恢复。",
+      "Server 命名可能用于客户端代理/模拟或开发构建；不能单凭名字认定服务端规则。",
+      "命中结果的最终权威、补偿/回滚算法、判定 tick 与网络时序未知。"
+    ],
+    "researchNotes": [
+      "优先沿同名配置 Archive、序列化 m_Script/PPtr 和具体消费者定位；同名 Reader 可能有多个 pathID，保留全部，不自行去重成一个函数。",
+      "恢复代码后才确认客户端预判、命中上报及服务器确认关系；本阶段未抓取网络流量或发起游戏请求。"
+    ],
+    "sources": [
+      {
+        "title": "全链路目标与进度",
+        "url": "../research-goal.md"
+      }
+    ]
+  },
+  {
+    "id": "network-frame-sync-collider",
+    "title": "FrameSyncPhysicsColliderProperty 类型定位",
+    "kind": "type_locator",
+    "module": "网络与命中",
+    "status": "observed",
+    "summary": "直接证据仅为客户端 Unity MonoScript 元数据中的类型身份和定位。字段记录不包含方法体，也不证明服务器部署、RPC 调用顺序或命中权威。",
+    "code": [
+      {
+        "language": "json",
+        "label": "结构化元数据摘录；不是方法源码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"pathID\": 3184,\n    \"byteOffset\": \"0xca318\",\n    \"byteSize\": 120,\n    \"m_ClassName\": \"FrameSyncPhysicsColliderProperty\",\n    \"m_Namespace\": \"\",\n    \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "所属研究链路",
+        "target": "chain-overview",
+        "note": "在研究路线中属于网络/碰撞定位；实际调用边未恢复。"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "detail": "对象 classID=115，完整解析 MonoScript 标准字段；上列 offset 是序列化文件字节偏移，不是 PE RVA 或函数地址。"
+      },
+      {
+        "path": "artifacts/game-research/combat-structured/structured-probe.json",
+        "sha256": "3e51c7c84ac42caf4d0f2caf2533cd30deab03ce78d20dbf2d7ab6bb6daa0936",
+        "detail": "本次已保存索引快照；重跑提取会产生新快照 hash，原游戏指纹另列。"
+      }
+    ],
+    "unknowns": [
+      "函数签名、方法体、调用者与被调者尚未恢复。",
+      "Server 命名可能用于客户端代理/模拟或开发构建；不能单凭名字认定服务端规则。",
+      "命中结果的最终权威、补偿/回滚算法、判定 tick 与网络时序未知。"
+    ],
+    "researchNotes": [
+      "优先沿同名配置 Archive、序列化 m_Script/PPtr 和具体消费者定位；同名 Reader 可能有多个 pathID，保留全部，不自行去重成一个函数。",
+      "恢复代码后才确认客户端预判、命中上报及服务器确认关系；本阶段未抓取网络流量或发起游戏请求。"
+    ],
+    "sources": [
+      {
+        "title": "全链路目标与进度",
+        "url": "../research-goal.md"
+      }
+    ]
+  }
+]

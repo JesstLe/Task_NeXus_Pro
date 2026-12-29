@@ -1,0 +1,554 @@
+[
+  {
+    "module": "碰撞对象与字段",
+    "sources": [
+      {
+        "title": "碰撞预制体与字段恢复报告",
+        "url": "../collider-prefabs.md"
+      }
+    ],
+    "id": "collider-prefab-scope",
+    "title": "8,260个FX碰撞预制体与直接对象引用",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "按AppRes精确路径前缀和.prefab后缀定位9个普通资源包。8,260个根GameObject各有一个PlayerColliderCell，hit_colliders直接引用25,180个碰撞组件；全部本地PPtr解析与严格类型树读取成功。它们的prefabName也全部与碰撞归档配置名匹配。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际对象图覆盖；未完整解析无关对象",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"indexed_prefabs\": 8260,\n  \"parsed_cells\": 8260,\n  \"collider_types\": {\n    \"CapsuleCollider\": 24711,\n    \"SphereCollider\": 469\n  },\n  \"read_objects\": 61573,\n  \"errors\": []\n}"
+      },
+      {
+        "language": "json",
+        "label": "airattack的真实PPtr与胶囊字段；原始类型树字段",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"root\": {\n    \"path_id\": \"4693030619209940010\",\n    \"type\": \"GameObject\",\n    \"cab_offset\": 455784,\n    \"bytes\": 115,\n    \"sha256\": \"c6523f08e09a32e68f8927b24762cb8d3278b9c0d7dbe7627667ce57de95880d\"\n  },\n  \"cell\": {\n    \"path_id\": \"-6359337675405344634\",\n    \"type\": \"MonoBehaviour\",\n    \"cab_offset\": 455360,\n    \"bytes\": 164,\n    \"sha256\": \"431415b7012468cd5bb29b5054a24ea4f28de815ee9ee727c6e9fecbe8ca1c83\"\n  },\n  \"cell_tree\": {\n    \"m_GameObject\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 4693030619209940010\n    },\n    \"m_Enabled\": 1,\n    \"m_Script\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 765362652180392478\n    },\n    \"m_Name\": \"\",\n    \"refsAdditiveHurtConfig\": 0,\n    \"prefabName\": \"fxattack_airattack_attack_01\",\n    \"bodyPartGroup\": 4,\n    \"bodyBeAttackType\": 0,\n    \"JustUseInActivity\": 0,\n    \"moveAnchorOffset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"HitEventID\": \"\",\n    \"FriendHitEventID\": \"\",\n    \"hit_colliders\": [\n      {\n        \"m_FileID\": 0,\n        \"m_PathID\": 8010244794616530890\n      },\n      {\n        \"m_FileID\": 0,\n        \"m_PathID\": 2644396027689185159\n      }\n    ],\n    \"sweepVolumeCollider\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    },\n    \"interactiveCollisionOverride\": {\n      \"customInteractiveCollision\": 0,\n      \"interactiveFlag\": 0,\n      \"waterVelocityPower\": 0.0,\n      \"waterRadialPower\": 0.0,\n      \"windVelocityPower\": 0.0,\n      \"windRadialPower\": 0.0\n    }\n  },\n  \"referenced_colliders\": [\n    {\n      \"object\": {\n        \"path_id\": \"8010244794616530890\",\n        \"type\": \"CapsuleCollider\",\n        \"cab_offset\": 455904,\n        \"bytes\": 68,\n        \"sha256\": \"028d3ceb80b491aea328942f2b8ca0b759ef36af77b59930d8f71c43140363eb\"\n      },\n      \"tree\": {\n        \"m_GameObject\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 4693030619209940010\n        },\n        \"m_Material\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 0\n        },\n        \"m_IsTrigger\": true,\n        \"m_Enabled\": false,\n        \"m_Radius\": 0.6000000238418579,\n        \"m_Height\": 3.5,\n        \"m_Direction\": 0,\n        \"m_Center\": {\n          \"x\": 0.10000000149011612,\n          \"y\": 0.800000011920929,\n          \"z\": 1.600000023841858\n        },\n        \"m_LXColliderID\": 0,\n        \"m_Rotation\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        }\n      }\n    },\n    {\n      \"object\": {\n        \"path_id\": \"2644396027689185159\",\n        \"type\": \"CapsuleCollider\",\n        \"cab_offset\": 455640,\n        \"bytes\": 68,\n        \"sha256\": \"422ff0dabb9945aa2539eff39797f9734359ea94e7bfc4335d6cf2183886b7ad\"\n      },\n      \"tree\": {\n        \"m_GameObject\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 4693030619209940010\n        },\n        \"m_Material\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 0\n        },\n        \"m_IsTrigger\": true,\n        \"m_Enabled\": false,\n        \"m_Radius\": 0.800000011920929,\n        \"m_Height\": 4.199999809265137,\n        \"m_Direction\": 0,\n        \"m_Center\": {\n          \"x\": 0.10000000149011612,\n          \"y\": 0.800000011920929,\n          \"z\": 0.30000001192092896\n        },\n        \"m_LXColliderID\": 0,\n        \"m_Rotation\": {\n          \"x\": 0.0,\n          \"y\": 0.0,\n          \"z\": 0.0\n        }\n      }\n    }\n  ]\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\e\\5ecc7645085dafec",
+        "sha256": "d3a0e45431f7aa110dfd3f30bcea998e6ac9b81658b2b59f06c30a5e28a742b5",
+        "detail": "普通FX资源包；454656字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\0\\60d4d18034531eea",
+        "sha256": "a7c847600202e8f621ab29646356cacd9bc86b0f0f7efbd8a5cff9a0eee1e0f5",
+        "detail": "普通FX资源包；405504字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\60d4d18034531eea\\CAB-e1c38058af6ee3a1f5917c33626c3d46",
+        "sha256": "0f4d52ec6cb2bd16dde48a319c7e1ad6c3b49136460782bdf0b0c789faf4b103",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\d\\6ddb4bfdb6ad3f3a",
+        "sha256": "26a8c37b639f4a18eb8ca96563e4e4e4569d2a29ede20b7f4b019a7aa1009c3a",
+        "detail": "普通FX资源包；618496字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\6ddb4bfdb6ad3f3a\\CAB-ce87e23ccd263ba1dc50caef5c2f8f9f",
+        "sha256": "a9b8f0dd621ef44188a02b4839a76857874e3a11ae7530002c158da1eb9fcee2",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\6\\966f388d166ab1d0",
+        "sha256": "46b6dfc0708dd98fd265cf000bd3a951372f1c4eb6c51a88cc6e0d95d96cdd85",
+        "detail": "普通FX资源包；135168字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\966f388d166ab1d0\\CAB-7145cf0f06b1fe3cabea190808553465",
+        "sha256": "05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\8\\98324fe1c509c523",
+        "sha256": "0e80baf93822111dc23ba25f73d3ce67a2d17b02362f227c36abbc2facf0db06",
+        "detail": "普通FX资源包；405504字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\98324fe1c509c523\\CAB-07a6847b298c3d06f9ca6153986b6f40",
+        "sha256": "42dd57a1089aaf6723bc30f0a3ddb5fe35edbbff1708a25bd3f338baf09ba084",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\9\\a9638811245cd210",
+        "sha256": "4f31ef0f38921791e0dc48ccc8bfd095b0c5141b335fd525ba232b1665ca3af9",
+        "detail": "普通FX资源包；421888字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a9638811245cd210\\CAB-d409c76b6eb5c2b6f94cfb0f07627614",
+        "sha256": "870b470084a4ba296228814520cd3a85ec89a517d7206d328a02624080fab364",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\b\\2\\b260447df451dfb5",
+        "sha256": "73acaef8a8928c13633cbf29e684f1f02b537234537b10ec64e9bc7e9c9b9284",
+        "detail": "普通FX资源包；438272字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\b260447df451dfb5\\CAB-5ba08e7ba06fd88129c423e82d0ad325",
+        "sha256": "2c50302e42e04fe37e8579b986a9f52ef1529fe402b52d0cdb5e260df35d16d1",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\d\\f\\dff6753b997499a7",
+        "sha256": "6e41fea49e39d48317c04227b97a0d87a23af2c369b492491de55aa9f2ae792a",
+        "detail": "普通FX资源包；475136字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\dff6753b997499a7\\CAB-c0782a1be0903534ce1313999d044975",
+        "sha256": "87c98a3f58b655d27eb21d854df740220bc68bd5ca074ba7eaf6714beb7736d3",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\faa68d2c1f01ca84",
+        "sha256": "e6bd4b714a57e8bb68b5eb1d97c89f3bba291c8f9fade813e68990e0a9700e0e",
+        "detail": "普通FX资源包；495616字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\faa68d2c1f01ca84\\CAB-1e0263633297c16d9830354131a2c6ce",
+        "sha256": "d58ed46f7107ef7d9d3cd3bae86273a13550031fa446c6407c76c7c60a0d88cf",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "前阶段名称连接",
+        "target": "catalog-hit-collider-join"
+      },
+      {
+        "label": "实际类字段",
+        "target": "collider-cell-schema"
+      },
+      {
+        "label": "后续381条对象补齐",
+        "target": "projectile-coverage"
+      }
+    ],
+    "unknowns": [
+      "这批覆盖FX预制体对象图，未恢复游戏编译方法体或运行时调用顺序。",
+      "本条保留第四阶段8260个FX对象的范围；其他381个配置已在后续投射物模块完成实际对象核验，参见projectile-coverage。"
+    ]
+  },
+  {
+    "module": "碰撞对象与字段",
+    "sources": [
+      {
+        "title": "碰撞预制体与字段恢复报告",
+        "url": "../collider-prefabs.md"
+      }
+    ],
+    "id": "collider-cell-schema",
+    "title": "PlayerColliderCell / CollideCellAgent：真实字段与类型树",
+    "kind": "type",
+    "status": "observed",
+    "summary": "本地MonoScript确认两个类属于Assembly-CSharp.dll；配置对象携带真实内嵌类型树，字段名、类型与PPtr均可读取。PlayerColliderCell有hit_colliders、prefabName、bodyPartGroup、bodyBeAttackType、HitEventID、FriendHitEventID、moveAnchorOffset及interactiveCollisionOverride；CollideCellAgent直接引用playerColliderCell与SimpleAnimation。",
+    "signature": "PlayerColliderCell / CollideCellAgent — MonoScript类型身份与序列化字段；方法签名和可见性未知",
+    "code": [
+      {
+        "language": "text",
+        "label": "PlayerColliderCell 的真实内嵌类型树；不是重建C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    int refsAdditiveHurtConfig // ByteSize{4}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    string prefabName // ByteSize{-1}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{32769}\n      Array Array // ByteSize{-1}, Index{14},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n        int size // ByteSize{4}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        char data // ByteSize{1}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    int bodyPartGroup // ByteSize{4}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    int bodyBeAttackType // ByteSize{4}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    UInt8 JustUseInActivity // ByteSize{1}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    Vector3f moveAnchorOffset // ByteSize{C}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n      float x // ByteSize{4}, Index{21},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n      float y // ByteSize{4}, Index{22},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n      float z // ByteSize{4}, Index{23},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n    string HitEventID // ByteSize{-1}, Index{24},                 Version{1}, TypeFlags{0}, MetaFlag{32769}\n      Array Array // ByteSize{-1}, Index{25},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n        int size // ByteSize{4}, Index{26},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        char data // ByteSize{1}, Index{27},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    string FriendHitEventID // ByteSize{-1}, Index{28},                 Version{1}, TypeFlags{0}, MetaFlag{32769}\n      Array Array // ByteSize{-1}, Index{29},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n        int size // ByteSize{4}, Index{30},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        char data // ByteSize{1}, Index{31},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    vector hit_colliders // ByteSize{-1}, Index{32},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n      Array Array // ByteSize{-1}, Index{33},                 Version{1}, TypeFlags{1}, MetaFlag{1}\n        int size // ByteSize{4}, Index{34},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        PPtr<$Collider> data // ByteSize{C}, Index{35},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n          int m_FileID // ByteSize{4}, Index{36},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          SInt64 m_PathID // ByteSize{8}, Index{37},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    PPtr<$SweepVolumeCollider> sweepVolumeCollider // ByteSize{C}, Index{38},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{39},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{40},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    InteractiveCollisionOverride interactiveCollisionOverride // ByteSize{15}, Index{41},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      UInt8 customInteractiveCollision // ByteSize{1}, Index{42},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n      int interactiveFlag // ByteSize{4}, Index{43},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      float waterVelocityPower // ByteSize{4}, Index{44},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      float waterRadialPower // ByteSize{4}, Index{45},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      float windVelocityPower // ByteSize{4}, Index{46},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      float windRadialPower // ByteSize{4}, Index{47},                 Version{1}, TypeFlags{0}, MetaFlag{0}"
+      },
+      {
+        "language": "text",
+        "label": "CollideCellAgent 的真实内嵌类型树；不是重建C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    PPtr<$SimpleAnimation> anim // ByteSize{C}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    PPtr<$PlayerColliderCell> playerColliderCell // ByteSize{C}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    vector decals // ByteSize{-1}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      Array Array // ByteSize{-1}, Index{19},                 Version{1}, TypeFlags{1}, MetaFlag{0}\n        int size // ByteSize{4}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        PPtr<$EffectDecal> data // ByteSize{C}, Index{21},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          int m_FileID // ByteSize{4}, Index{22},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          SInt64 m_PathID // ByteSize{8}, Index{23},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    UInt8 EnableForceDumpColliderInfo // ByteSize{1}, Index{24},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    int GenProxyHurtID // ByteSize{4}, Index{25},                 Version{1}, TypeFlags{0}, MetaFlag{0}"
+      },
+      {
+        "language": "text",
+        "label": "CapsuleCollider 的真实内嵌类型树；不是重建C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  CapsuleCollider Base // ByteSize{42}, Index{0},                 Version{23}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    PPtr<PhysicMaterial> m_Material // ByteSize{C}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    bool m_IsTrigger // ByteSize{1}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    bool m_Enabled // ByteSize{1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    float m_Radius // ByteSize{4}, Index{9},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    float m_Height // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    int m_Direction // ByteSize{4}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{8388608}\n    Vector3f m_Center // ByteSize{C}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float x // ByteSize{4}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float y // ByteSize{4}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float z // ByteSize{4}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n    int m_LXColliderID // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    Vector3f m_Rotation // ByteSize{C}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{10485760}\n      float x // ByteSize{4}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{10485760}\n      float y // ByteSize{4}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{10485760}\n      float z // ByteSize{4}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{10485760}"
+      },
+      {
+        "language": "text",
+        "label": "SphereCollider 的真实内嵌类型树；不是重建C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  SphereCollider Base // ByteSize{2E}, Index{0},                 Version{24}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    PPtr<PhysicMaterial> m_Material // ByteSize{C}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    bool m_IsTrigger // ByteSize{1}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    bool m_Enabled // ByteSize{1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    float m_Radius // ByteSize{4}, Index{9},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    Vector3f m_Center // ByteSize{C}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float x // ByteSize{4}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float y // ByteSize{4}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n      float z // ByteSize{4}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{2097152}\n    int m_LXColliderID // ByteSize{4}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{0}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\e\\5ecc7645085dafec",
+        "sha256": "d3a0e45431f7aa110dfd3f30bcea998e6ac9b81658b2b59f06c30a5e28a742b5",
+        "detail": "普通FX资源包；454656字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0x10b638",
+        "detail": "真实内嵌schema，源对象pathID=-9221036363449143397，原对象SHA256=fa5e110ad97f949b3ff35c2ea19312b8c77ace3ebbc1d082b696f60b0fc1b4b1。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\GameObject.typetree.txt",
+        "sha256": "3cdc1dd1bb0594348056357bbacfbe49db0399c9ac6fb54fe9a824084dffd831",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0x105d00",
+        "detail": "真实内嵌schema，源对象pathID=-9220917934463809397，原对象SHA256=e78b2d7a4d23bf4228a45daaacc8ed255e6284b7c67e0534b19a14da42524afe。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\CapsuleCollider.typetree.txt",
+        "sha256": "1384b2d4266254c068bbf0986608aca4d416d4f740f162d5970c1a53cdad0314",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0xef1b8",
+        "detail": "真实内嵌schema，源对象pathID=-9217525583936873210，原对象SHA256=0c87055f36fd039151a805f36bf3229a345b95d16fccaee6b4855d746c8db54b。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\CollideCellAgent.typetree.txt",
+        "sha256": "9c2d9240bbc2da1319a53d97027b4694e53274bbf6caee6cb1d45437da7ad738",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0xb7f78",
+        "detail": "真实内嵌schema，源对象pathID=-9213815818056152245，原对象SHA256=a5c24736489577081e872331c2ff1424abb43b5fc3b12608dc12210980f7647d。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\PlayerColliderCell.typetree.txt",
+        "sha256": "395033c72dd4e24baae4d15b4e4ea72860d99cf43411ccd008634d25f8047b5c",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0x10cf20",
+        "detail": "真实内嵌schema，源对象pathID=-9155199738530030442，原对象SHA256=2dba937c16f2efbb8c876a7e86547c3fccd0b46c3a964af9ed8f7109c24327d7。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\Transform.typetree.txt",
+        "sha256": "c2520376a84004daac598032809ad25c44fb0c6a4dad9a4191f388e139efc006",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "offset": "0x9e470",
+        "detail": "真实内嵌schema，源对象pathID=-9115993591249212114，原对象SHA256=598e93dbbbaa55576e6f129ad58209228f2e19ad742e84534f7a102464c28097。"
+      },
+      {
+        "path": "artifacts\\game-research\\collider-prefabs\\schemas\\SphereCollider.typetree.txt",
+        "sha256": "1c7e32cc48c7a326e94025c4fc087b74e030b4e5ed0c921dd2b7c0750c4726ae",
+        "detail": "由上述CAB对象导出的类型树文本；此文件没有赋CAB偏移。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "归档几何对应",
+        "target": "collider-wire-geometry"
+      },
+      {
+        "label": "实际SimpleAnimation引用",
+        "target": "anim-simple-animation"
+      },
+      {
+        "label": "激活与判定缺口",
+        "target": "collider-activation-gap"
+      }
+    ],
+    "unknowns": [
+      "类声明、访问修饰符、方法体及接口实现没有恢复；类型树不能冒充完整C#源文件。",
+      "bodyPartGroup=4/9的具体枚举语义以及bodyBeAttackType含义仍未知。"
+    ]
+  },
+  {
+    "module": "碰撞对象与字段",
+    "sources": [
+      {
+        "title": "碰撞预制体与字段恢复报告",
+        "url": "../collider-prefabs.md"
+      }
+    ],
+    "id": "collider-wire-geometry",
+    "title": "碰撞wire字段与具名几何字段的全量对应",
+    "kind": "field_map",
+    "status": "inferred",
+    "summary": "按归档配置名与hit_colliders序号核对，25,180组的中心/半径、24,711组胶囊的高度/方向均逐字节一致。归档形状编号0与CapsuleCollider、1与SphereCollider一一对应。字段业务命名由全量数据对应支持，生成Reader源码仍未恢复。",
+    "code": [
+      {
+        "language": "json",
+        "label": "wire字段路径与来源；序号从0起，浮点比较为float32原字节",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"path\": \"f1[n].f1[i].f1\",\n    \"source_or_formula\": \"CapsuleCollider=>0; SphereCollider=>1\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f2/f3/f4\",\n    \"source_or_formula\": \"Collider.m_Center.x/y/z\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f6\",\n    \"source_or_formula\": \"Collider.m_Radius\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f7/f8\",\n    \"source_or_formula\": \"CapsuleCollider.m_Height / m_Direction\",\n    \"comparisons\": 24711\n  },\n  {\n    \"path\": \"f1[n].f1[i].f9\",\n    \"source_or_formula\": \"1 << Collider所属GameObject.m_Layer\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f10\",\n    \"source_or_formula\": \"Collider所属GameObject.m_Name\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f11\",\n    \"source_or_formula\": \"Collider所属GameObject与Cell根GameObject不同\",\n    \"comparisons\": 25180\n  },\n  {\n    \"path\": \"f1[n].f1[i].f12.f1/f2/f3\",\n    \"source_or_formula\": \"Transform.m_LocalPosition.x/y/z\",\n    \"comparisons\": 25180\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "两种实际形状，不外推其他未观察枚举",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"native_class\": \"CapsuleCollider\",\n    \"wire_value\": 0,\n    \"count\": 24711\n  },\n  {\n    \"native_class\": \"SphereCollider\",\n    \"wire_value\": 1,\n    \"count\": 469\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "外层字段7对应bodyPartGroup、6对应EnableForceDumpColliderInfo、9对应GenProxyHurtID，均8260/8260",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"outer.bodyPartGroup\": {\n    \"equal_bits_or_value\": 8260\n  },\n  \"outer.EnableForceDumpColliderInfo\": {\n    \"equal_bits_or_value\": 8260\n  },\n  \"outer.GenProxyHurtID\": {\n    \"equal_bits_or_value\": 8260\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "几何/名称/位置全量比较计数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"collider.m_Center.x\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"collider.m_Center.y\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"collider.m_Center.z\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"collider.m_Radius\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"collider.m_Height\": {\n    \"float_value_equal\": 24711,\n    \"equal_bits_or_value\": 24711\n  },\n  \"collider.m_Direction\": {\n    \"equal_bits_or_value\": 24711\n  },\n  \"collider.layer_mask_candidate\": {\n    \"equal_bits_or_value\": 25180\n  },\n  \"collider.game_object_name\": {\n    \"equal_bits_or_value\": 25180\n  },\n  \"transform.m_LocalPosition.x\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"transform.m_LocalPosition.y\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  },\n  \"transform.m_LocalPosition.z\": {\n    \"float_value_equal\": 25180,\n    \"equal_bits_or_value\": 25180\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/network/hit_runtime_collider_param_archive.bytes",
+        "sha256": "5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e",
+        "detail": "以下wire路径的偏移属于此载荷，不是CAB或PE RVA。外层字段1是配置记录，其内字段1是碰撞子记录。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\e\\5ecc7645085dafec",
+        "sha256": "d3a0e45431f7aa110dfd3f30bcea998e6ac9b81658b2b59f06c30a5e28a742b5",
+        "detail": "普通FX资源包；454656字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\0\\60d4d18034531eea",
+        "sha256": "a7c847600202e8f621ab29646356cacd9bc86b0f0f7efbd8a5cff9a0eee1e0f5",
+        "detail": "普通FX资源包；405504字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\60d4d18034531eea\\CAB-e1c38058af6ee3a1f5917c33626c3d46",
+        "sha256": "0f4d52ec6cb2bd16dde48a319c7e1ad6c3b49136460782bdf0b0c789faf4b103",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\6\\d\\6ddb4bfdb6ad3f3a",
+        "sha256": "26a8c37b639f4a18eb8ca96563e4e4e4569d2a29ede20b7f4b019a7aa1009c3a",
+        "detail": "普通FX资源包；618496字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\6ddb4bfdb6ad3f3a\\CAB-ce87e23ccd263ba1dc50caef5c2f8f9f",
+        "sha256": "a9b8f0dd621ef44188a02b4839a76857874e3a11ae7530002c158da1eb9fcee2",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\6\\966f388d166ab1d0",
+        "sha256": "46b6dfc0708dd98fd265cf000bd3a951372f1c4eb6c51a88cc6e0d95d96cdd85",
+        "detail": "普通FX资源包；135168字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\966f388d166ab1d0\\CAB-7145cf0f06b1fe3cabea190808553465",
+        "sha256": "05f9b95a3807aa13520f199f996be7741ab8406aeee825abe5fb4ba52122f3b0",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\9\\8\\98324fe1c509c523",
+        "sha256": "0e80baf93822111dc23ba25f73d3ce67a2d17b02362f227c36abbc2facf0db06",
+        "detail": "普通FX资源包；405504字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\98324fe1c509c523\\CAB-07a6847b298c3d06f9ca6153986b6f40",
+        "sha256": "42dd57a1089aaf6723bc30f0a3ddb5fe35edbbff1708a25bd3f338baf09ba084",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\9\\a9638811245cd210",
+        "sha256": "4f31ef0f38921791e0dc48ccc8bfd095b0c5141b335fd525ba232b1665ca3af9",
+        "detail": "普通FX资源包；421888字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a9638811245cd210\\CAB-d409c76b6eb5c2b6f94cfb0f07627614",
+        "sha256": "870b470084a4ba296228814520cd3a85ec89a517d7206d328a02624080fab364",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\b\\2\\b260447df451dfb5",
+        "sha256": "73acaef8a8928c13633cbf29e684f1f02b537234537b10ec64e9bc7e9c9b9284",
+        "detail": "普通FX资源包；438272字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\b260447df451dfb5\\CAB-5ba08e7ba06fd88129c423e82d0ad325",
+        "sha256": "2c50302e42e04fe37e8579b986a9f52ef1529fe402b52d0cdb5e260df35d16d1",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\d\\f\\dff6753b997499a7",
+        "sha256": "6e41fea49e39d48317c04227b97a0d87a23af2c369b492491de55aa9f2ae792a",
+        "detail": "普通FX资源包；475136字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\dff6753b997499a7\\CAB-c0782a1be0903534ce1313999d044975",
+        "sha256": "87c98a3f58b655d27eb21d854df740220bc68bd5ca074ba7eaf6714beb7736d3",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\faa68d2c1f01ca84",
+        "sha256": "e6bd4b714a57e8bb68b5eb1d97c89f3bba291c8f9fade813e68990e0a9700e0e",
+        "detail": "普通FX资源包；495616字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\faa68d2c1f01ca84\\CAB-1e0263633297c16d9830354131a2c6ce",
+        "sha256": "d58ed46f7107ef7d9d3cd3bae86273a13550031fa446c6407c76c7c60a0d88cf",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "来源类型树",
+        "target": "collider-cell-schema"
+      },
+      {
+        "label": "局部变换与旋转",
+        "target": "collider-wire-pose"
+      }
+    ],
+    "researchNotes": [
+      "外层f11的6个具名interactiveCollisionOverride字段也都在8,260配置上相等，且每个来源字段都有多个实际取值。",
+      "保留所有反例，不将未命名字段10/11直接贴上enabled或受击类型标签。"
+    ],
+    "unknowns": [
+      "尺寸是序列化局部值；未由运行时父级缩放/姿态/覆盖计算世界空间攻击范围，不给出米的保证。",
+      "Layer索引、其位掩码与BattleAction中14/1参数属于不同来源；尚无消费者证明它们的语义关系。"
+    ]
+  },
+  {
+    "module": "碰撞对象与字段",
+    "sources": [
+      {
+        "title": "碰撞预制体与字段恢复报告",
+        "url": "../collider-prefabs.md"
+      }
+    ],
+    "id": "collider-wire-pose",
+    "title": "碰撞子消息：局部位置、子对象标记与旋转表示",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "子消息f12三分量与Transform.m_LocalPosition逐字节相等；f11与碰撞组件是否属于不同于Cell根的GameObject完全对应。f13按角度经qY*qX*qZ重建，与全部25,180个局部四元数在1e-5单分量阈值内等价，其中375个多轴样本区分了其余顺序。",
+    "code": [
+      {
+        "language": "text",
+        "label": "据数据重建的旋转表示；不声称恢复原始导出器或消费者",
+        "sourceKind": "pseudocode",
+        "content": "# 数据推断的等价表示，不是反编译出的游戏函数。\n# 字段13的x/y/z按角度转换为三个轴四元数。\nqx = (sin(radians(x)/2), 0, 0, cos(radians(x)/2))\nqy = (0, sin(radians(y)/2), 0, cos(radians(y)/2))\nqz = (0, 0, sin(radians(z)/2), cos(radians(z)/2))\nq = quaternion_multiply(quaternion_multiply(qy, qx), qz)\n# 与native Transform.m_LocalRotation归一化后比较，允许q与-q等价。\n# 25180/25180的最大单分量误差 <= 1e-5；实测最大约1.39e-7。\n# 375个多轴样本全部通过；另5种乘法顺序均有多轴反例。\n"
+      },
+      {
+        "language": "json",
+        "label": "所有6种顺序的正负结果与实测误差",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"xyz\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 25049,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 244,\n    \"max_component_error\": 0.6197284978634021\n  },\n  \"xzy\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 24806,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 1,\n    \"max_component_error\": 1.0\n  },\n  \"yxz\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 25180,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 375,\n    \"max_component_error\": 1.391629114722015e-07\n  },\n  \"yzx\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 25058,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 253,\n    \"max_component_error\": 0.6279041823395224\n  },\n  \"zxy\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 24805,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 1.0\n  },\n  \"zyx\": {\n    \"comparisons\": 25180,\n    \"within_1e_5_components\": 24813,\n    \"multi_axis_comparisons\": 375,\n    \"multi_axis_within_1e_5_components\": 8,\n    \"max_component_error\": 1.0\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/network/hit_runtime_collider_param_archive.bytes",
+        "sha256": "5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e",
+        "detail": "以下wire路径的偏移属于此载荷，不是CAB或PE RVA。外层字段1是配置记录，其内字段1是碰撞子记录。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\e\\5ecc7645085dafec",
+        "sha256": "d3a0e45431f7aa110dfd3f30bcea998e6ac9b81658b2b59f06c30a5e28a742b5",
+        "detail": "普通FX资源包；454656字节，完整逐块LZ4/长度/填充/索引MD5校验。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\5ecc7645085dafec\\CAB-1c5b073fce37149b86fda5cc465720cd",
+        "sha256": "bd1ceccead355ce5e034742199004c449a95570be34df3296f35afc212376a9e",
+        "detail": "序列化对象偏移属于此派生CAB；仅选择的对象图被完整读取。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "几何字段",
+        "target": "collider-wire-geometry"
+      },
+      {
+        "label": "时间边界约定",
+        "target": "chain-timing-contract"
+      }
+    ],
+    "unknowns": [
+      "f11是由对象身份关系推断的标记，不是Collider.m_Enabled；后者有3,706个反例。",
+      "数学等价和局部几何对应不证明世界空间更新、运行时激活或碰撞检测算法的实现。"
+    ]
+  },
+  {
+    "module": "碰撞对象与字段",
+    "sources": [
+      {
+        "title": "碰撞预制体与字段恢复报告",
+        "url": "../collider-prefabs.md"
+      }
+    ],
+    "id": "collider-activation-gap",
+    "title": "已否定映射与判定时窗缺口",
+    "kind": "note",
+    "status": "unknown",
+    "summary": "碰撞几何已取得具名字段和全量数据对应，激活/失效时点仍未恢复。m_Enabled只是预制体序列化值；若干直接字段命名假设已被反例否定。第四阶段余下381条当时仅定位路径，后续投射物模块已补齐实际对象并闭合固定8641条归档集合。",
+    "code": [
+      {
+        "language": "json",
+        "label": "已否定的字段假设与反例计数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"rejected.cell_m_Enabled_to_f10\": {\n    \"equal_bits_or_value\": 8218,\n    \"different_bits_or_value\": 42\n  },\n  \"rejected.outer.bodyBeAttackType_to_f6\": {\n    \"equal_bits_or_value\": 7414,\n    \"different_bits_or_value\": 846\n  },\n  \"rejected.outer.JustUseInActivity_to_f9\": {\n    \"equal_bits_or_value\": 8232,\n    \"different_bits_or_value\": 28\n  },\n  \"rejected.outer.EnableForceDumpColliderInfo_to_f10\": {\n    \"different_bits_or_value\": 7414,\n    \"equal_bits_or_value\": 846\n  },\n  \"rejected.collider.m_Enabled_to_f11\": {\n    \"equal_bits_or_value\": 21474,\n    \"different_bits_or_value\": 3706\n  },\n  \"rejected.collider.m_LXColliderID_to_f11\": {\n    \"equal_bits_or_value\": 21469,\n    \"different_bits_or_value\": 3711\n  },\n  \"rejected.collider.m_Rotation.x\": {\n    \"float_value_equal\": 23730,\n    \"equal_bits_or_value\": 23729,\n    \"float_value_different\": 981,\n    \"different_bits_or_value\": 982\n  },\n  \"rejected.collider.m_Rotation.y\": {\n    \"float_value_equal\": 23694,\n    \"equal_bits_or_value\": 23694,\n    \"float_value_different\": 1017,\n    \"different_bits_or_value\": 1017\n  },\n  \"rejected.collider.m_Rotation.z\": {\n    \"float_value_equal\": 23776,\n    \"equal_bits_or_value\": 23776,\n    \"float_value_different\": 935,\n    \"different_bits_or_value\": 935\n  },\n  \"rejected.local_position_to_f13.x\": {\n    \"float_value_equal\": 24169,\n    \"different_bits_or_value\": 25014,\n    \"float_value_different\": 1011,\n    \"equal_bits_or_value\": 166\n  },\n  \"rejected.local_position_to_f13.y\": {\n    \"float_value_equal\": 23647,\n    \"equal_bits_or_value\": 23647,\n    \"float_value_different\": 1533,\n    \"different_bits_or_value\": 1533\n  },\n  \"rejected.local_position_to_f13.z\": {\n    \"float_value_equal\": 23932,\n    \"equal_bits_or_value\": 23932,\n    \"float_value_different\": 1248,\n    \"different_bits_or_value\": 1248\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "第四阶段历史路径候选快照；后续实际对象核验见projectile-coverage",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"indexed_only\": true,\n  \"decoded_index_sha256\": \"c514892ddfd4324febcfed11e86f87d8844295ffbc7e7e6efc1264f6c7273dd2\",\n  \"remaining_archive_names\": 381,\n  \"matched_unique_paths\": 381,\n  \"unmatched_names\": [],\n  \"candidate_kinds\": {\n    \"exact_basename\": 380,\n    \"casefold_basename_candidate\": 1\n  },\n  \"candidate_bundle_count\": 381\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/network/hit_runtime_collider_param_archive.bytes",
+        "sha256": "5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e",
+        "detail": "以下wire路径的偏移属于此载荷，不是CAB或PE RVA。外层字段1是配置记录，其内字段1是碰撞子记录。"
+      },
+      {
+        "path": "artifacts/game-research/collider-prefabs/rejected-hypotheses.json",
+        "sha256": "c52dfd379aa209c6b78a5e6dc79dc1a2467ebf8add95ce4a335f61d45d7934e3",
+        "detail": "保留早期将f12当角度向量等失败假设。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "动作记录中的14/1参数",
+        "target": "xls-action-records",
+        "note": "暂未证明与本模块Layer字段有关。"
+      },
+      {
+        "label": "有效窗口缺口",
+        "target": "combat-window-evidence-gap"
+      },
+      {
+        "label": "投射物后续结果",
+        "target": "projectile-coverage"
+      }
+    ],
+    "researchNotes": [
+      "anim实际指向SimpleAnimation，后续已补齐120个片段的完整引用与运动轨道，见anim-simple-animation；仍缺激活消费者。",
+      "381个候选随后已全部解码并取得真实Cell，新增816个碰撞引用；另有4186个实际MonoBehaviour的具名字段清单，消费者与窗口仍未知。"
+    ],
+    "unknowns": [
+      "攻击、闪避、振刀的有效开始/结束、取消/缓存、网络补偿、服务端最终裁决仍缺执行方法证据。",
+      "不能用CapsuleCollider半径、静态Layer、初始enabled或动画片段时长替代真实判定窗口。"
+    ]
+  }
+]

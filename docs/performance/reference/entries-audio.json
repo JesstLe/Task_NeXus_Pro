@@ -1,0 +1,325 @@
+[
+  {
+    "id": "audio-state-sounds",
+    "title": "StateSetSoundConfig：状态集与声音事件配置",
+    "kind": "type",
+    "module": "声音与反馈",
+    "status": "observed",
+    "summary": "内嵌类型树确认两条状态集声音配置及事件名。两项 StateSet 值也与 anim_state_set_archive 中字段1的数值精确吻合；这里只证明整数相等，尚未证明外键、对象身份或状态变化触发播放的消费关系。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整的2条 stateSetSounds；原始字段和值",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"StateSet\": 1228661203,\n    \"PlayType\": 0,\n    \"SoundConditions\": [\n      {\n        \"ConditionType\": 2,\n        \"TriggerStateName\": \"\",\n        \"TriggerWeaponType\": 114,\n        \"CheckActionList\": [],\n        \"TriggerStateHash\": 0\n      }\n    ],\n    \"SoundParam\": {\n      \"type\": 0,\n      \"eventName\": \"gman_saw_attack_charge_idle_02\",\n      \"stateGroup\": \"\",\n      \"stateParam\": \"\",\n      \"switchGroup\": \"\",\n      \"switchParam\": \"\"\n    },\n    \"FadeOutTime\": 0.0,\n    \"EnableVoxelSwitch\": 0,\n    \"BodyPart\": 0,\n    \"EnableVoxelSwitchTick\": 0,\n    \"SupportTickVoxelSwitches\": [],\n    \"VoxelSwitchTickInternal\": 0.0\n  },\n  {\n    \"StateSet\": 1698899533,\n    \"PlayType\": 0,\n    \"SoundConditions\": [],\n    \"SoundParam\": {\n      \"type\": 0,\n      \"eventName\": \"move_scuff_long\",\n      \"stateGroup\": \"\",\n      \"stateParam\": \"\",\n      \"switchGroup\": \"material_general\",\n      \"switchParam\": \"ice\"\n    },\n    \"FadeOutTime\": 0.5,\n    \"EnableVoxelSwitch\": 1,\n    \"BodyPart\": 11,\n    \"EnableVoxelSwitchTick\": 1,\n    \"SupportTickVoxelSwitches\": [\n      {\n        \"paramName\": \"material_general\",\n        \"paramValue\": \"shuiyin\"\n      }\n    ],\n    \"VoxelSwitchTickInternal\": 0.30000001192092896\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "同数值的 archive 记录；wire 字段编号保留，偏移属于提取后的载荷",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  [\n    {\n      \"field\": 1,\n      \"wire\": 0,\n      \"offset\": 700768,\n      \"unsigned_varint\": 1228661203\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700774,\n      \"unsigned_varint\": 18446744073118978242\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700785,\n      \"unsigned_varint\": 1236936308\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700791,\n      \"unsigned_varint\": 1359903199\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700797,\n      \"unsigned_varint\": 18446744072815860186\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700808,\n      \"unsigned_varint\": 1080268328\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700814,\n      \"unsigned_varint\": 877034561\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700820,\n      \"unsigned_varint\": 1198725007\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700826,\n      \"unsigned_varint\": 1291624866\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700832,\n      \"unsigned_varint\": 929764001\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700838,\n      \"unsigned_varint\": 570969575\n    },\n    {\n      \"field\": 3,\n      \"wire\": 0,\n      \"offset\": 700844,\n      \"unsigned_varint\": 953729391\n    },\n    {\n      \"field\": 5,\n      \"wire\": 0,\n      \"offset\": 700850,\n      \"unsigned_varint\": 0\n    }\n  ],\n  [\n    {\n      \"field\": 1,\n      \"wire\": 0,\n      \"offset\": 700854,\n      \"unsigned_varint\": 1698899533\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700860,\n      \"unsigned_varint\": 62763581\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700865,\n      \"unsigned_varint\": 18446744072646337063\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700876,\n      \"unsigned_varint\": 18446744072495796913\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700887,\n      \"unsigned_varint\": 700647186\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700893,\n      \"unsigned_varint\": 18446744072787089893\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700904,\n      \"unsigned_varint\": 1275979626\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700910,\n      \"unsigned_varint\": 990566396\n    },\n    {\n      \"field\": 2,\n      \"wire\": 0,\n      \"offset\": 700916,\n      \"unsigned_varint\": 18446744072190050911\n    },\n    {\n      \"field\": 5,\n      \"wire\": 0,\n      \"offset\": 700927,\n      \"unsigned_varint\": 0\n    }\n  ]\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\8\\a89c86ec6df2a5d1",
+        "sha256": "fdf9415cc5acbfe62057ec4c4df5646633a8d47e47c293443117d2b6943281bc",
+        "detail": "已核验原压缩包；对象偏移属于派生 CAB。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15bb58",
+        "detail": "assets/res/gameplayconfig/statesetsoundconfig.asset，pathID=2197781511685136223，296字节；内嵌类型树严格读完。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "两个 StateSet 数值出现的位置已记录；尚未证明此表的运行时消费者。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "动作归档",
+        "target": "combat-target-archives",
+        "note": "已证整数相等；语义键对应与控制流仍待核验。"
+      },
+      {
+        "label": "原生事件提交",
+        "target": "audio-postevent-chain",
+        "note": "候选下游接口；配置到接口调用边仍未知。"
+      }
+    ],
+    "unknowns": [
+      "PlayType、ConditionType、TriggerWeaponType、BodyPart 的枚举含义与覆盖优先级未恢复。",
+      "FadeOutTime / VoxelSwitchTickInternal 等字段的消费者与运行单位未核实，不能当攻击或振刀窗口。",
+      "音频播放与命中结果、服务器确认、可见动画的先后关系未知。"
+    ],
+    "sources": [
+      {
+        "title": "声音链研究记录",
+        "url": "../audio-research.md"
+      }
+    ]
+  },
+  {
+    "id": "audio-references-redirects",
+    "title": "ReferenceSoundConfig / SoundRedirect：命名、条件与反馈边界",
+    "kind": "asset",
+    "module": "声音与反馈",
+    "status": "observed",
+    "summary": "真实参考配置把“拼架刀音效”关联到 gman_all_break_hurt，把“振刀闪红”注明为“新手引导振刀闪红”。这是资源内的引用与说明，不能用音效名称或 UI 提示替代实际振刀判定。",
+    "code": [
+      {
+        "language": "json",
+        "label": "按真实 ReferenceName 选出的3条完整记录",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"ReferenceName\": \"拼架刀音效\",\n    \"SoundComment\": \"拼架刀音效\",\n    \"detailData\": {\n      \"EventName\": \"gman_all_break_hurt\",\n      \"Priority\": 0,\n      \"FadeOutTime\": 0.0,\n      \"FadeOutByWwise\": 0,\n      \"audioType\": 0,\n      \"StateGroup\": \"\",\n      \"StateParam\": \"\",\n      \"SwitchGroup\": \"\",\n      \"SwitchParam\": \"\"\n    }\n  },\n  {\n    \"ReferenceName\": \"护甲破碎\",\n    \"SoundComment\": \"护甲破碎\",\n    \"detailData\": {\n      \"EventName\": \"gman_all_destroy_armor_01\",\n      \"Priority\": 0,\n      \"FadeOutTime\": 0.0,\n      \"FadeOutByWwise\": 0,\n      \"audioType\": 0,\n      \"StateGroup\": \"\",\n      \"StateParam\": \"\",\n      \"SwitchGroup\": \"\",\n      \"SwitchParam\": \"\"\n    }\n  },\n  {\n    \"ReferenceName\": \"振刀闪红\",\n    \"SoundComment\": \"新手引导振刀闪红\",\n    \"detailData\": {\n      \"EventName\": \"ui_system_guide_flash_red\",\n      \"Priority\": 0,\n      \"FadeOutTime\": 0.0,\n      \"FadeOutByWwise\": 0,\n      \"audioType\": 4,\n      \"StateGroup\": \"\",\n      \"StateParam\": \"\",\n      \"SwitchGroup\": \"\",\n      \"SwitchParam\": \"\"\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "SoundRedirectRules 全部规则；条件枚举解释尚缺",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"ID\": 1001,\n    \"Priority\": 3,\n    \"conditions\": [\n      {\n        \"curType\": 2,\n        \"ConditionValue\": 0\n      }\n    ],\n    \"TargetSuffix\": \"_1p\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1002,\n    \"Priority\": 2,\n    \"conditions\": [\n      {\n        \"curType\": 3,\n        \"ConditionValue\": 1\n      }\n    ],\n    \"TargetSuffix\": \"_enemy\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1003,\n    \"Priority\": 4,\n    \"conditions\": [\n      {\n        \"curType\": 4,\n        \"ConditionValue\": 101\n      }\n    ],\n    \"TargetSuffix\": \"_bare\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1004,\n    \"Priority\": 4,\n    \"conditions\": [\n      {\n        \"curType\": 4,\n        \"ConditionValue\": 102\n      }\n    ],\n    \"TargetSuffix\": \"_high\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1005,\n    \"Priority\": 5,\n    \"conditions\": [\n      {\n        \"curType\": 2,\n        \"ConditionValue\": 0\n      },\n      {\n        \"curType\": 4,\n        \"ConditionValue\": 101\n      }\n    ],\n    \"TargetSuffix\": \"_bare_1p\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1006,\n    \"Priority\": 5,\n    \"conditions\": [\n      {\n        \"curType\": 2,\n        \"ConditionValue\": 0\n      },\n      {\n        \"curType\": 4,\n        \"ConditionValue\": 102\n      }\n    ],\n    \"TargetSuffix\": \"_high_1p\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1007,\n    \"Priority\": 5,\n    \"conditions\": [\n      {\n        \"curType\": 5,\n        \"ConditionValue\": 3412814\n      }\n    ],\n    \"TargetSuffix\": \"_waterball\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1008,\n    \"Priority\": 6,\n    \"conditions\": [\n      {\n        \"curType\": 2,\n        \"ConditionValue\": 0\n      },\n      {\n        \"curType\": 5,\n        \"ConditionValue\": 3412814\n      }\n    ],\n    \"TargetSuffix\": \"_waterball_1p\",\n    \"IncludeReUse\": 1\n  },\n  {\n    \"ID\": 1009,\n    \"Priority\": 3,\n    \"conditions\": [\n      {\n        \"curType\": 6,\n        \"ConditionValue\": 1\n      }\n    ],\n    \"TargetSuffix\": \"_interface\",\n    \"IncludeReUse\": 1\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "audio_config_pc 静态设置摘录；不据数值直接调整内存或延迟",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"soundBankMaximumSize\": 16384,\n  \"defaultPoolSize\": 18874368,\n  \"engineDefaultPoolSize\": 8388608,\n  \"streamMemorySize\": 4194304,\n  \"maxNumPools\": 512,\n  \"defaultFadeOutTime\": 0.5,\n  \"pcAudioDevice\": \"System\",\n  \"volumeChangeEventName\": \"ui_system_volume_end\",\n  \"volumeChangeRTPCName\": \"volume_bar_silence\"\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\8\\a89c86ec6df2a5d1",
+        "sha256": "fdf9415cc5acbfe62057ec4c4df5646633a8d47e47c293443117d2b6943281bc",
+        "detail": "已核验原压缩包；对象偏移属于派生 CAB。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x1b7ac8",
+        "detail": "assets/res/gameplayconfig/reference_sound_config.asset，pathID=8516672944236421393，42624字节；内嵌类型树严格读完。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15a7e0",
+        "detail": "assets/res/gameplayconfig/soundredirect.asset，pathID=-7271005446052042406，412字节；内嵌类型树严格读完。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x1794c0",
+        "detail": "assets/res/gameplayconfig/audio_config_pc.asset，pathID=3885511967098903150，1872字节；内嵌类型树严格读完。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "状态声音配置",
+        "target": "audio-state-sounds",
+        "note": "同一玩法配置 CAB。"
+      },
+      {
+        "label": "事件名到32位值",
+        "target": "audio-string-id",
+        "note": "原生库可读算法；具体配置是否调用仍需消费者证据。"
+      }
+    ],
+    "unknowns": [
+      "_1p、_enemy 等后缀的实际选择顺序与条件枚举未取得方法级证据。",
+      "声音事件在运行中是否加载、何时提交、何时从设备发声均未测量。",
+      "UI 新手引导事件不是通用振刀有效窗口或成功判定。"
+    ]
+  },
+  {
+    "id": "audio-string-id",
+    "title": "GetIDFromString：小写处理与32位事件名哈希核心",
+    "kind": "function",
+    "module": "声音与反馈",
+    "status": "observed",
+    "summary": "原生导出和实际指令可读：ASCII A-Z 转小写，初值0x811C9DC5，逐字节先乘0x01000193再异或。宽字符串路径在0x76F70经IAT 0x1F20C8调用WideCharToMultiByte（CodePage=65001、flags=0），然后执行相同哈希核心。CSharp 包装器先调用0x77D70并按AL分支，条件含义未知；AL 非零分支尾跳宽字符版本。",
+    "signature": "导出原名及地址已确认；完整原作者源码和游戏调用者未恢复。",
+    "code": [
+      {
+        "language": "asm",
+        "label": "CSharp_GetIDFromString__SWIG_0；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0xb020 | file 0xa420 | 40 53                          push rbx\nRVA 0xb022 | file 0xa422 | 48 83 ec 20                    sub rsp, 0x20\nRVA 0xb026 | file 0xa426 | 48 8b d9                       mov rbx, rcx\nRVA 0xb029 | file 0xa429 | e8 42 cd 06 00                 call 0x77d70\nRVA 0xb02e | file 0xa42e | 84 c0                          test al, al\nRVA 0xb030 | file 0xa430 | 74 0d                          je 0xb03f\nRVA 0xb032 | file 0xa432 | 48 8b cb                       mov rcx, rbx\nRVA 0xb035 | file 0xa435 | 48 83 c4 20                    add rsp, 0x20\nRVA 0xb039 | file 0xa439 | 5b                             pop rbx\nRVA 0xb03a | file 0xa43a | e9 b1 be 06 00                 jmp 0x76ef0\nRVA 0xb03f | file 0xa43f | 48 8d 0d da d5 1e 00           lea rcx, [rip + 0x1ed5da]\nRVA 0xb046 | file 0xa446 | ff 15 44 70 1e 00              call qword ptr [rip + 0x1e7044] ; IAT 0x1f2090 KERNEL32.dll!OutputDebugStringA\nRVA 0xb04c | file 0xa44c | 33 c0                          xor eax, eax\nRVA 0xb04e | file 0xa44e | 48 83 c4 20                    add rsp, 0x20\nRVA 0xb052 | file 0xa452 | 5b                             pop rbx\nRVA 0xb053 | file 0xa453 | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "?GetIDFromString@SoundEngine@AK@@YAKPEBD@Z；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x76de0 | file 0x761e0 | 40 56                          push rsi\nRVA 0x76de2 | file 0x761e2 | 48 81 ec 30 01 00 00           sub rsp, 0x130\nRVA 0x76de9 | file 0x761e9 | 48 8b f1                       mov rsi, rcx\nRVA 0x76dec | file 0x761ec | 48 85 c9                       test rcx, rcx\nRVA 0x76def | file 0x761ef | 75 0b                          jne 0x76dfc\nRVA 0x76df1 | file 0x761f1 | 33 c0                          xor eax, eax\nRVA 0x76df3 | file 0x761f3 | 48 81 c4 30 01 00 00           add rsp, 0x130\nRVA 0x76dfa | file 0x761fa | 5e                             pop rsi\nRVA 0x76dfb | file 0x761fb | c3                             ret \nRVA 0x76dfc | file 0x761fc | 48 89 9c 24 40 01 00 00        mov qword ptr [rsp + 0x140], rbx\nRVA 0x76e04 | file 0x76204 | 48 c7 c3 ff ff ff ff           mov rbx, 0xffffffffffffffff\nRVA 0x76e0b | file 0x7620b | 48 8b c3                       mov rax, rbx\nRVA 0x76e0e | file 0x7620e | 48 89 bc 24 48 01 00 00        mov qword ptr [rsp + 0x148], rdi\nRVA 0x76e16 | file 0x76216 | 48 ff c0                       inc rax\nRVA 0x76e19 | file 0x76219 | 80 3c 01 00                    cmp byte ptr [rcx + rax], 0\nRVA 0x76e1d | file 0x7621d | 75 f7                          jne 0x76e16\nRVA 0x76e1f | file 0x7621f | 48 ff c0                       inc rax\nRVA 0x76e22 | file 0x76222 | bf 03 01 00 00                 mov edi, 0x103\nRVA 0x76e27 | file 0x76227 | 48 3b c7                       cmp rax, rdi\nRVA 0x76e2a | file 0x7622a | 77 10                          ja 0x76e3c\nRVA 0x76e2c | file 0x7622c | 48 8b fb                       mov rdi, rbx\nRVA 0x76e2f | file 0x7622f | 90                             nop \nRVA 0x76e30 | file 0x76230 | 48 ff c7                       inc rdi\nRVA 0x76e33 | file 0x76233 | 80 3c 39 00                    cmp byte ptr [rcx + rdi], 0\nRVA 0x76e37 | file 0x76237 | 75 f7                          jne 0x76e30\nRVA 0x76e39 | file 0x76239 | 48 ff c7                       inc rdi\nRVA 0x76e3c | file 0x7623c | 4c 8b cf                       mov r9, rdi\nRVA 0x76e3f | file 0x7623f | 48 8d 4c 24 20                 lea rcx, [rsp + 0x20]\nRVA 0x76e44 | file 0x76244 | 4c 8b c6                       mov r8, rsi\nRVA 0x76e47 | file 0x76247 | ba 04 01 00 00                 mov edx, 0x104\nRVA 0x76e4c | file 0x7624c | e8 5b 47 16 00                 call 0x1db5ac\nRVA 0x76e51 | file 0x76251 | c6 44 3c 20 00                 mov byte ptr [rsp + rdi + 0x20], 0\nRVA 0x76e56 | file 0x76256 | 48 8b bc 24 48 01 00 00        mov rdi, qword ptr [rsp + 0x148]\nRVA 0x76e5e | file 0x7625e | 66 90                          nop \nRVA 0x76e60 | file 0x76260 | 48 ff c3                       inc rbx\nRVA 0x76e63 | file 0x76263 | 80 3c 1e 00                    cmp byte ptr [rsi + rbx], 0\nRVA 0x76e67 | file 0x76267 | 75 f7                          jne 0x76e60\nRVA 0x76e69 | file 0x76269 | 45 33 d2                       xor r10d, r10d\nRVA 0x76e6c | file 0x7626c | 41 8b ca                       mov ecx, r10d\nRVA 0x76e6f | file 0x7626f | 48 85 db                       test rbx, rbx\nRVA 0x76e72 | file 0x76272 | 74 1b                          je 0x76e8f\nRVA 0x76e74 | file 0x76274 | 0f b6 54 0c 20                 movzx edx, byte ptr [rsp + rcx + 0x20]\nRVA 0x76e79 | file 0x76279 | 8d 42 bf                       lea eax, [rdx - 0x41]\nRVA 0x76e7c | file 0x7627c | 3c 19                          cmp al, 0x19\nRVA 0x76e7e | file 0x7627e | 77 07                          ja 0x76e87\nRVA 0x76e80 | file 0x76280 | 80 c2 20                       add dl, 0x20\nRVA 0x76e83 | file 0x76283 | 88 54 0c 20                    mov byte ptr [rsp + rcx + 0x20], dl\nRVA 0x76e87 | file 0x76287 | 48 ff c1                       inc rcx\nRVA 0x76e8a | file 0x7628a | 48 3b cb                       cmp rcx, rbx\nRVA 0x76e8d | file 0x7628d | 72 e5                          jb 0x76e74\nRVA 0x76e8f | file 0x7628f | 44 8b cb                       mov r9d, ebx\nRVA 0x76e92 | file 0x76292 | 48 8d 44 24 20                 lea rax, [rsp + 0x20]\nRVA 0x76e97 | file 0x76297 | 48 8b 9c 24 40 01 00 00        mov rbx, qword ptr [rsp + 0x140]\nRVA 0x76e9f | file 0x7629f | 48 8d 4c 24 20                 lea rcx, [rsp + 0x20]\nRVA 0x76ea4 | file 0x762a4 | 49 03 c1                       add rax, r9\nRVA 0x76ea7 | file 0x762a7 | 4c 8d 44 24 20                 lea r8, [rsp + 0x20]\nRVA 0x76eac | file 0x762ac | 48 3b c8                       cmp rcx, rax\nRVA 0x76eaf | file 0x762af | ba c5 9d 1c 81                 mov edx, 0x811c9dc5\nRVA 0x76eb4 | file 0x762b4 | 4d 0f 47 ca                    cmova r9, r10\nRVA 0x76eb8 | file 0x762b8 | 4d 85 c9                       test r9, r9\nRVA 0x76ebb | file 0x762bb | 74 22                          je 0x76edf\nRVA 0x76ebd | file 0x762bd | 0f 1f 00                       nop dword ptr [rax]\nRVA 0x76ec0 | file 0x762c0 | 41 0f b6 08                    movzx ecx, byte ptr [r8]\nRVA 0x76ec4 | file 0x762c4 | 48 8d 44 24 20                 lea rax, [rsp + 0x20]\nRVA 0x76ec9 | file 0x762c9 | 69 d2 93 01 00 01              imul edx, edx, 0x1000193\nRVA 0x76ecf | file 0x762cf | 49 ff c0                       inc r8\nRVA 0x76ed2 | file 0x762d2 | 33 d1                          xor edx, ecx\nRVA 0x76ed4 | file 0x762d4 | 49 8b c8                       mov rcx, r8\nRVA 0x76ed7 | file 0x762d7 | 48 2b c8                       sub rcx, rax\nRVA 0x76eda | file 0x762da | 49 3b c9                       cmp rcx, r9\nRVA 0x76edd | file 0x762dd | 72 e1                          jb 0x76ec0\nRVA 0x76edf | file 0x762df | 8b c2                          mov eax, edx\nRVA 0x76ee1 | file 0x762e1 | 48 81 c4 30 01 00 00           add rsp, 0x130\nRVA 0x76ee8 | file 0x762e8 | 5e                             pop rsi\nRVA 0x76ee9 | file 0x762e9 | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "?GetIDFromString@SoundEngine@AK@@YAKPEB_W@Z；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x76ef0 | file 0x762f0 | 48 81 ec 58 01 00 00           sub rsp, 0x158\nRVA 0x76ef7 | file 0x762f7 | 48 85 c9                       test rcx, rcx\nRVA 0x76efa | file 0x762fa | 75 0a                          jne 0x76f06\nRVA 0x76efc | file 0x762fc | 33 c0                          xor eax, eax\nRVA 0x76efe | file 0x762fe | 48 81 c4 58 01 00 00           add rsp, 0x158\nRVA 0x76f05 | file 0x76305 | c3                             ret \nRVA 0x76f06 | file 0x76306 | 48 89 9c 24 60 01 00 00        mov qword ptr [rsp + 0x160], rbx\nRVA 0x76f0e | file 0x7630e | 48 c7 c3 ff ff ff ff           mov rbx, 0xffffffffffffffff\nRVA 0x76f15 | file 0x76315 | 48 8b c3                       mov rax, rbx\nRVA 0x76f18 | file 0x76318 | 48 89 bc 24 50 01 00 00        mov qword ptr [rsp + 0x150], rdi\nRVA 0x76f20 | file 0x76320 | 48 ff c0                       inc rax\nRVA 0x76f23 | file 0x76323 | 66 83 3c 41 00                 cmp word ptr [rcx + rax*2], 0\nRVA 0x76f28 | file 0x76328 | 75 f6                          jne 0x76f20\nRVA 0x76f2a | file 0x7632a | 3d 02 01 00 00                 cmp eax, 0x102\nRVA 0x76f2f | file 0x7632f | 73 0f                          jae 0x76f40\nRVA 0x76f31 | file 0x76331 | 48 8b c3                       mov rax, rbx\nRVA 0x76f34 | file 0x76334 | 48 ff c0                       inc rax\nRVA 0x76f37 | file 0x76337 | 66 83 3c 41 00                 cmp word ptr [rcx + rax*2], 0\nRVA 0x76f3c | file 0x7633c | 75 f6                          jne 0x76f34\nRVA 0x76f3e | file 0x7633e | eb 05                          jmp 0x76f45\nRVA 0x76f40 | file 0x76340 | b8 02 01 00 00                 mov eax, 0x102\nRVA 0x76f45 | file 0x76345 | 33 ff                          xor edi, edi\nRVA 0x76f47 | file 0x76347 | 48 8d 54 24 40                 lea rdx, [rsp + 0x40]\nRVA 0x76f4c | file 0x7634c | 48 89 7c 24 38                 mov qword ptr [rsp + 0x38], rdi\nRVA 0x76f51 | file 0x76351 | 4c 8b c1                       mov r8, rcx\nRVA 0x76f54 | file 0x76354 | 48 89 7c 24 30                 mov qword ptr [rsp + 0x30], rdi\nRVA 0x76f59 | file 0x76359 | 44 8b c8                       mov r9d, eax\nRVA 0x76f5c | file 0x7635c | c7 44 24 28 03 01 00 00        mov dword ptr [rsp + 0x28], 0x103\nRVA 0x76f64 | file 0x76364 | b9 e9 fd 00 00                 mov ecx, 0xfde9\nRVA 0x76f69 | file 0x76369 | 48 89 54 24 20                 mov qword ptr [rsp + 0x20], rdx\nRVA 0x76f6e | file 0x7636e | 33 d2                          xor edx, edx\nRVA 0x76f70 | file 0x76370 | ff 15 52 b1 17 00              call qword ptr [rip + 0x17b152] ; IAT 0x1f20c8 KERNEL32.dll!WideCharToMultiByte\nRVA 0x76f76 | file 0x76376 | 48 63 c8                       movsxd rcx, eax\nRVA 0x76f79 | file 0x76379 | 48 8d 44 24 40                 lea rax, [rsp + 0x40]\nRVA 0x76f7e | file 0x7637e | 40 88 7c 0c 40                 mov byte ptr [rsp + rcx + 0x40], dil\nRVA 0x76f83 | file 0x76383 | 40 88 bc 24 43 01 00 00        mov byte ptr [rsp + 0x143], dil\nRVA 0x76f8b | file 0x7638b | 0f 1f 44 00 00                 nop dword ptr [rax + rax]\nRVA 0x76f90 | file 0x76390 | 48 ff c3                       inc rbx\nRVA 0x76f93 | file 0x76393 | 40 38 3c 18                    cmp byte ptr [rax + rbx], dil\nRVA 0x76f97 | file 0x76397 | 75 f7                          jne 0x76f90\nRVA 0x76f99 | file 0x76399 | 48 8b d7                       mov rdx, rdi\nRVA 0x76f9c | file 0x7639c | 48 85 db                       test rbx, rbx\nRVA 0x76f9f | file 0x7639f | 74 1b                          je 0x76fbc\nRVA 0x76fa1 | file 0x763a1 | 0f b6 4c 14 40                 movzx ecx, byte ptr [rsp + rdx + 0x40]\nRVA 0x76fa6 | file 0x763a6 | 8d 41 bf                       lea eax, [rcx - 0x41]\nRVA 0x76fa9 | file 0x763a9 | 3c 19                          cmp al, 0x19\nRVA 0x76fab | file 0x763ab | 77 07                          ja 0x76fb4\nRVA 0x76fad | file 0x763ad | 80 c1 20                       add cl, 0x20\nRVA 0x76fb0 | file 0x763b0 | 88 4c 14 40                    mov byte ptr [rsp + rdx + 0x40], cl\nRVA 0x76fb4 | file 0x763b4 | 48 ff c2                       inc rdx\nRVA 0x76fb7 | file 0x763b7 | 48 3b d3                       cmp rdx, rbx\nRVA 0x76fba | file 0x763ba | 72 e5                          jb 0x76fa1\nRVA 0x76fbc | file 0x763bc | 44 8b cb                       mov r9d, ebx\nRVA 0x76fbf | file 0x763bf | 48 8d 44 24 40                 lea rax, [rsp + 0x40]\nRVA 0x76fc4 | file 0x763c4 | 48 8b 9c 24 60 01 00 00        mov rbx, qword ptr [rsp + 0x160]\nRVA 0x76fcc | file 0x763cc | 48 8d 4c 24 40                 lea rcx, [rsp + 0x40]\nRVA 0x76fd1 | file 0x763d1 | 49 03 c1                       add rax, r9\nRVA 0x76fd4 | file 0x763d4 | 4c 8d 44 24 40                 lea r8, [rsp + 0x40]\nRVA 0x76fd9 | file 0x763d9 | 48 3b c8                       cmp rcx, rax\nRVA 0x76fdc | file 0x763dc | ba c5 9d 1c 81                 mov edx, 0x811c9dc5\nRVA 0x76fe1 | file 0x763e1 | 4c 0f 47 cf                    cmova r9, rdi\nRVA 0x76fe5 | file 0x763e5 | 48 8b bc 24 50 01 00 00        mov rdi, qword ptr [rsp + 0x150]\nRVA 0x76fed | file 0x763ed | 4d 85 c9                       test r9, r9\nRVA 0x76ff0 | file 0x763f0 | 74 2d                          je 0x7701f\nRVA 0x76ff2 | file 0x763f2 | 0f 1f 40 00                    nop dword ptr [rax]\nRVA 0x76ff6 | file 0x763f6 | 66 66 0f 1f 84 00 00 00 00 00  nop word ptr [rax + rax]\nRVA 0x77000 | file 0x76400 | 41 0f b6 08                    movzx ecx, byte ptr [r8]\nRVA 0x77004 | file 0x76404 | 48 8d 44 24 40                 lea rax, [rsp + 0x40]\nRVA 0x77009 | file 0x76409 | 69 d2 93 01 00 01              imul edx, edx, 0x1000193\nRVA 0x7700f | file 0x7640f | 49 ff c0                       inc r8\nRVA 0x77012 | file 0x76412 | 33 d1                          xor edx, ecx\nRVA 0x77014 | file 0x76414 | 49 8b c8                       mov rcx, r8\nRVA 0x77017 | file 0x76417 | 48 2b c8                       sub rcx, rax\nRVA 0x7701a | file 0x7641a | 49 3b c9                       cmp rcx, r9\nRVA 0x7701d | file 0x7641d | 72 e1                          jb 0x77000\nRVA 0x7701f | file 0x7641f | 8b c2                          mov eax, edx\nRVA 0x77021 | file 0x76421 | 48 81 c4 58 01 00 00           add rsp, 0x158\nRVA 0x77028 | file 0x76428 | c3                             ret "
+      },
+      {
+        "language": "python",
+        "label": "短 ASCII 哈希核心的静态重建",
+        "sourceKind": "pseudocode",
+        "content": "# 根据局部指令重建，仅适用于无 NUL、长度 <= 258 的 ASCII 名称。\n# 不是原作者源码，不涵盖完整 C/C++ ABI、长字符串或异常处理。\ndef reconstructed_short_ascii_hash(name):\n    data = name.encode('ascii')\n    assert len(data) <= 258 and b'\\0' not in data\n    h = 0x811C9DC5\n    for b in data.lower():\n        h = ((h * 0x01000193) & 0xFFFFFFFF) ^ b\n    return h\n"
+      },
+      {
+        "language": "json",
+        "label": "按重建公式计算的值；不是执行游戏DLL取得的运行值",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"event_name\": \"gman_saw_attack_charge_idle_02\",\n    \"computed_u32\": 2086396862\n  },\n  {\n    \"event_name\": \"move_scuff_long\",\n    \"computed_u32\": 2122520017\n  },\n  {\n    \"event_name\": \"gman_all_break_hurt\",\n    \"computed_u32\": 1501617680\n  },\n  {\n    \"event_name\": \"ui_system_guide_flash_red\",\n    \"computed_u32\": 3923717131\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0xb020",
+        "offset": "0xa420",
+        "detail": "end_exclusive=0xb054; .pdata region (not automatically whole function); snippet SHA256=549c204c9c8b07767c9d36f53fbaeabfb323d71cd00a77576e393123710098a0"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0x76de0",
+        "offset": "0x761e0",
+        "detail": "end_exclusive=0x76eea; reviewed adjacent .pdata fragments; snippet SHA256=43a8e9446bd9a4fa5a5c3b57de14fa9ab5acff9088817ef70fbafe46b2197bcc"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0x76ef0",
+        "offset": "0x762f0",
+        "detail": "end_exclusive=0x77029; reviewed adjacent .pdata fragments; snippet SHA256=0070bf666f2cf6451c15ab8ae7f15286c2b16268fc0a36a04a356a1a4840554f"
+      }
+    ],
+    "relations": [
+      {
+        "label": "事件提交路径",
+        "target": "audio-postevent-chain",
+        "note": "字符串 PostEvent 到 GetIDFromString 的直接 call 指令已记录。"
+      }
+    ],
+    "unknowns": [
+      "未确认任一具体战斗事件在运行中实际提交该事件名。",
+      "单条 .pdata 记录可能只覆盖函数片段；这里按已审查直接分支连接5/3个相邻片段，不把第一条 unwind 记录当作完整函数。",
+      "伪代码限短 ASCII 名称；长名称、转换失败、Unicode大小写与内部拷贝异常语义未声称等价。"
+    ],
+    "researchNotes": [
+      "脚本核验 AkSoundEngine.dll 完整 SHA256 后才使用已审查的片段 RVA；不加载 DLL。",
+      "窄字符路径的拷贝计数为min(strlen+1,259)，缓冲区参数260；宽字符输入上限258个UTF-16单元、输出容量259字节。重建公式仅使用两路径都覆盖的无NUL、至多258字节ASCII，不外推长名称或Unicode行为。"
+    ],
+    "sources": [
+      {
+        "title": "Microsoft WideCharToMultiByte 参数与返回值",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-widechartomultibyte"
+      }
+    ]
+  },
+  {
+    "id": "audio-postevent-chain",
+    "title": "PostEvent：CSharp包装器、字符串转ID与共享下游",
+    "kind": "function",
+    "module": "声音与反馈",
+    "status": "observed",
+    "summary": "普通音频 DLL 内的短静态链已连接：SWIG_3 调用数值版本0x78DD0，SWIG_7调用宽字符版本0x79110；字符串版本调用对应GetIDFromString，再把EAX放入ECX传到0x78EA0。该共享下游的队列/设备处理尚未恢复。",
+    "code": [
+      {
+        "language": "text",
+        "label": "由直接call/jmp指令支持的局部调用边；不是游戏战斗完整调用栈",
+        "sourceKind": "raw_excerpt",
+        "content": "CSharp_PostEvent__SWIG_3 @0xB230\n  call @0xB267 -> numeric PostEvent @0x78DD0\n  call @0x78E63 -> shared helper @0x78EA0\n\nCSharp_PostEvent__SWIG_7 @0xB470\n  call @0xB4A9 -> wide PostEvent @0x79110\n  -> wide GetIDFromString @0x76EF0\n  -> shared helper @0x78EA0\n\nASCII PostEvent @0x79030\n  call @0x79099 -> ASCII GetIDFromString @0x76DE0\n  mov ecx,eax @0x790C4\n  call @0x790C6 -> shared helper @0x78EA0"
+      },
+      {
+        "language": "asm",
+        "label": "CSharp_PostEvent__SWIG_3；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0xb230 | file 0xa630 | 48 89 5c 24 08                 mov qword ptr [rsp + 8], rbx\nRVA 0xb235 | file 0xa635 | 57                             push rdi\nRVA 0xb236 | file 0xa636 | 48 83 ec 40                    sub rsp, 0x40\nRVA 0xb23a | file 0xa63a | 48 8b da                       mov rbx, rdx\nRVA 0xb23d | file 0xa63d | 8b f9                          mov edi, ecx\nRVA 0xb23f | file 0xa63f | e8 2c cb 06 00                 call 0x77d70\nRVA 0xb244 | file 0xa644 | 84 c0                          test al, al\nRVA 0xb246 | file 0xa646 | 74 2f                          je 0xb277\nRVA 0xb248 | file 0xa648 | 33 c0                          xor eax, eax\nRVA 0xb24a | file 0xa64a | 45 33 c9                       xor r9d, r9d\nRVA 0xb24d | file 0xa64d | 89 44 24 38                    mov dword ptr [rsp + 0x38], eax\nRVA 0xb251 | file 0xa651 | 45 33 c0                       xor r8d, r8d\nRVA 0xb254 | file 0xa654 | 48 89 44 24 30                 mov qword ptr [rsp + 0x30], rax\nRVA 0xb259 | file 0xa659 | 48 8b d3                       mov rdx, rbx\nRVA 0xb25c | file 0xa65c | 89 44 24 28                    mov dword ptr [rsp + 0x28], eax\nRVA 0xb260 | file 0xa660 | 8b cf                          mov ecx, edi\nRVA 0xb262 | file 0xa662 | 48 89 44 24 20                 mov qword ptr [rsp + 0x20], rax\nRVA 0xb267 | file 0xa667 | e8 64 db 06 00                 call 0x78dd0\nRVA 0xb26c | file 0xa66c | 48 8b 5c 24 50                 mov rbx, qword ptr [rsp + 0x50]\nRVA 0xb271 | file 0xa671 | 48 83 c4 40                    add rsp, 0x40\nRVA 0xb275 | file 0xa675 | 5f                             pop rdi\nRVA 0xb276 | file 0xa676 | c3                             ret \nRVA 0xb277 | file 0xa677 | 48 8d 0d 92 d7 1e 00           lea rcx, [rip + 0x1ed792]\nRVA 0xb27e | file 0xa67e | ff 15 0c 6e 1e 00              call qword ptr [rip + 0x1e6e0c] ; IAT 0x1f2090 KERNEL32.dll!OutputDebugStringA\nRVA 0xb284 | file 0xa684 | 48 8b 5c 24 50                 mov rbx, qword ptr [rsp + 0x50]\nRVA 0xb289 | file 0xa689 | 33 c0                          xor eax, eax\nRVA 0xb28b | file 0xa68b | 48 83 c4 40                    add rsp, 0x40\nRVA 0xb28f | file 0xa68f | 5f                             pop rdi\nRVA 0xb290 | file 0xa690 | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "CSharp_PostEvent__SWIG_7；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0xb470 | file 0xa870 | 48 89 5c 24 08                 mov qword ptr [rsp + 8], rbx\nRVA 0xb475 | file 0xa875 | 57                             push rdi\nRVA 0xb476 | file 0xa876 | 48 83 ec 40                    sub rsp, 0x40\nRVA 0xb47a | file 0xa87a | 48 8b da                       mov rbx, rdx\nRVA 0xb47d | file 0xa87d | 48 8b f9                       mov rdi, rcx\nRVA 0xb480 | file 0xa880 | e8 eb c8 06 00                 call 0x77d70\nRVA 0xb485 | file 0xa885 | 84 c0                          test al, al\nRVA 0xb487 | file 0xa887 | 74 30                          je 0xb4b9\nRVA 0xb489 | file 0xa889 | 33 c0                          xor eax, eax\nRVA 0xb48b | file 0xa88b | 45 33 c9                       xor r9d, r9d\nRVA 0xb48e | file 0xa88e | 89 44 24 38                    mov dword ptr [rsp + 0x38], eax\nRVA 0xb492 | file 0xa892 | 45 33 c0                       xor r8d, r8d\nRVA 0xb495 | file 0xa895 | 48 89 44 24 30                 mov qword ptr [rsp + 0x30], rax\nRVA 0xb49a | file 0xa89a | 48 8b d3                       mov rdx, rbx\nRVA 0xb49d | file 0xa89d | 89 44 24 28                    mov dword ptr [rsp + 0x28], eax\nRVA 0xb4a1 | file 0xa8a1 | 48 8b cf                       mov rcx, rdi\nRVA 0xb4a4 | file 0xa8a4 | 48 89 44 24 20                 mov qword ptr [rsp + 0x20], rax\nRVA 0xb4a9 | file 0xa8a9 | e8 62 dc 06 00                 call 0x79110\nRVA 0xb4ae | file 0xa8ae | 48 8b 5c 24 50                 mov rbx, qword ptr [rsp + 0x50]\nRVA 0xb4b3 | file 0xa8b3 | 48 83 c4 40                    add rsp, 0x40\nRVA 0xb4b7 | file 0xa8b7 | 5f                             pop rdi\nRVA 0xb4b8 | file 0xa8b8 | c3                             ret \nRVA 0xb4b9 | file 0xa8b9 | 48 8d 0d 40 d9 1e 00           lea rcx, [rip + 0x1ed940]\nRVA 0xb4c0 | file 0xa8c0 | ff 15 ca 6b 1e 00              call qword ptr [rip + 0x1e6bca] ; IAT 0x1f2090 KERNEL32.dll!OutputDebugStringA\nRVA 0xb4c6 | file 0xa8c6 | 48 8b 5c 24 50                 mov rbx, qword ptr [rsp + 0x50]\nRVA 0xb4cb | file 0xa8cb | 33 c0                          xor eax, eax\nRVA 0xb4cd | file 0xa8cd | 48 83 c4 40                    add rsp, 0x40\nRVA 0xb4d1 | file 0xa8d1 | 5f                             pop rdi\nRVA 0xb4d2 | file 0xa8d2 | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "?PostEvent@SoundEngine@AK@@YAKPEBD_KKP6AXW4AkCallbackType@@PEAUAkCallbackInfo@@@ZPEAXKPEAUAkExternalSourceInfo@@K@Z；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x79030 | file 0x78430 | 48 89 5c 24 08                 mov qword ptr [rsp + 8], rbx\nRVA 0x79035 | file 0x78435 | 48 89 6c 24 10                 mov qword ptr [rsp + 0x10], rbp\nRVA 0x7903a | file 0x7843a | 48 89 7c 24 18                 mov qword ptr [rsp + 0x18], rdi\nRVA 0x7903f | file 0x7843f | 41 54                          push r12\nRVA 0x79041 | file 0x78441 | 41 56                          push r14\nRVA 0x79043 | file 0x78443 | 41 57                          push r15\nRVA 0x79045 | file 0x78445 | 48 83 ec 60                    sub rsp, 0x60\nRVA 0x79049 | file 0x78449 | 33 ff                          xor edi, edi\nRVA 0x7904b | file 0x7844b | 4d 8b f1                       mov r14, r9\nRVA 0x7904e | file 0x7844e | 45 8b f8                       mov r15d, r8d\nRVA 0x79051 | file 0x78451 | 4c 8b e2                       mov r12, rdx\nRVA 0x79054 | file 0x78454 | 48 8b e9                       mov rbp, rcx\nRVA 0x79057 | file 0x78457 | 39 bc 24 a8 00 00 00           cmp dword ptr [rsp + 0xa8], edi\nRVA 0x7905e | file 0x7845e | 74 31                          je 0x79091\nRVA 0x79060 | file 0x78460 | 48 8b 94 24 b0 00 00 00        mov rdx, qword ptr [rsp + 0xb0]\nRVA 0x79068 | file 0x78468 | 8b 8c 24 a8 00 00 00           mov ecx, dword ptr [rsp + 0xa8]\nRVA 0x7906f | file 0x7846f | 48 89 7c 24 48                 mov qword ptr [rsp + 0x48], rdi\nRVA 0x79074 | file 0x78474 | 89 7c 24 50                    mov dword ptr [rsp + 0x50], edi\nRVA 0x79078 | file 0x78478 | e8 b3 c9 ff ff                 call 0x75a30\nRVA 0x7907d | file 0x7847d | 48 89 44 24 40                 mov qword ptr [rsp + 0x40], rax\nRVA 0x79082 | file 0x78482 | 48 8b d8                       mov rbx, rax\nRVA 0x79085 | file 0x78485 | 48 85 c0                       test rax, rax\nRVA 0x79088 | file 0x78488 | 74 69                          je 0x790f3\nRVA 0x7908a | file 0x7848a | 48 8d 7c 24 40                 lea rdi, [rsp + 0x40]\nRVA 0x7908f | file 0x7848f | eb 05                          jmp 0x79096\nRVA 0x79091 | file 0x78491 | 48 8b 5c 24 40                 mov rbx, qword ptr [rsp + 0x40]\nRVA 0x79096 | file 0x78496 | 48 8b cd                       mov rcx, rbp\nRVA 0x79099 | file 0x78499 | e8 42 dd ff ff                 call 0x76de0\nRVA 0x7909e | file 0x7849e | 8b 8c 24 b8 00 00 00           mov ecx, dword ptr [rsp + 0xb8]\nRVA 0x790a5 | file 0x784a5 | 4d 8b ce                       mov r9, r14\nRVA 0x790a8 | file 0x784a8 | 89 4c 24 30                    mov dword ptr [rsp + 0x30], ecx\nRVA 0x790ac | file 0x784ac | 45 8b c7                       mov r8d, r15d\nRVA 0x790af | file 0x784af | 48 8b 8c 24 a0 00 00 00        mov rcx, qword ptr [rsp + 0xa0]\nRVA 0x790b7 | file 0x784b7 | 49 8b d4                       mov rdx, r12\nRVA 0x790ba | file 0x784ba | 48 89 7c 24 28                 mov qword ptr [rsp + 0x28], rdi\nRVA 0x790bf | file 0x784bf | 48 89 4c 24 20                 mov qword ptr [rsp + 0x20], rcx\nRVA 0x790c4 | file 0x784c4 | 8b c8                          mov ecx, eax\nRVA 0x790c6 | file 0x784c6 | e8 d5 fd ff ff                 call 0x78ea0\nRVA 0x790cb | file 0x784cb | 8b f8                          mov edi, eax\nRVA 0x790cd | file 0x784cd | 85 c0                          test eax, eax\nRVA 0x790cf | file 0x784cf | 75 20                          jne 0x790f1\nRVA 0x790d1 | file 0x784d1 | 48 8b d5                       mov rdx, rbp\nRVA 0x790d4 | file 0x784d4 | 48 8d 0d e5 3a 19 00           lea rcx, [rip + 0x193ae5]\nRVA 0x790db | file 0x784db | e8 00 f8 00 00                 call 0x888e0\nRVA 0x790e0 | file 0x784e0 | 39 bc 24 a8 00 00 00           cmp dword ptr [rsp + 0xa8], edi\nRVA 0x790e7 | file 0x784e7 | 74 08                          je 0x790f1\nRVA 0x790e9 | file 0x784e9 | 48 8b cb                       mov rcx, rbx\nRVA 0x790ec | file 0x784ec | e8 4f 2b 00 00                 call 0x7bc40\nRVA 0x790f1 | file 0x784f1 | 8b c7                          mov eax, edi\nRVA 0x790f3 | file 0x784f3 | 4c 8d 5c 24 60                 lea r11, [rsp + 0x60]\nRVA 0x790f8 | file 0x784f8 | 49 8b 5b 20                    mov rbx, qword ptr [r11 + 0x20]\nRVA 0x790fc | file 0x784fc | 49 8b 6b 28                    mov rbp, qword ptr [r11 + 0x28]\nRVA 0x79100 | file 0x78500 | 49 8b 7b 30                    mov rdi, qword ptr [r11 + 0x30]\nRVA 0x79104 | file 0x78504 | 49 8b e3                       mov rsp, r11\nRVA 0x79107 | file 0x78507 | 41 5f                          pop r15\nRVA 0x79109 | file 0x78509 | 41 5e                          pop r14\nRVA 0x7910b | file 0x7850b | 41 5c                          pop r12\nRVA 0x7910d | file 0x7850d | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "?PostEvent@SoundEngine@AK@@YAKPEB_W_KKP6AXW4AkCallbackType@@PEAUAkCallbackInfo@@@ZPEAXKPEAUAkExternalSourceInfo@@K@Z；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x79110 | file 0x78510 | 48 89 5c 24 08                 mov qword ptr [rsp + 8], rbx\nRVA 0x79115 | file 0x78515 | 48 89 6c 24 10                 mov qword ptr [rsp + 0x10], rbp\nRVA 0x7911a | file 0x7851a | 48 89 7c 24 18                 mov qword ptr [rsp + 0x18], rdi\nRVA 0x7911f | file 0x7851f | 41 54                          push r12\nRVA 0x79121 | file 0x78521 | 41 56                          push r14\nRVA 0x79123 | file 0x78523 | 41 57                          push r15\nRVA 0x79125 | file 0x78525 | 48 83 ec 60                    sub rsp, 0x60\nRVA 0x79129 | file 0x78529 | 33 ff                          xor edi, edi\nRVA 0x7912b | file 0x7852b | 4d 8b f1                       mov r14, r9\nRVA 0x7912e | file 0x7852e | 45 8b f8                       mov r15d, r8d\nRVA 0x79131 | file 0x78531 | 4c 8b e2                       mov r12, rdx\nRVA 0x79134 | file 0x78534 | 48 8b e9                       mov rbp, rcx\nRVA 0x79137 | file 0x78537 | 39 bc 24 a8 00 00 00           cmp dword ptr [rsp + 0xa8], edi\nRVA 0x7913e | file 0x7853e | 74 31                          je 0x79171\nRVA 0x79140 | file 0x78540 | 48 8b 94 24 b0 00 00 00        mov rdx, qword ptr [rsp + 0xb0]\nRVA 0x79148 | file 0x78548 | 8b 8c 24 a8 00 00 00           mov ecx, dword ptr [rsp + 0xa8]\nRVA 0x7914f | file 0x7854f | 48 89 7c 24 48                 mov qword ptr [rsp + 0x48], rdi\nRVA 0x79154 | file 0x78554 | 89 7c 24 50                    mov dword ptr [rsp + 0x50], edi\nRVA 0x79158 | file 0x78558 | e8 d3 c8 ff ff                 call 0x75a30\nRVA 0x7915d | file 0x7855d | 48 89 44 24 40                 mov qword ptr [rsp + 0x40], rax\nRVA 0x79162 | file 0x78562 | 48 8b d8                       mov rbx, rax\nRVA 0x79165 | file 0x78565 | 48 85 c0                       test rax, rax\nRVA 0x79168 | file 0x78568 | 74 69                          je 0x791d3\nRVA 0x7916a | file 0x7856a | 48 8d 7c 24 40                 lea rdi, [rsp + 0x40]\nRVA 0x7916f | file 0x7856f | eb 05                          jmp 0x79176\nRVA 0x79171 | file 0x78571 | 48 8b 5c 24 40                 mov rbx, qword ptr [rsp + 0x40]\nRVA 0x79176 | file 0x78576 | 48 8b cd                       mov rcx, rbp\nRVA 0x79179 | file 0x78579 | e8 72 dd ff ff                 call 0x76ef0\nRVA 0x7917e | file 0x7857e | 8b 8c 24 b8 00 00 00           mov ecx, dword ptr [rsp + 0xb8]\nRVA 0x79185 | file 0x78585 | 4d 8b ce                       mov r9, r14\nRVA 0x79188 | file 0x78588 | 89 4c 24 30                    mov dword ptr [rsp + 0x30], ecx\nRVA 0x7918c | file 0x7858c | 45 8b c7                       mov r8d, r15d\nRVA 0x7918f | file 0x7858f | 48 8b 8c 24 a0 00 00 00        mov rcx, qword ptr [rsp + 0xa0]\nRVA 0x79197 | file 0x78597 | 49 8b d4                       mov rdx, r12\nRVA 0x7919a | file 0x7859a | 48 89 7c 24 28                 mov qword ptr [rsp + 0x28], rdi\nRVA 0x7919f | file 0x7859f | 48 89 4c 24 20                 mov qword ptr [rsp + 0x20], rcx\nRVA 0x791a4 | file 0x785a4 | 8b c8                          mov ecx, eax\nRVA 0x791a6 | file 0x785a6 | e8 f5 fc ff ff                 call 0x78ea0\nRVA 0x791ab | file 0x785ab | 8b f8                          mov edi, eax\nRVA 0x791ad | file 0x785ad | 85 c0                          test eax, eax\nRVA 0x791af | file 0x785af | 75 20                          jne 0x791d1\nRVA 0x791b1 | file 0x785b1 | 48 8b d5                       mov rdx, rbp\nRVA 0x791b4 | file 0x785b4 | 48 8d 0d d5 39 19 00           lea rcx, [rip + 0x1939d5]\nRVA 0x791bb | file 0x785bb | e8 c0 f8 00 00                 call 0x88a80\nRVA 0x791c0 | file 0x785c0 | 39 bc 24 a8 00 00 00           cmp dword ptr [rsp + 0xa8], edi\nRVA 0x791c7 | file 0x785c7 | 74 08                          je 0x791d1\nRVA 0x791c9 | file 0x785c9 | 48 8b cb                       mov rcx, rbx\nRVA 0x791cc | file 0x785cc | e8 6f 2a 00 00                 call 0x7bc40\nRVA 0x791d1 | file 0x785d1 | 8b c7                          mov eax, edi\nRVA 0x791d3 | file 0x785d3 | 4c 8d 5c 24 60                 lea r11, [rsp + 0x60]\nRVA 0x791d8 | file 0x785d8 | 49 8b 5b 20                    mov rbx, qword ptr [r11 + 0x20]\nRVA 0x791dc | file 0x785dc | 49 8b 6b 28                    mov rbp, qword ptr [r11 + 0x28]\nRVA 0x791e0 | file 0x785e0 | 49 8b 7b 30                    mov rdi, qword ptr [r11 + 0x30]\nRVA 0x791e4 | file 0x785e4 | 49 8b e3                       mov rsp, r11\nRVA 0x791e7 | file 0x785e7 | 41 5f                          pop r15\nRVA 0x791e9 | file 0x785e9 | 41 5e                          pop r14\nRVA 0x791eb | file 0x785eb | 41 5c                          pop r12\nRVA 0x791ed | file 0x785ed | c3                             ret "
+      },
+      {
+        "language": "asm",
+        "label": "?PostEvent@SoundEngine@AK@@YAKK_KKP6AXW4AkCallbackType@@PEAUAkCallbackInfo@@@ZPEAXKPEAUAkExternalSourceInfo@@K@Z；原始字节和实际指令",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x78dd0 | file 0x781d0 | 48 89 5c 24 08                 mov qword ptr [rsp + 8], rbx\nRVA 0x78dd5 | file 0x781d5 | 48 89 6c 24 10                 mov qword ptr [rsp + 0x10], rbp\nRVA 0x78dda | file 0x781da | 48 89 74 24 18                 mov qword ptr [rsp + 0x18], rsi\nRVA 0x78ddf | file 0x781df | 4c 89 74 24 20                 mov qword ptr [rsp + 0x20], r14\nRVA 0x78de4 | file 0x781e4 | 41 57                          push r15\nRVA 0x78de6 | file 0x781e6 | 48 83 ec 60                    sub rsp, 0x60\nRVA 0x78dea | file 0x781ea | 45 33 d2                       xor r10d, r10d\nRVA 0x78ded | file 0x781ed | 49 8b f1                       mov rsi, r9\nRVA 0x78df0 | file 0x781f0 | 41 8b e8                       mov ebp, r8d\nRVA 0x78df3 | file 0x781f3 | 4c 8b f2                       mov r14, rdx\nRVA 0x78df6 | file 0x781f6 | 44 8b f9                       mov r15d, ecx\nRVA 0x78df9 | file 0x781f9 | 44 39 94 24 98 00 00 00        cmp dword ptr [rsp + 0x98], r10d\nRVA 0x78e01 | file 0x78201 | 74 32                          je 0x78e35\nRVA 0x78e03 | file 0x78203 | 48 8b 94 24 a0 00 00 00        mov rdx, qword ptr [rsp + 0xa0]\nRVA 0x78e0b | file 0x7820b | 8b 8c 24 98 00 00 00           mov ecx, dword ptr [rsp + 0x98]\nRVA 0x78e12 | file 0x78212 | 4c 89 54 24 48                 mov qword ptr [rsp + 0x48], r10\nRVA 0x78e17 | file 0x78217 | 44 89 54 24 50                 mov dword ptr [rsp + 0x50], r10d\nRVA 0x78e1c | file 0x7821c | e8 0f cc ff ff                 call 0x75a30\nRVA 0x78e21 | file 0x78221 | 48 89 44 24 40                 mov qword ptr [rsp + 0x40], rax\nRVA 0x78e26 | file 0x78226 | 48 8b d8                       mov rbx, rax\nRVA 0x78e29 | file 0x78229 | 48 85 c0                       test rax, rax\nRVA 0x78e2c | file 0x7822c | 74 53                          je 0x78e81\nRVA 0x78e2e | file 0x7822e | 4c 8d 54 24 40                 lea r10, [rsp + 0x40]\nRVA 0x78e33 | file 0x78233 | eb 05                          jmp 0x78e3a\nRVA 0x78e35 | file 0x78235 | 48 8b 5c 24 40                 mov rbx, qword ptr [rsp + 0x40]\nRVA 0x78e3a | file 0x7823a | 8b 84 24 a8 00 00 00           mov eax, dword ptr [rsp + 0xa8]\nRVA 0x78e41 | file 0x78241 | 4c 8b ce                       mov r9, rsi\nRVA 0x78e44 | file 0x78244 | 89 44 24 30                    mov dword ptr [rsp + 0x30], eax\nRVA 0x78e48 | file 0x78248 | 44 8b c5                       mov r8d, ebp\nRVA 0x78e4b | file 0x7824b | 48 8b 84 24 90 00 00 00        mov rax, qword ptr [rsp + 0x90]\nRVA 0x78e53 | file 0x78253 | 49 8b d6                       mov rdx, r14\nRVA 0x78e56 | file 0x78256 | 4c 89 54 24 28                 mov qword ptr [rsp + 0x28], r10\nRVA 0x78e5b | file 0x7825b | 41 8b cf                       mov ecx, r15d\nRVA 0x78e5e | file 0x7825e | 48 89 44 24 20                 mov qword ptr [rsp + 0x20], rax\nRVA 0x78e63 | file 0x78263 | e8 38 00 00 00                 call 0x78ea0\nRVA 0x78e68 | file 0x78268 | 8b f0                          mov esi, eax\nRVA 0x78e6a | file 0x7826a | 85 c0                          test eax, eax\nRVA 0x78e6c | file 0x7826c | 75 11                          jne 0x78e7f\nRVA 0x78e6e | file 0x7826e | 39 84 24 98 00 00 00           cmp dword ptr [rsp + 0x98], eax\nRVA 0x78e75 | file 0x78275 | 74 08                          je 0x78e7f\nRVA 0x78e77 | file 0x78277 | 48 8b cb                       mov rcx, rbx\nRVA 0x78e7a | file 0x7827a | e8 c1 2d 00 00                 call 0x7bc40\nRVA 0x78e7f | file 0x7827f | 8b c6                          mov eax, esi\nRVA 0x78e81 | file 0x78281 | 4c 8d 5c 24 60                 lea r11, [rsp + 0x60]\nRVA 0x78e86 | file 0x78286 | 49 8b 5b 10                    mov rbx, qword ptr [r11 + 0x10]\nRVA 0x78e8a | file 0x7828a | 49 8b 6b 18                    mov rbp, qword ptr [r11 + 0x18]\nRVA 0x78e8e | file 0x7828e | 49 8b 73 20                    mov rsi, qword ptr [r11 + 0x20]\nRVA 0x78e92 | file 0x78292 | 4d 8b 73 28                    mov r14, qword ptr [r11 + 0x28]\nRVA 0x78e96 | file 0x78296 | 49 8b e3                       mov rsp, r11\nRVA 0x78e99 | file 0x78299 | 41 5f                          pop r15\nRVA 0x78e9b | file 0x7829b | c3                             ret "
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0xb230",
+        "offset": "0xa630",
+        "detail": "end_exclusive=0xb291; .pdata region (not automatically whole function); snippet SHA256=3cbf387ce3e6cdeeeb0efbac2cd4ef826582da2247e1d11b608e673812c07c03"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0xb470",
+        "offset": "0xa870",
+        "detail": "end_exclusive=0xb4d3; .pdata region (not automatically whole function); snippet SHA256=0445ca6b5689bdbcee7dac868861087004f55a01b0356de55472b5d758c7d484"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0x79030",
+        "offset": "0x78430",
+        "detail": "end_exclusive=0x7910e; .pdata region (not automatically whole function); snippet SHA256=6c1dce64ea6ea73fb36b0e826c00e0d1154a5043376b8a9c2daaacafbf91eed7"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0x79110",
+        "offset": "0x78510",
+        "detail": "end_exclusive=0x791ee; .pdata region (not automatically whole function); snippet SHA256=0b95ee3f62646c8034662b1c358afce84c7799e09b8a44e840a5bcee17cc2d03"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\AkSoundEngine.dll",
+        "sha256": "c99b877750890af46e6e5dfde67d9f98811f9697bdecf911f5e8760d15795373",
+        "rva": "0x78dd0",
+        "offset": "0x781d0",
+        "detail": "end_exclusive=0x78e9c; .pdata region (not automatically whole function); snippet SHA256=081e3a2536d3e57575197bea572dc0f19cc7ce9bf0aa82a50ecca0694cb1ec0f"
+      }
+    ],
+    "relations": [
+      {
+        "label": "事件名哈希",
+        "target": "audio-string-id",
+        "note": "已连接原生局部调用边。"
+      },
+      {
+        "label": "状态配置",
+        "target": "audio-state-sounds",
+        "note": "消费者连接尚缺。"
+      },
+      {
+        "label": "研究总览",
+        "target": "chain-overview",
+        "note": "此段位于声音反馈支路，不证明战斗判定。"
+      }
+    ],
+    "unknowns": [
+      "0x77D70检查的完整条件、异常/日志回调及0x78EA0的排队和设备行为没有在本条恢复。",
+      "游戏动作状态何时调用这些包装器、事件触发与命中确认间的时序、音频端到端延迟未知。"
+    ]
+  }
+]

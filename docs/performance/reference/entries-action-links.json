@@ -1,0 +1,255 @@
+[
+  {
+    "id": "action-links-scope",
+    "title": "动作 ID 跨归档定位：范围、编码与阴性结果",
+    "kind": "research_map",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "固定 7 条 BattleAction_Action 记录的行 ID 及文本后首个 u32，共 12 个去重正整数；检查 11 份 combat 和 5 份 network 归档共 42463250 字节。只记录 wire 编码或位模式中的同值位置，不把它们命名为执行引用。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际扫描范围与限制",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"limits\": {\n    \"max_depth\": 12,\n    \"max_nodes_per_payload\": 2000000,\n    \"max_fields_per_payload\": 8000000,\n    \"max_hits_per_payload\": 50000,\n    \"max_packed_elements_per_container\": 2000000\n  },\n  \"aggregate\": {\n    \"files\": 16,\n    \"bytes\": 42463250,\n    \"matched_interpretations\": 0,\n    \"unique_file_target_offsets\": 0,\n    \"matches_by_mode\": {},\n    \"raw_pattern_occurrences\": 0,\n    \"files_with_limits\": [],\n    \"targets_with_no_matches\": [\n      3601464,\n      3601719,\n      3602451,\n      3603790,\n      3603800,\n      3605426,\n      3605427,\n      3631024,\n      3631057,\n      3631144,\n      3631368,\n      3631512\n    ]\n  },\n  \"payloads\": [\n    {\n      \"path\": \"artifacts/game-research/combat/all_flat_playable_animators_archive.bytes\",\n      \"sha256\": \"dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3\",\n      \"bytes\": 3466931,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 114675,\n        \"max_depth_seen\": 5,\n        \"wire_fields_visited\": 683762,\n        \"length_delimited_containers\": 125229,\n        \"nested_wire_attempts\": 125229,\n        \"nested_wire_full_containers\": 114674,\n        \"packed_varint_attempts\": 91142,\n        \"packed_varint_full_containers\": 91142,\n        \"nested_wire_rejected_containers\": 10555,\n        \"packed_fixed32_aligned_containers\": 32302,\n        \"packed_fixed64_aligned_containers\": 15082\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/anim_state_set_archive.bytes\",\n      \"sha256\": \"8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b\",\n      \"bytes\": 8103962,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 43306,\n        \"max_depth_seen\": 1,\n        \"wire_fields_visited\": 1198507,\n        \"length_delimited_containers\": 43305,\n        \"nested_wire_attempts\": 43305,\n        \"nested_wire_full_containers\": 43305,\n        \"packed_varint_attempts\": 43305,\n        \"packed_varint_full_containers\": 43305,\n        \"packed_fixed32_aligned_containers\": 11334,\n        \"packed_fixed64_aligned_containers\": 3510\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/animation_info_archive.bytes\",\n      \"sha256\": \"2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e\",\n      \"bytes\": 10270566,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 143453,\n        \"max_depth_seen\": 2,\n        \"wire_fields_visited\": 924080,\n        \"length_delimited_containers\": 367702,\n        \"nested_wire_attempts\": 367702,\n        \"nested_wire_full_containers\": 143452,\n        \"packed_varint_attempts\": 367702,\n        \"packed_varint_full_containers\": 367702,\n        \"nested_wire_rejected_containers\": 224250,\n        \"packed_fixed32_aligned_containers\": 85590,\n        \"packed_fixed64_aligned_containers\": 43352\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/animator_transition_archive.bytes\",\n      \"sha256\": \"d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b\",\n      \"bytes\": 576178,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 18286,\n        \"max_depth_seen\": 1,\n        \"wire_fields_visited\": 127995,\n        \"length_delimited_containers\": 18285,\n        \"nested_wire_attempts\": 18285,\n        \"nested_wire_full_containers\": 18285,\n        \"packed_varint_attempts\": 18285,\n        \"packed_varint_full_containers\": 18285,\n        \"packed_fixed32_aligned_containers\": 2068,\n        \"packed_fixed64_aligned_containers\": 44\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/animator_transition_ex_archive.bytes\",\n      \"sha256\": \"d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0\",\n      \"bytes\": 3130455,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 97174,\n        \"max_depth_seen\": 1,\n        \"wire_fields_visited\": 777384,\n        \"length_delimited_containers\": 97173,\n        \"nested_wire_attempts\": 97173,\n        \"nested_wire_full_containers\": 97173,\n        \"packed_varint_attempts\": 97173,\n        \"packed_varint_full_containers\": 97173,\n        \"packed_fixed32_aligned_containers\": 7859,\n        \"packed_fixed64_aligned_containers\": 7376\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/character_stereo_dodge_config_archive.bytes\",\n      \"sha256\": \"ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9\",\n      \"bytes\": 492,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 22,\n        \"max_depth_seen\": 3,\n        \"wire_fields_visited\": 70,\n        \"length_delimited_containers\": 35,\n        \"nested_wire_attempts\": 35,\n        \"nested_wire_full_containers\": 21,\n        \"packed_varint_attempts\": 35,\n        \"packed_varint_full_containers\": 23,\n        \"nested_wire_rejected_containers\": 14,\n        \"packed_varint_rejected_containers\": 12,\n        \"packed_fixed32_aligned_containers\": 8,\n        \"packed_fixed64_aligned_containers\": 5\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/charge_action_trans_param_archive.bytes\",\n      \"sha256\": \"08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21\",\n      \"bytes\": 38586,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 1246,\n        \"max_depth_seen\": 3,\n        \"wire_fields_visited\": 7322,\n        \"length_delimited_containers\": 1321,\n        \"nested_wire_attempts\": 1321,\n        \"nested_wire_full_containers\": 1245,\n        \"packed_varint_attempts\": 1319,\n        \"packed_varint_full_containers\": 1319,\n        \"packed_fixed32_aligned_containers\": 330,\n        \"packed_fixed64_aligned_containers\": 256,\n        \"nested_wire_rejected_containers\": 76\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/combo_graph_archive.bytes\",\n      \"sha256\": \"d761a4cf2d857201539597de1d679934f40c9de342020452089206ba5bdcd7af\",\n      \"bytes\": 3539585,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 112935,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 1108458,\n        \"length_delimited_containers\": 175282,\n        \"nested_wire_attempts\": 175282,\n        \"nested_wire_full_containers\": 112934,\n        \"packed_varint_attempts\": 139840,\n        \"packed_varint_full_containers\": 137527,\n        \"packed_fixed32_aligned_containers\": 30056,\n        \"packed_fixed64_aligned_containers\": 4530,\n        \"nested_wire_rejected_containers\": 62348,\n        \"packed_varint_rejected_containers\": 2313\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/global_battle_action_event_archive.bytes\",\n      \"sha256\": \"b48ed685eaaeef269a1bc4d4a27cb2a98be286d0cd4ce980b859edc6b69a8914\",\n      \"bytes\": 385101,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 6438,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 34280,\n        \"length_delimited_containers\": 8465,\n        \"nested_wire_attempts\": 8465,\n        \"nested_wire_full_containers\": 6437,\n        \"packed_varint_attempts\": 8419,\n        \"packed_varint_rejected_containers\": 4041,\n        \"packed_varint_full_containers\": 4378,\n        \"nested_wire_rejected_containers\": 2028,\n        \"packed_fixed32_aligned_containers\": 1892,\n        \"packed_fixed64_aligned_containers\": 991\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/hero_skill_state_set_config_archive.bytes\",\n      \"sha256\": \"7aa9a7b0a59e52fee4363647a1cd942fc1c80a17499bd731a9584e309a02a180\",\n      \"bytes\": 44543,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 2915,\n        \"max_depth_seen\": 2,\n        \"wire_fields_visited\": 11125,\n        \"length_delimited_containers\": 2939,\n        \"nested_wire_attempts\": 2939,\n        \"nested_wire_full_containers\": 2914,\n        \"packed_varint_attempts\": 2939,\n        \"packed_varint_full_containers\": 2894,\n        \"packed_fixed32_aligned_containers\": 1073,\n        \"nested_wire_rejected_containers\": 25,\n        \"packed_fixed64_aligned_containers\": 600,\n        \"packed_varint_rejected_containers\": 45\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/combat/state_set_effect_archive.bytes\",\n      \"sha256\": \"781a5e2561671fc65ab59d40d7aed868a19df36df75a2c7c78940dd7d795e316\",\n      \"bytes\": 3168,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 115,\n        \"max_depth_seen\": 3,\n        \"wire_fields_visited\": 487,\n        \"length_delimited_containers\": 176,\n        \"nested_wire_attempts\": 176,\n        \"nested_wire_full_containers\": 114,\n        \"packed_varint_attempts\": 146,\n        \"packed_varint_rejected_containers\": 140,\n        \"packed_fixed32_aligned_containers\": 51,\n        \"packed_fixed64_aligned_containers\": 24,\n        \"nested_wire_rejected_containers\": 62,\n        \"packed_varint_full_containers\": 6\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/network/dynamic_server_hit_config_archive.bytes\",\n      \"sha256\": \"6d214f9748656e2dbc56762242129624eb9ab21c24f4e52b9f71fb43dbbc9661\",\n      \"bytes\": 19491,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 921,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 4272,\n        \"length_delimited_containers\": 972,\n        \"nested_wire_attempts\": 972,\n        \"nested_wire_full_containers\": 920,\n        \"packed_varint_attempts\": 972,\n        \"packed_varint_rejected_containers\": 240,\n        \"packed_fixed32_aligned_containers\": 795,\n        \"packed_fixed64_aligned_containers\": 42,\n        \"nested_wire_rejected_containers\": 52,\n        \"packed_varint_full_containers\": 732\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/network/follow_hit_config_archive.bytes\",\n      \"sha256\": \"7c638d4add6fa99e18b9bcc425f8455080d4a64bb9e26eeb870e083c9e87f017\",\n      \"bytes\": 135754,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 3517,\n        \"max_depth_seen\": 3,\n        \"wire_fields_visited\": 19241,\n        \"length_delimited_containers\": 5220,\n        \"nested_wire_attempts\": 5220,\n        \"nested_wire_full_containers\": 3516,\n        \"packed_varint_attempts\": 4496,\n        \"packed_varint_rejected_containers\": 1098,\n        \"nested_wire_rejected_containers\": 1704,\n        \"packed_varint_full_containers\": 3398,\n        \"packed_fixed32_aligned_containers\": 780,\n        \"packed_fixed64_aligned_containers\": 313\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/network/hit_condition_visual_config_archive.bytes\",\n      \"sha256\": \"72d2123377474ed698368b6b70161ecbdda0bb14e8eb2bf0f433fd7c23ff1f2b\",\n      \"bytes\": 14741,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 713,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 1413,\n        \"length_delimited_containers\": 1145,\n        \"nested_wire_attempts\": 1145,\n        \"nested_wire_full_containers\": 712,\n        \"packed_varint_attempts\": 1037,\n        \"packed_varint_rejected_containers\": 682,\n        \"nested_wire_rejected_containers\": 433,\n        \"packed_fixed32_aligned_containers\": 212,\n        \"packed_fixed64_aligned_containers\": 108,\n        \"packed_varint_full_containers\": 355\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/network/hit_group_data_archive.bytes\",\n      \"sha256\": \"c883fd5c78ffcd76bf32e108590887ff401f65a9b0f94d6bb28582d516774e74\",\n      \"bytes\": 7842641,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 218430,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 1748859,\n        \"length_delimited_containers\": 328599,\n        \"nested_wire_attempts\": 328599,\n        \"nested_wire_rejected_containers\": 110170,\n        \"packed_varint_attempts\": 299245,\n        \"packed_varint_full_containers\": 287412,\n        \"packed_fixed32_aligned_containers\": 33060,\n        \"packed_fixed64_aligned_containers\": 19796,\n        \"nested_wire_full_containers\": 218429,\n        \"packed_varint_rejected_containers\": 11833\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    },\n    {\n      \"path\": \"artifacts/game-research/network/hit_runtime_collider_param_archive.bytes\",\n      \"sha256\": \"5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e\",\n      \"bytes\": 4891056,\n      \"top_level_full_wire\": true,\n      \"counts\": {\n        \"wire_nodes_visited\": 138926,\n        \"max_depth_seen\": 4,\n        \"wire_fields_visited\": 772380,\n        \"length_delimited_containers\": 182294,\n        \"nested_wire_attempts\": 182294,\n        \"nested_wire_full_containers\": 138925,\n        \"packed_varint_attempts\": 173658,\n        \"packed_varint_full_containers\": 173239,\n        \"packed_fixed32_aligned_containers\": 27813,\n        \"nested_wire_rejected_containers\": 43369,\n        \"packed_fixed64_aligned_containers\": 18467,\n        \"packed_varint_rejected_containers\": 419\n      },\n      \"scope_complete_within_method\": true,\n      \"negative_targets\": [\n        3601464,\n        3601719,\n        3602451,\n        3603790,\n        3603800,\n        3605426,\n        3605427,\n        3631024,\n        3631057,\n        3631144,\n        3631368,\n        3631512\n      ]\n    }\n  ]\n}"
+      }
+    ],
+    "relations": [
+      {
+        "label": "DDBL 目标行",
+        "target": "xls-action-records"
+      },
+      {
+        "label": "数值来源",
+        "target": "action-links-xls-values"
+      },
+      {
+        "label": "候选位置",
+        "target": "action-links-wire-candidates"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/selected-records.json",
+        "sha256": "d0238f93976d60a5a9046b7661f8285150a13f7ae89169fd8c015081939cfb2e",
+        "detail": "固定输入证据；原始/派生地址域分别记录。"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "detail": "固定输入证据；原始/派生地址域分别记录。"
+      }
+    ],
+    "unknowns": [
+      "length-delimited 可同时解释为 message、bytes、string 或 packed 标量；完整消费不决定 schema。",
+      "未进行 ZigZag/有符号值转换，也未将 fixed32/fixed64 位模式解释为 float/double；阴性结果只限记录的方法和16份固定载荷。",
+      "没有消费者方法体；同值不证明调用、枚举、碰撞层定义或服务器裁决。"
+    ],
+    "researchNotes": [
+      "沿候选位置所在父记录继续核对 schema/GenBinding；在字段名字未恢复前保留编号及原始字节。",
+      "复现脚本只读工作区派生证据，不读取/启动游戏、加载 DLL 或改写原始安装文件。"
+    ],
+    "sources": [
+      {
+        "title": "动作整数交叉定位记录",
+        "url": "../action-links.md"
+      },
+      {
+        "title": "只读定位脚本",
+        "url": "../../../tools/game-research/action_reference_probe.py"
+      }
+    ]
+  },
+  {
+    "id": "action-links-xls-values",
+    "title": "7 条动作标签记录与文本后 u32 的来源",
+    "kind": "field",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "逐条核对 decoded BattleAction.ddbl 中的行字节、行 hash、ID、UTF-16 标签和文本结束位置。文本后 u32 的5个去重值都可在 BattleAction_ActionLogic 的 ID 集合中定位；这里只确认数值存在，不给该列命名为 ActionLogic 引用或运行时调用。",
+    "code": [
+      {
+        "language": "json",
+        "label": "真实目标行与后续4字节；业务列名未知",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"row_id\": 3601464,\n    \"label\": \"闪避消耗精力\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 134999,\n    \"row_bytes\": 64,\n    \"row_sha256\": \"3c7822ec8a0885cde16e5c2aca8f429db387b88069556011880697e92597903c\",\n    \"post_text_u32\": 3631024,\n    \"post_text_offset_in_row\": 20,\n    \"post_text_offset_in_decoded_file\": 135019,\n    \"post_text_raw_hex\": \"b0 67 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631024,\n      \"offset\": 1089402,\n      \"bytes\": 4,\n      \"sha256\": \"c628b16a7603d0c3a2c8dd455f2987b2b580fa23e513ee0a3d2418d3eaa6cece\"\n    }\n  },\n  {\n    \"row_id\": 3601719,\n    \"label\": \"振刀斩杀动作打击\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 144315,\n    \"row_bytes\": 46,\n    \"row_sha256\": \"b13f433b3ae1bcdc185703c4e3bad01fa989def29dcdc99abdbdca46f5168433\",\n    \"post_text_u32\": 3631057,\n    \"post_text_offset_in_row\": 24,\n    \"post_text_offset_in_decoded_file\": 144339,\n    \"post_text_raw_hex\": \"d1 67 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631057,\n      \"offset\": 1089534,\n      \"bytes\": 4,\n      \"sha256\": \"6b64460c30adebcff0d452cdd57af8373f12f8eb1a9233ae2109b3a072f78c5f\"\n    }\n  },\n  {\n    \"row_id\": 3602451,\n    \"label\": \"通用地面振刀红光显示\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 185608,\n    \"row_bytes\": 58,\n    \"row_sha256\": \"41cabed1909083af2b601588dfb4d1c4869f731c99892b46ef99623b4d58cb86\",\n    \"post_text_u32\": 3631144,\n    \"post_text_offset_in_row\": 28,\n    \"post_text_offset_in_decoded_file\": 185636,\n    \"post_text_raw_hex\": \"28 68 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631144,\n      \"offset\": 1089878,\n      \"bytes\": 4,\n      \"sha256\": \"3913c1190ce584ddffc961421f2ee9694ab17552d84e1fa2c08f7c30d9ba5986\"\n    }\n  },\n  {\n    \"row_id\": 3603790,\n    \"label\": \"检查“打闪避层不打无敌层”能否命中\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 260464,\n    \"row_bytes\": 72,\n    \"row_sha256\": \"cc860d0fcdb78ab13f5a3c3a52cebc3d361b33f06cf031381c7f1a94a0058239\",\n    \"post_text_u32\": 3631368,\n    \"post_text_offset_in_row\": 42,\n    \"post_text_offset_in_decoded_file\": 260506,\n    \"post_text_raw_hex\": \"08 69 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631368,\n      \"offset\": 1090762,\n      \"bytes\": 4,\n      \"sha256\": \"4b4ad04637f0dec642f6faf765d7d21d95092e5084fe17e7b57e6a3113186911\"\n    }\n  },\n  {\n    \"row_id\": 3603800,\n    \"label\": \"检查【默认打击层】是否能够命中（即检查对方闪避、无敌层能否躲掉）\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 261096,\n    \"row_bytes\": 102,\n    \"row_sha256\": \"e4c88d2452acfbb1069debd78344d0ee364932f704c8afc8fbe110284a7782e3\",\n    \"post_text_u32\": 3631368,\n    \"post_text_offset_in_row\": 72,\n    \"post_text_offset_in_decoded_file\": 261168,\n    \"post_text_raw_hex\": \"08 69 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631368,\n      \"offset\": 1090762,\n      \"bytes\": 4,\n      \"sha256\": \"4b4ad04637f0dec642f6faf765d7d21d95092e5084fe17e7b57e6a3113186911\"\n    }\n  },\n  {\n    \"row_id\": 3605426,\n    \"label\": \"李寻欢奥义特殊闪避开启化解判定\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 366679,\n    \"row_bytes\": 68,\n    \"row_sha256\": \"b3e9f08f3efda14b941257be401799c8d4e9455fbeea9c06ec1c7725cda83d20\",\n    \"post_text_u32\": 3631512,\n    \"post_text_offset_in_row\": 38,\n    \"post_text_offset_in_decoded_file\": 366717,\n    \"post_text_raw_hex\": \"98 69 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631512,\n      \"offset\": 1091338,\n      \"bytes\": 4,\n      \"sha256\": \"0425544f0264fd4127dd0247f88e363c5da0dc6f63c776608122c66768b43d12\"\n    }\n  },\n  {\n    \"row_id\": 3605427,\n    \"label\": \"李寻欢奥义特殊闪避关闭化解判定\",\n    \"source_table\": \"BattleAction_Action\",\n    \"decoded_row_offset\": 366747,\n    \"row_bytes\": 68,\n    \"row_sha256\": \"31933720c75c155e4160962662b4d65f7740dc9e699a6658dfdf7da37e44f53d\",\n    \"post_text_u32\": 3631512,\n    \"post_text_offset_in_row\": 38,\n    \"post_text_offset_in_decoded_file\": 366785,\n    \"post_text_raw_hex\": \"98 69 37 00\",\n    \"present_in_ActionLogic_id_set\": true,\n    \"matching_ActionLogic_row\": {\n      \"id\": 3631512,\n      \"offset\": 1091338,\n      \"bytes\": 4,\n      \"sha256\": \"0425544f0264fd4127dd0247f88e363c5da0dc6f63c776608122c66768b43d12\"\n    }\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原始DDBL研究",
+        "target": "xls-action-records"
+      },
+      {
+        "label": "跨归档候选",
+        "target": "action-links-wire-candidates"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/xls-format/selected-records.json",
+        "sha256": "d0238f93976d60a5a9046b7661f8285150a13f7ae89169fd8c015081939cfb2e",
+        "detail": "固定输入证据；原始/派生地址域分别记录。"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "detail": "固定输入证据；原始/派生地址域分别记录。"
+      }
+    ],
+    "unknowns": [
+      "表中中文文本是配置标签，不是已执行行为的日志或测试结果。",
+      "文本后固定宽度字段的业务名称、类型约束及消费者未知。"
+    ],
+    "researchNotes": [
+      "3603790 与 3603800 的文本后 u32 均为 3631368；3605426 与3605427 均为3631512。这是可复核数值关系，不能据此指定碰撞规则或开启/关闭逻辑。"
+    ],
+    "sources": [
+      {
+        "title": "动作整数交叉定位记录",
+        "url": "../action-links.md"
+      },
+      {
+        "title": "只读定位脚本",
+        "url": "../../../tools/game-research/action_reference_probe.py"
+      }
+    ]
+  },
+  {
+    "id": "action-links-wire-candidates",
+    "title": "动作整数的 wire 检索结果与缺口",
+    "kind": "research_map",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "本批保留 0 个匹配解释、0 个文件/目标值/字节偏移组合。原始编码和偏移属于直接观察；跨表业务关联仍为候选。各文件完整命中保存为 artifacts/game-research/action-links/<归档名>.json，summary.json 汇总所有命中。",
+    "code": [
+      {
+        "language": "json",
+        "label": "每个文件最多3项、总计最多24项的位置摘录；空数组表示本批无命中，未产生字段路径或父级摘录",
+        "sourceKind": "raw_excerpt",
+        "content": "[]"
+      },
+      {
+        "language": "json",
+        "label": "全部查询值的计数与阴性结果",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"target\": 3601464,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3601464,\n        \"label\": \"闪避消耗精力\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3601719,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3601719,\n        \"label\": \"振刀斩杀动作打击\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3602451,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3602451,\n        \"label\": \"通用地面振刀红光显示\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3603790,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3603790,\n        \"label\": \"检查“打闪避层不打无敌层”能否命中\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3603800,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3603800,\n        \"label\": \"检查【默认打击层】是否能够命中（即检查对方闪避、无敌层能否躲掉）\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3605426,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3605426,\n        \"label\": \"李寻欢奥义特殊闪避开启化解判定\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3605427,\n    \"provenance\": [\n      {\n        \"role\": \"selected_row_id\",\n        \"source_row_id\": 3605427,\n        \"label\": \"李寻欢奥义特殊闪避关闭化解判定\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3631024,\n    \"provenance\": [\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3601464,\n        \"label\": \"闪避消耗精力\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3631057,\n    \"provenance\": [\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3601719,\n        \"label\": \"振刀斩杀动作打击\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3631144,\n    \"provenance\": [\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3602451,\n        \"label\": \"通用地面振刀红光显示\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3631368,\n    \"provenance\": [\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3603790,\n        \"label\": \"检查“打闪避层不打无敌层”能否命中\"\n      },\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3603800,\n        \"label\": \"检查【默认打击层】是否能够命中（即检查对方闪避、无敌层能否躲掉）\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  },\n  {\n    \"target\": 3631512,\n    \"provenance\": [\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3605426,\n        \"label\": \"李寻欢奥义特殊闪避开启化解判定\"\n      },\n      {\n        \"role\": \"u32_immediately_after_label\",\n        \"source_row_id\": 3605427,\n        \"label\": \"李寻欢奥义特殊闪避关闭化解判定\"\n      }\n    ],\n    \"by_file_and_mode\": {\n      \"all_flat_playable_animators_archive\": {},\n      \"anim_state_set_archive\": {},\n      \"animation_info_archive\": {},\n      \"animator_transition_archive\": {},\n      \"animator_transition_ex_archive\": {},\n      \"character_stereo_dodge_config_archive\": {},\n      \"charge_action_trans_param_archive\": {},\n      \"combo_graph_archive\": {},\n      \"global_battle_action_event_archive\": {},\n      \"hero_skill_state_set_config_archive\": {},\n      \"state_set_effect_archive\": {},\n      \"dynamic_server_hit_config_archive\": {},\n      \"follow_hit_config_archive\": {},\n      \"hit_condition_visual_config_archive\": {},\n      \"hit_group_data_archive\": {},\n      \"hit_runtime_collider_param_archive\": {}\n    },\n    \"matched_interpretations\": 0\n  }\n]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "方法边界",
+        "target": "action-links-scope"
+      },
+      {
+        "label": "源值核验",
+        "target": "action-links-xls-values"
+      },
+      {
+        "label": "缺少字段schema",
+        "target": "xls-column-schema-gap"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/animator_transition_archive.bytes",
+        "sha256": "d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/animator_transition_ex_archive.bytes",
+        "sha256": "d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/character_stereo_dodge_config_archive.bytes",
+        "sha256": "ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/charge_action_trans_param_archive.bytes",
+        "sha256": "08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/combo_graph_archive.bytes",
+        "sha256": "d761a4cf2d857201539597de1d679934f40c9de342020452089206ba5bdcd7af",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/global_battle_action_event_archive.bytes",
+        "sha256": "b48ed685eaaeef269a1bc4d4a27cb2a98be286d0cd4ce980b859edc6b69a8914",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/hero_skill_state_set_config_archive.bytes",
+        "sha256": "7aa9a7b0a59e52fee4363647a1cd942fc1c80a17499bd731a9584e309a02a180",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/combat/state_set_effect_archive.bytes",
+        "sha256": "781a5e2561671fc65ab59d40d7aed868a19df36df75a2c7c78940dd7d795e316",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/network/dynamic_server_hit_config_archive.bytes",
+        "sha256": "6d214f9748656e2dbc56762242129624eb9ab21c24f4e52b9f71fb43dbbc9661",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/network/follow_hit_config_archive.bytes",
+        "sha256": "7c638d4add6fa99e18b9bcc425f8455080d4a64bb9e26eeb870e083c9e87f017",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/network/hit_condition_visual_config_archive.bytes",
+        "sha256": "72d2123377474ed698368b6b70161ecbdda0bb14e8eb2bf0f433fd7c23ff1f2b",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/network/hit_group_data_archive.bytes",
+        "sha256": "c883fd5c78ffcd76bf32e108590887ff401f65a9b0f94d6bb28582d516774e74",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      },
+      {
+        "path": "artifacts/game-research/network/hit_runtime_collider_param_archive.bytes",
+        "sha256": "5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e",
+        "detail": "受检wire载荷；若有命中，位置为载荷内文件偏移，不是压缩包偏移或函数RVA。本批无命中载荷也保留指纹。"
+      }
+    ],
+    "unknowns": [
+      "路径 fN[k] 的 k 为该父消息内同字段号的零起始出现序号；顶层项仅作记录定位，未认定 schema 主键。",
+      "packed解释与嵌套message解释可能覆盖同一字节，计数分别保留，不能当成多条执行边。",
+      "父记录中的其他数字/文本仅作定位上下文，不给未识别字段赋业务含义。"
+    ],
+    "researchNotes": [
+      "本批零命中，不能据此推断动作未引用。下一步优先取得同版本字段定义或消费者，确认归档是否存储这些ID以及采用的编码/转换；只有出现明确关联线索后再查其他资源。",
+      "后续若产生候选，用 payload SHA256+value_offset+raw_value_hex 复核同一位置，再依据 schema 判断是否为合法引用。"
+    ],
+    "sources": [
+      {
+        "title": "动作整数交叉定位记录",
+        "url": "../action-links.md"
+      },
+      {
+        "title": "只读定位脚本",
+        "url": "../../../tools/game-research/action_reference_probe.py"
+      }
+    ]
+  }
+]

@@ -1,315 +1,383 @@
-use crate::{config, governor, PriorityLevel, ProcessInfo};
+use crate::{config, governor, ProcessInfo};
 use once_cell::sync::Lazy;
-use parking_lot::RwLock;
-use std::collections::HashSet;
-// use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::{HashMap, HashSet};
+use tokio::sync::Mutex;
 
-// Track which processes we have restrained so we can restore them
-static RESTRAINED_PIDS: Lazy<RwLock<HashSet<u32>>> = Lazy::new(|| RwLock::new(HashSet::new()));
-
-// Debounce/Cool-down logic (prevent rapid toggling)
-// static LAST_ACTION_TIME: Lazy<RwLock<std::time::Instant>> =
-//     Lazy::new(|| RwLock::new(std::time::Instant::now()));
-
-fn initial_trim_time() -> std::time::Instant {
-    let now = std::time::Instant::now();
-    now.checked_sub(std::time::Duration::from_secs(3600))
-        .unwrap_or(now)
+#[derive(Debug, Clone)]
+struct OwnedChange<T> {
+    original: T,
+    last: T,
+    pending: Option<T>,
 }
 
-static LAST_TRIM_TIME: Lazy<RwLock<std::time::Instant>> =
-    Lazy::new(|| RwLock::new(initial_trim_time()));
-
-/// Cache to store the last applied state per process to avoid redundant WinAPI calls.
-/// PID -> (AffinityMask, PriorityString)
-static LAST_APPLIED_STATE: Lazy<RwLock<std::collections::HashMap<u32, (u64, String, Option<u32>)>>> =
-    Lazy::new(|| RwLock::new(std::collections::HashMap::new()));
-
-pub async fn check_and_trim_memory() {
-    let config = config::get_config().await.unwrap_or_default();
-    let trim_config = config.smart_trim;
-
-    if !trim_config.enabled {
-        return;
-    }
-
-    // Check interval (default 30s)
-    let last_trim = LAST_TRIM_TIME.read();
-    if last_trim.elapsed().as_secs() < trim_config.interval as u64 {
-        return;
-    }
-    drop(last_trim);
-
-    // Get current memory status
-    if let Ok(mem) = crate::hardware::get_memory_info().await {
-        if mem.percent >= trim_config.threshold {
-            tracing::info!(
-                "Smart Trim: Memory usage {}% exceeds threshold {}%. Triggering optimization...",
-                mem.percent,
-                trim_config.threshold
-            );
-            
-            // Perform cleanup
-            let _ = governor::clear_system_memory().await;
-            
-            // Update last trim time
-            let mut last_trim = LAST_TRIM_TIME.write();
-            *last_trim = std::time::Instant::now();
+/// 仅恢复本调度器写入的值。第三方修改产生恢复冲突，
+/// 不能把冲突当作覆盖其他操作的授权。
+fn reconcile<T: Clone + PartialEq>(
+    owned: &mut Option<OwnedChange<T>>,
+    current: T,
+    desired: Option<T>,
+    mut write: impl FnMut(&T) -> Result<(), String>,
+) -> Result<(), String> {
+    if let Some(target) = desired {
+        if current == target {
+            return Ok(());
+        }
+        let change = owned.get_or_insert_with(|| OwnedChange {
+            original: current.clone(),
+            last: current.clone(),
+            pending: None,
+        });
+        if change.pending.as_ref() == Some(&current) {
+            change.last = current;
+        }
+        change.pending = Some(target.clone());
+        write(&target)?;
+        change.last = target;
+        change.pending = None;
+    } else if let Some(change) = owned {
+        if current == change.original {
+            *owned = None;
+        } else if current == change.last || change.pending.as_ref() == Some(&current) {
+            write(&change.original)?;
+            *owned = None;
+        } else {
+            return Err("当前值已被其他操作修改；保留恢复记录，未覆盖外部修改".into());
         }
     }
+    Ok(())
 }
 
-pub async fn enforce_profiles(processes: &[ProcessInfo]) {
-    let profiles = config::get_profiles().await.unwrap_or_default();
-    if profiles.is_empty() {
-        return;
+#[derive(Default)]
+struct DesiredState {
+    priority: Option<u32>,
+    affinity: Option<u64>,
+    cpu_sets: Option<Vec<u32>>,
+    cpu_limit: Option<Option<u32>>,
+}
+
+struct TrackedProcess {
+    process: governor::ProcessControl,
+    priority: Option<OwnedChange<u32>>,
+    affinity: Option<OwnedChange<u64>>,
+    cpu_sets: Option<OwnedChange<Vec<u32>>>,
+    cpu_limit: Option<OwnedChange<Option<u32>>>,
+}
+
+impl TrackedProcess {
+    fn new(process: governor::ProcessControl) -> Self {
+        Self {
+            process,
+            priority: None,
+            affinity: None,
+            cpu_sets: None,
+            cpu_limit: None,
+        }
     }
 
-    // Use a budget to limit heavy operations per tick
-    let mut operation_budget = processes.len();
-    let mut matched_pids: HashSet<u32> = HashSet::new();
+    fn has_changes(&self) -> bool {
+        self.priority.is_some()
+            || self.affinity.is_some()
+            || self.cpu_sets.is_some()
+            || self.cpu_limit.is_some()
+    }
+
+    fn reconcile(&mut self, desired: DesiredState) -> Result<(), String> {
+        let state = self.process.read()?;
+        let mut errors = Vec::new();
+        let process = &self.process;
+        // 切换到软亲和性前，先恢复本调度器此前修改的硬亲和性。
+        for result in [
+            reconcile(&mut self.affinity, state.affinity, desired.affinity, |v| {
+                process.set_hard_affinity(*v)
+            }),
+            reconcile(&mut self.cpu_sets, state.cpu_sets, desired.cpu_sets, |v| {
+                process.set_cpu_sets(v)
+            }),
+            reconcile(&mut self.priority, state.priority, desired.priority, |v| {
+                process.set_priority_raw(*v)
+            }),
+            reconcile(
+                &mut self.cpu_limit,
+                state.cpu_limit,
+                desired.cpu_limit,
+                |v| process.set_cpu_limit(*v),
+            ),
+        ] {
+            if let Err(error) = result {
+                errors.push(error);
+            }
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors.join("; "))
+        }
+    }
+
+    fn restore_after_exit(&mut self) -> Result<(), String> {
+        let current = self.process.read_cpu_limit()?;
+        reconcile(&mut self.cpu_limit, current, None, |value| {
+            self.process.restore_exited_cpu_limit(*value)
+        })
+    }
+}
+
+static TRACKED: Lazy<Mutex<HashMap<u32, TrackedProcess>>> =
+    Lazy::new(|| Mutex::new(HashMap::new()));
+
+/// 输入的进程 CPU 数值已经是占整机总 CPU 的百分比。
+fn system_load(processes: &[ProcessInfo]) -> f32 {
+    processes
+        .iter()
+        .map(|p| p.cpu_usage)
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .sum::<f32>()
+        .clamp(0.0, 100.0)
+}
+
+fn matches_game(name: &str, games: &[String]) -> bool {
+    games
+        .iter()
+        .any(|game| name.eq_ignore_ascii_case(game.trim()))
+}
+
+fn parse_mask(value: &str) -> Result<u64, String> {
+    let value = value.trim();
+    let value = value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value);
+    let mask = u64::from_str_radix(value, 16).map_err(|_| "无效的十六进制核心掩码".to_string())?;
+    if mask == 0 {
+        Err("核心掩码不能为空".into())
+    } else {
+        Ok(mask)
+    }
+}
+
+fn profile_target(profile: &crate::ProcessProfile) -> Result<DesiredState, String> {
+    let mask = parse_mask(&profile.affinity)?;
+    let priority = governor::priority_value(&profile.priority)?;
+    if profile
+        .cpu_limit_percent
+        .is_some_and(|p| !(1..=100).contains(&p))
+    {
+        return Err("CPU 上限必须为 1-100".into());
+    }
+    let mut desired = DesiredState {
+        priority: Some(priority),
+        cpu_limit: Some(profile.cpu_limit_percent),
+        ..Default::default()
+    };
+    if profile.mode == "soft" {
+        let cores = (0..64)
+            .filter(|i| mask & (1u64 << i) != 0)
+            .collect::<Vec<_>>();
+        desired.cpu_sets = Some(crate::cpu_sets::logical_to_cpu_set_ids(&cores)?);
+    } else {
+        // 持久策略使用明确配置的进程掩码，不采样猜测线程身份。
+        desired.affinity = Some(mask);
+    }
+    Ok(desired)
+}
+
+/// 串行策略执行：独立配置优先，默认规则其次，符合条件时执行 ProBalance。
+/// 根据内核实时数值决定写入，不使用 UI 显示字符串或上次应用缓存。
+pub async fn run_automatic_tick(processes: &[ProcessInfo]) -> Result<(), String> {
+    let cfg = config::get_config().await.map_err(|e| e.to_string())?;
+    let profiles = config::get_profiles().await.map_err(|e| e.to_string())?;
+    let mut tracked = TRACKED.lock().await;
+    // 获取串行锁后再次检查开关，避免与暂停恢复接口竞争。
+    if !crate::monitor::get_auto_enforce_enabled() {
+        return Ok(());
+    }
+    let mut errors = Vec::new();
+    let current_pids: HashSet<_> = processes.iter().map(|p| p.pid).collect();
+    let any_game = processes
+        .iter()
+        .any(|p| matches_game(&p.name, &cfg.game_list));
+    let restrain = cfg.pro_balance.enabled
+        && any_game
+        && system_load(processes) > cfg.pro_balance.cpu_threshold;
+    let foreground = governor::get_foreground_window_pid();
+    let auto_masks = if cfg.default_rules.enabled {
+        get_default_masks()
+    } else {
+        (0, 0)
+    };
+    let mut targets = HashSet::new();
 
     for p in processes {
-        if operation_budget == 0 { break; }
-
-        let name_lower = p.name.to_lowercase();
-        if let Some(profile) = profiles.iter().find(|pr| pr.name.to_lowercase() == name_lower && pr.enabled) {
-            matched_pids.insert(p.pid);
-            let mut changed = false;
-
-            // 1. Check Priority
-            if p.priority != profile.priority {
-                if let Some(level) = PriorityLevel::from_str(&profile.priority) {
-                    tracing::info!("Auto-Apply: Adjusting priority for {} (PID {}) to {}", p.name, p.pid, profile.priority);
-                    let _ = governor::set_priority(p.pid, level).await;
-                    changed = true;
+        if !crate::monitor::get_auto_enforce_enabled() {
+            break;
+        }
+        // 不自动修改自身、核心系统或桌面外壳进程。
+        if p.pid == std::process::id()
+            || p.pid <= 4
+            || ["system", "explorer.exe", "task-nexus.exe"]
+                .iter()
+                .any(|n| p.name.eq_ignore_ascii_case(n))
+        {
+            continue;
+        }
+        let profile = profiles
+            .iter()
+            .find(|pr| pr.enabled && pr.name.eq_ignore_ascii_case(&p.name));
+        let is_game = matches_game(&p.name, &cfg.game_list);
+        let target = if let Some(profile) = profile {
+            profile_target(profile)
+        } else {
+            let mut target = DesiredState::default();
+            if cfg.default_rules.enabled {
+                let rules = &cfg.default_rules;
+                let mask = if is_game {
+                    &rules.game_mask
+                } else {
+                    &rules.system_mask
+                };
+                let mask = match mask {
+                    Some(value) => parse_mask(value),
+                    None => Ok(if is_game { auto_masks.0 } else { auto_masks.1 }),
+                };
+                match mask {
+                    Ok(mask) if mask != 0 => target.affinity = Some(mask),
+                    _ => {
+                        errors.push(format!("PID {}: 默认核心掩码无效", p.pid));
+                        continue;
+                    }
                 }
-            }
-
-            // 2. Check Affinity/Sets
-            let is_soft = profile.mode == "soft";
-            let target_mask = u64::from_str_radix(&profile.affinity, 16).unwrap_or(0);
-            let desired_cpu_limit = profile.cpu_limit_percent;
-            
-            // Normalize current affinity for comparison
-            let current_mask = if p.cpu_affinity == "All" {
-                u64::MAX // Simplification
-            } else if p.cpu_affinity.starts_with("0x") {
-                u64::from_str_radix(&p.cpu_affinity[2..], 16).unwrap_or(0)
-            } else {
-                u64::from_str_radix(&p.cpu_affinity, 16).unwrap_or(0)
-            };
-
-            let needs_affinity_fix = if is_soft {
-                !p.cpu_affinity.starts_with("Sets")
-            } else {
-                current_mask != target_mask
-            };
-
-            let cache_snapshot = {
-                let cache = LAST_APPLIED_STATE.read();
-                cache.get(&p.pid).cloned()
-            };
-
-            let mut skip_affinity_apply = false;
-            if let Some((last_mask, _, _)) = &cache_snapshot {
-                if *last_mask == target_mask && !is_soft {
-                    skip_affinity_apply = true;
-                }
-            }
-
-            if needs_affinity_fix && !skip_affinity_apply {
-                tracing::info!("Auto-Apply: Re-applying affinity for {} (PID {}) [Mode: {}]", p.name, p.pid, profile.mode);
-                if is_soft {
-                    let mut core_ids = Vec::new();
-                    for i in 0..64 {
-                        if (target_mask & (1 << i)) != 0 {
-                            core_ids.push(i as u32);
+                if !rules.affinity_only {
+                    match governor::priority_value(if is_game {
+                        &rules.game_priority
+                    } else {
+                        &rules.system_priority
+                    }) {
+                        Ok(priority) => target.priority = Some(priority),
+                        Err(error) => {
+                            errors.push(format!("PID {}: {}", p.pid, error));
+                            continue;
                         }
                     }
-                    let _ = crate::cpu_sets::set_process_cpu_sets(p.pid, core_ids);
-                } else {
-                    let _ = governor::set_process_affinity(p.pid, profile.affinity.clone()).await;
                 }
-                changed = true;
             }
-
-            let last_limit = cache_snapshot.as_ref().and_then(|t| t.2);
-            if desired_cpu_limit != last_limit {
-                #[cfg(windows)]
-                {
-                    let res = if let Some(percent) = desired_cpu_limit {
-                        governor::set_cpu_rate_limit(p.pid, percent).await
-                    } else {
-                        governor::clear_cpu_rate_limit(p.pid).await
-                    };
-
-                    if let Err(e) = res {
-                        tracing::warn!("Auto-Apply: CPU limit apply failed for {} (PID {}): {}", p.name, p.pid, e);
-                    } else {
-                        changed = true;
+            let excluded = cfg
+                .pro_balance
+                .excluded_processes
+                .iter()
+                .any(|n| p.name.eq_ignore_ascii_case(n));
+            if restrain
+                && !is_game
+                && !excluded
+                && foreground != Some(p.pid)
+                && p.cpu_usage >= 1.0
+                && ["Normal", "AboveNormal", "High", "BelowNormal"].contains(&p.priority.as_str())
+            {
+                target.priority = Some(governor::priority_value(
+                    &cfg.pro_balance.restrain_priority,
+                )?);
+            }
+            Ok(target)
+        };
+        let desired = match target {
+            Ok(value) => value,
+            Err(error) => {
+                errors.push(format!("PID {}: {}", p.pid, error));
+                continue;
+            }
+        };
+        if desired.priority.is_none()
+            && desired.affinity.is_none()
+            && desired.cpu_sets.is_none()
+            && desired.cpu_limit.is_none()
+        {
+            continue;
+        }
+        // 即使 PID 被重用，旧句柄仍对应原先退出的进程对象。
+        if let Some(entry) = tracked.get(&p.pid) {
+            match entry.process.is_alive() {
+                Ok(false) => {
+                    let result = tracked.get_mut(&p.pid).unwrap().restore_after_exit();
+                    if let Err(error) = result {
+                        errors.push(format!("PID {} 退出后 CPU 上限恢复失败: {}", p.pid, error));
+                        continue;
                     }
+                    tracked.remove(&p.pid);
                 }
-                #[cfg(not(windows))]
-                {
-                    let _ = (desired_cpu_limit, last_limit);
+                Ok(true) => {}
+                Err(error) => {
+                    errors.push(format!("PID {}: {}", p.pid, error));
+                    continue;
                 }
             }
-
-            if changed {
-                let mut cache = LAST_APPLIED_STATE.write();
-                cache.insert(p.pid, (target_mask, profile.priority.clone(), desired_cpu_limit));
-                operation_budget -= 1;
+        }
+        if !tracked.contains_key(&p.pid) {
+            match governor::ProcessControl::open(p.pid) {
+                Ok(process) => {
+                    tracked.insert(p.pid, TrackedProcess::new(process));
+                }
+                Err(error) => {
+                    errors.push(format!("PID {}: {}", p.pid, error));
+                    continue;
+                }
+            }
+        }
+        targets.insert(p.pid);
+        if let Some(entry) = tracked.get_mut(&p.pid) {
+            if let Err(error) = entry.reconcile(desired) {
+                errors.push(format!("PID {}: {}", p.pid, error));
             }
         }
     }
+    // 配置删除、禁用、游戏退出或负载回落时恢复原值。
+    let restore_pids: Vec<_> = tracked
+        .keys()
+        .filter(|pid| !targets.contains(pid) || !current_pids.contains(pid))
+        .copied()
+        .collect();
+    for pid in restore_pids {
+        restore_entry(&mut tracked, pid, &mut errors);
+    }
+    tracked.retain(|_, entry| entry.has_changes());
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("; "))
+    }
+}
 
-    let current_pids: HashSet<u32> = processes.iter().map(|p| p.pid).collect();
-    let to_clear: Vec<u32> = {
-        let cache = LAST_APPLIED_STATE.read();
-        cache
-            .iter()
-            .filter_map(|(pid, (_, _, limit))| {
-                if current_pids.contains(pid) && !matched_pids.contains(pid) && limit.is_some() {
-                    Some(*pid)
+fn restore_entry(tracked: &mut HashMap<u32, TrackedProcess>, pid: u32, errors: &mut Vec<String>) {
+    if let Some(entry) = tracked.get_mut(&pid) {
+        match entry.process.is_alive() {
+            Ok(false) => {
+                if let Err(error) = entry.restore_after_exit() {
+                    errors.push(format!("PID {} 退出后 CPU 上限恢复失败: {}", pid, error));
                 } else {
-                    None
+                    tracked.remove(&pid);
                 }
-            })
-            .collect()
-    };
-
-    for pid in &to_clear {
-        #[cfg(windows)]
-        {
-            let _ = governor::clear_cpu_rate_limit(*pid).await;
-        }
-    }
-
-    {
-        let mut cache = LAST_APPLIED_STATE.write();
-        for pid in to_clear {
-            cache.remove(&pid);
-        }
-        cache.retain(|pid, _| current_pids.contains(pid));
-    }
-}
-
-pub async fn check_and_restrain(processes: &[ProcessInfo]) {
-    // 1. Get Config
-    let config = config::get_config().await.unwrap_or_default();
-    let pb_config = config.pro_balance;
-
-    if !pb_config.enabled {
-        // If disabled, restore any restrained processes immediately
-        restore_all().await;
-        return;
-    }
-
-    // 2. Identify if any game is running (matching UI "当游戏运行时")
-    let game_list: Vec<String> = config.game_list.iter().map(|s| s.to_lowercase()).collect();
-    let is_any_game_running = processes.iter().any(|p| {
-        let name_lower = p.name.to_lowercase();
-        game_list.iter().any(|g| name_lower.contains(g))
-    });
-
-    if !is_any_game_running {
-        // Only restrain when a game is detected
-        restore_all().await;
-        return;
-    }
-
-    // 3. Calculate Total System Load
-    let system = sysinfo::System::new_all();
-    let logical_cores = system.cpus().len() as f32;
-    let total_cpu_sum: f32 = processes.iter().map(|p| p.cpu_usage).sum();
-    let total_cpu_percent = if logical_cores > 0.0 {
-        total_cpu_sum / logical_cores
-    } else {
-        0.0
-    };
-
-    // 4. Logic
-    let threshold = pb_config.cpu_threshold;
-
-    if total_cpu_percent > threshold {
-        // High Load while Gaming - Find background culprits
-        restrain_processes(processes, &pb_config.excluded_processes, &game_list).await;
-    } else {
-        // Normal Load - Restore
-        restore_all().await;
-    }
-}
-
-async fn restrain_processes(processes: &[ProcessInfo], excludes: &[String], games: &[String]) {
-    let mut restrained = RESTRAINED_PIDS.write();
-    let foreground_pid = governor::get_foreground_window_pid().unwrap_or(0);
-
-    for p in processes {
-        let name_lower = p.name.to_lowercase();
-
-        // Criteria to Restrain:
-        // 1. Not already Idle/BelowNormal
-        let current_pri = &p.priority;
-        let is_target_pri =
-            current_pri == "Normal" || current_pri == "AboveNormal" || current_pri == "High";
-
-        if !is_target_pri {
-            continue;
-        }
-
-        // 2. Not Foreground
-        if p.pid == foreground_pid {
-            continue;
-        }
-
-        // 3. Not in Game List (Games should never be suppressed)
-        if games.iter().any(|g| name_lower.contains(g)) {
-            continue;
-        }
-
-        // 4. Not Excluded (Manual exclusion)
-        if excludes
-            .iter()
-            .any(|ex| name_lower.contains(&ex.to_lowercase()))
-        {
-            continue;
-        }
-
-        // 5. Using significant CPU?
-        if p.cpu_usage < 1.0 {
-            continue;
-        }
-
-        // ACT: Restrain
-        if !restrained.contains(&p.pid) {
-            tracing::info!(
-                "ProBalance: Restraining Background process PID {} ({}) - CPU: {}",
-                p.pid,
-                p.name,
-                p.cpu_usage
-            );
-            if let Ok(_) = governor::set_priority(p.pid, PriorityLevel::BelowNormal).await {
-                restrained.insert(p.pid);
             }
+            Ok(true) => {
+                if let Err(error) = entry.reconcile(DesiredState::default()) {
+                    errors.push(format!("PID {} 恢复失败: {}", pid, error));
+                }
+            }
+            Err(error) => errors.push(format!("PID {}: {}", pid, error)),
         }
     }
 }
 
-async fn restore_all() {
-    let mut restrained = RESTRAINED_PIDS.write();
-    if restrained.is_empty() {
-        return;
-    }
-
-    tracing::info!("ProBalance: Restoring {} processes", restrained.len());
-
-    let pids: Vec<u32> = restrained.drain().collect();
+/// 等待在途自动写入结束后恢复；失败的记录仍保留，供后续重试。
+pub async fn restore_automatic_changes() -> Result<(), String> {
+    let mut tracked = TRACKED.lock().await;
+    let pids: Vec<_> = tracked.keys().copied().collect();
+    let mut errors = Vec::new();
     for pid in pids {
-        // Restore to Normal (Default).
-        // Ideal: Restore to original. But we didn't store it.
-        // Most apps are Normal.
-        let _ = governor::set_priority(pid, PriorityLevel::Normal).await;
+        restore_entry(&mut tracked, pid, &mut errors);
+    }
+    tracked.retain(|_, entry| entry.has_changes());
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("; "))
     }
 }
 /// 获取默认的核心分配掩码 (基于硬件拓扑)
@@ -363,7 +431,8 @@ pub fn get_default_masks() -> (u64, u64) {
                     }
                 }
             } else {
-                let mut group_map: std::collections::HashMap<u32, Vec<usize>> = std::collections::HashMap::new();
+                let mut group_map: std::collections::HashMap<u32, Vec<usize>> =
+                    std::collections::HashMap::new();
 
                 for c in &topology {
                     if c.id >= 64 {
@@ -398,11 +467,17 @@ pub fn get_default_masks() -> (u64, u64) {
             if all_mask == 0 {
                 all_mask = u64::MAX;
             }
-            if game_mask == 0 { game_mask = all_mask; }
-            if system_mask == 0 { system_mask = game_mask; }
+            if game_mask == 0 {
+                game_mask = all_mask;
+            }
+            if system_mask == 0 {
+                system_mask = game_mask;
+            }
 
             if has_high_core {
-                tracing::warn!("Detected logical core id >= 64. Affinity masks are limited to 64 cores.");
+                tracing::warn!(
+                    "Detected logical core id >= 64. Affinity masks are limited to 64 cores."
+                );
             }
 
             (game_mask, system_mask)
@@ -414,122 +489,132 @@ pub fn get_default_masks() -> (u64, u64) {
     }
 }
 
-pub async fn apply_default_rules(processes: &[ProcessInfo]) {
-    let config = config::get_config().await.unwrap_or_default();
-    let rules = config.default_rules;
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-    if !rules.enabled {
-        return;
+    #[test]
+    fn unchanged_settings_are_not_claimed_for_restore() {
+        let mut owned = None;
+        reconcile(&mut owned, 7, Some(7), |_| panic!("unexpected write")).unwrap();
+        assert!(owned.is_none());
     }
 
-    let profiles = config::get_profiles().await.unwrap_or_default();
-    let game_list: Vec<String> = config.game_list.iter().map(|s| s.to_lowercase()).collect();
+    #[test]
+    fn drift_is_corrected_and_original_survives_policy_changes() {
+        let mut owned = None;
+        reconcile(&mut owned, 255, Some(15), |_| Ok(())).unwrap();
+        let mut writes = Vec::new();
+        reconcile(&mut owned, 255, Some(15), |v| {
+            writes.push(*v);
+            Ok(())
+        })
+        .unwrap();
+        reconcile(&mut owned, 15, Some(3), |_| Ok(())).unwrap();
+        reconcile(&mut owned, 3, None, |v| {
+            writes.push(*v);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(writes, vec![15, 255]);
+        assert!(owned.is_none());
+    }
 
-    // 预计算自动掩码 (仅当需要时)
-    let (auto_game, auto_system) = if rules.game_mask.is_none() || rules.system_mask.is_none() {
-        get_default_masks()
-    } else {
-        (0, 0)
-    };
+    #[test]
+    fn external_changes_block_restore_without_overwriting_them() {
+        let mut owned = None;
+        reconcile(&mut owned, 10, Some(20), |_| Ok(())).unwrap();
+        assert!(reconcile(&mut owned, 30, None, |_| panic!(
+            "must preserve external change"
+        ))
+        .is_err());
+        assert!(owned.is_some());
+    }
 
-    let mut operation_budget = processes.len();
+    #[test]
+    fn partial_write_failure_retains_snapshot_and_can_restore() {
+        let mut owned = None;
+        assert!(reconcile(&mut owned, 10, Some(20), |_| Err("readback failed".into())).is_err());
+        let mut restored = None;
+        reconcile(&mut owned, 20, None, |v| {
+            restored = Some(*v);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(restored, Some(10));
+        assert!(owned.is_none());
+    }
 
-    for p in processes {
-        if operation_budget == 0 { break; }
-        
-        let name_lower = p.name.to_lowercase();
+    #[test]
+    fn failed_restore_can_be_retried_without_losing_original() {
+        let mut owned = None;
+        reconcile(&mut owned, 10, Some(20), |_| Ok(())).unwrap();
+        assert!(reconcile(&mut owned, 20, None, |_| Err("denied".into())).is_err());
+        reconcile(&mut owned, 20, None, |v| {
+            assert_eq!(*v, 10);
+            Ok(())
+        })
+        .unwrap();
+        assert!(owned.is_none());
+    }
 
-        // 1. 跳过已经有特定 Profile 的进程
-        if profiles.iter().any(|pr| pr.name.to_lowercase() == name_lower && pr.enabled) {
-            continue;
-        }
+    #[test]
+    fn pending_write_then_policy_change_keeps_previous_actual_value_owned() {
+        let mut owned = None;
+        assert!(reconcile(&mut owned, 10, Some(20), |_| Err("unknown readback".into())).is_err());
+        assert!(reconcile(&mut owned, 20, Some(30), |_| Err("write denied".into())).is_err());
+        reconcile(&mut owned, 20, None, |v| {
+            assert_eq!(*v, 10);
+            Ok(())
+        })
+        .unwrap();
+    }
 
-        // 2. 判定是否在游戏列表中
-        let is_game = game_list.iter().any(|g| name_lower == *g || name_lower.ends_with(g));
-        let mut changed = false;
+    #[test]
+    fn cpu_limits_restore_the_previous_limit_instead_of_always_clearing() {
+        let mut owned = None;
+        reconcile(&mut owned, Some(80), Some(Some(30)), |_| Ok(())).unwrap();
+        reconcile(&mut owned, Some(30), None, |v| {
+            assert_eq!(*v, Some(80));
+            Ok(())
+        })
+        .unwrap();
+    }
 
-        // 3. 应用规则
-        if is_game {
-            // 应用游戏规则 (P-Core/CCD0)
-            let target_mask = rules.game_mask.as_ref()
-                .and_then(|m| u64::from_str_radix(m.trim_start_matches("0x"), 16).ok())
-                .unwrap_or(auto_game);
-            
-            let current_mask = if p.cpu_affinity == "All" { u64::MAX } else { u64::from_str_radix(p.cpu_affinity.trim_start_matches("0x"), 16).unwrap_or(0) };
+    #[test]
+    fn cpu_total_is_already_normalized_and_filters_non_finite_values() {
+        let process = |cpu_usage| ProcessInfo {
+            pid: 123,
+            parent_pid: None,
+            name: "example.exe".into(),
+            cpu_usage,
+            memory_usage: 0,
+            priority: "Normal".into(),
+            cpu_affinity: "0-3".into(),
+            thread_count: 0,
+            user: String::new(),
+            path: String::new(),
+        };
+        assert_eq!(
+            system_load(&[process(35.0), process(25.0), process(f32::NAN)]),
+            60.0
+        );
+        assert_eq!(system_load(&[process(80.0), process(80.0)]), 100.0);
+    }
 
-            if target_mask > 0 && current_mask != target_mask {
-                // Check cache
-                let mut cache = LAST_APPLIED_STATE.write();
-                let should_apply = if let Some((last, _, _)) = cache.get(&p.pid) {
-                    *last != target_mask
-                } else {
-                    true
-                };
+    #[test]
+    fn mask_parser_never_accepts_ui_core_ranges_or_an_empty_mask() {
+        assert_eq!(parse_mask("0xFF").unwrap(), 255);
+        assert_eq!(parse_mask("0Xf").unwrap(), 15);
+        assert!(parse_mask("0-3,5").is_err());
+        assert!(parse_mask("All").is_err());
+        assert!(parse_mask("0").is_err());
+    }
 
-                if should_apply {
-                    let mask_hex = format!("{:X}", target_mask);
-                    tracing::info!("DefaultRules: Mapping game {} to 0x{}", p.name, mask_hex);
-                    let _ = governor::set_process_affinity(p.pid, mask_hex).await;
-                    cache.insert(p.pid, (target_mask, rules.game_priority.clone(), None));
-                    changed = true;
-                }
-            }
-            
-            if !rules.affinity_only {
-                if let Some(level) = PriorityLevel::from_str(&rules.game_priority) {
-                    if p.priority != rules.game_priority {
-                        let _ = governor::set_priority(p.pid, level).await;
-                        changed = true;
-                    }
-                }
-            }
-        } else {
-            // 应用系统/背景规则 (E-Core/CCD1)
-            // 跳过核心进程
-            if name_lower == "explorer.exe" || name_lower == "task-nexus.exe" || name_lower == "system" {
-                continue;
-            }
-
-            let target_mask = rules.system_mask.as_ref()
-                .and_then(|m| u64::from_str_radix(m.trim_start_matches("0x"), 16).ok())
-                .unwrap_or(auto_system);
-
-            if target_mask > 0 {
-                let current_mask = if p.cpu_affinity == "All" { u64::MAX } else { u64::from_str_radix(p.cpu_affinity.trim_start_matches("0x"), 16).unwrap_or(0) };
-
-                if current_mask != target_mask {
-                    // 仅对有一定负载或特定优先级的背景进程应用，避免对所有空闲进程操作
-                    if p.cpu_usage > 0.1 || p.priority != "Normal" {
-                        // Check cache
-                        let mut cache = LAST_APPLIED_STATE.write();
-                        let should_apply = if let Some((last, _, _)) = cache.get(&p.pid) {
-                            *last != target_mask
-                        } else {
-                            true
-                        };
-
-                        if should_apply {
-                            let mask_hex = format!("{:X}", target_mask);
-                            tracing::info!("DefaultRules: Mapping system process {} to 0x{}", p.name, mask_hex);
-                            let _ = governor::set_process_affinity(p.pid, mask_hex).await;
-                            cache.insert(p.pid, (target_mask, rules.system_priority.clone(), None));
-                            changed = true;
-                        }
-                    }
-                }
-            }
-            if !rules.affinity_only {
-                if let Some(level) = PriorityLevel::from_str(&rules.system_priority) {
-                    if p.priority != rules.system_priority {
-                        let _ = governor::set_priority(p.pid, level).await;
-                        changed = true;
-                    }
-                }
-            }
-        }
-
-        if changed {
-            operation_budget -= 1;
-        }
+    #[test]
+    fn game_detection_does_not_match_arbitrary_substrings() {
+        let games = vec!["NarakaBladepoint.exe".into()];
+        assert!(matches_game("narakabladepoint.EXE", &games));
+        assert!(!matches_game("not-NarakaBladepoint.exe", &games));
     }
 }

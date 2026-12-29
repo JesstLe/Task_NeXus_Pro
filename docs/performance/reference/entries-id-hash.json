@@ -1,0 +1,229 @@
+[
+  {
+    "module": "ID算法候选验证",
+    "sources": [
+      {
+        "title": "64位ID候选排除与逆推报告",
+        "url": "../id-hash.md"
+      }
+    ],
+    "id": "id-hash-candidate-scope",
+    "title": "64位ID算法调查：154个固定候选与16个固定种子假设均未成立",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "已检查128个确定性样本上的154个明确参数候选，全部0匹配。对FNV1/FNV1a、Murmur64A及短输入XXH64另作数学逆推，共16组编码/结束符组合；全部需要不同种子，无法用共享固定种子解释。这是有限候选排除，尚未恢复实际游戏ID函数，也不证明ID随机、加密或在服务端生成。",
+    "code": [
+      {
+        "language": "json",
+        "label": "原始记录、样本/全量范围和独立正向核验分开计数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"source_pairs\": 101657,\n  \"fixed_candidates\": 154,\n  \"fixed_sample_size\": 128,\n  \"fixed_candidates_with_any_matches\": 0,\n  \"inverse_hypotheses\": 16,\n  \"shared_seed_fitting_cases\": 0,\n  \"independent_real_pair_forward_checks\": 1284877,\n  \"synthetic_checks\": 485\n}"
+      },
+      {
+        "language": "json",
+        "label": "154个固定参数筛选中的4个实际结果；完整定义和结果另存",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"parameters\": {\n      \"algorithm\": \"md5\",\n      \"encoding\": \"utf-8\",\n      \"digest_part\": \"first8\",\n      \"byte_order\": \"little\"\n    },\n    \"sample_records\": 128,\n    \"matching_ordinals\": [],\n    \"matching_count\": 0\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"md5\",\n      \"encoding\": \"utf-8\",\n      \"digest_part\": \"first8\",\n      \"byte_order\": \"big\"\n    },\n    \"sample_records\": 128,\n    \"matching_ordinals\": [],\n    \"matching_count\": 0\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"md5\",\n      \"encoding\": \"utf-8\",\n      \"digest_part\": \"last8\",\n      \"byte_order\": \"little\"\n    },\n    \"sample_records\": 128,\n    \"matching_ordinals\": [],\n    \"matching_count\": 0\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"md5\",\n      \"encoding\": \"utf-8\",\n      \"digest_part\": \"last8\",\n      \"byte_order\": \"big\"\n    },\n    \"sample_records\": 128,\n    \"matching_ordinals\": [],\n    \"matching_count\": 0\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "本地研究库版本与二进制指纹；不是游戏DLL",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"distribution\": \"xxhash\",\n    \"version\": \"3.6.0\",\n    \"binary\": \"tools\\\\game-research\\\\python\\\\xxhash\\\\_xxhash.cp312-win_amd64.pyd\",\n    \"sha256\": \"152241434774a530e63ca8e1e07c18d3e4b5d9447e403d4e2166c28f0b15cbda\"\n  },\n  {\n    \"distribution\": \"cityhash\",\n    \"version\": \"0.4.10\",\n    \"binary\": \"tools\\\\game-research\\\\python\\\\cityhash.cp312-win_amd64.pyd\",\n    \"sha256\": \"b5370375cde854ef639afebf01cdffdf4451198de7c96939872e2d58ebbdbc4b\"\n  },\n  {\n    \"distribution\": \"mmh3\",\n    \"version\": \"5.2.0\",\n    \"binary\": \"tools\\\\game-research\\\\python\\\\mmh3.cp312-win_amd64.pyd\",\n    \"sha256\": \"6230ec82bde5beaa3264cfd606e0c5fa69c373aa74a843f79945ffcf745a7d37\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018；offset属于CAB。101657个名称/ID对从payload原记录复读，反例offset属于payload。"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\motions.json",
+        "sha256": "faaa6f67ca0eae263f12d4bc446f2e5f73caef38f41d7f6affa922803945dacc",
+        "records": 101657
+      },
+      {
+        "path": "artifacts\\game-research\\id-hash\\fixed-candidate-screenings.json",
+        "sha256": "ace5ef4f08e84b1118228a48bbee648b7e2c79d3b8982ea5d35152fce2cb0c13",
+        "detail": "154个完整参数定义、128样本匹配序号"
+      },
+      {
+        "path": "artifacts\\game-research\\id-hash\\seed-inferences.json",
+        "sha256": "3c791f41a13e71d4d77e9d203e1f1f63f6fe64de5fe8d49ee80d202a979a1b21",
+        "detail": "16组逆推范围、种子统计及原位反例"
+      },
+      {
+        "path": "artifacts\\game-research\\id-hash\\validation.json",
+        "sha256": "af2e5bcf46750d04928df9b8e3ba5ad3dc5d6664764a4211e397248ce36f91cc",
+        "detail": "原CAB/记录复读、Rust/xxHash正向核验和输出指纹"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原始名称与ID两组范围",
+        "target": "animation-id-domains"
+      },
+      {
+        "label": "逆推算法代码和边界",
+        "target": "id-hash-seed-inference"
+      },
+      {
+        "label": "实际方法缺口",
+        "target": "id-hash-native-gap"
+      }
+    ],
+    "unknowns": [
+      "Negative only for exact tested algorithms/encoding/termination/digest views; no arbitrary input transformations or all algorithms claim.",
+      "XXH64 inverse covers only encoded byte lengths <32; other cases cover all saved names.",
+      "Model inverses and candidate code are project research tools, never game disassembly or native APIs.",
+      "The 64-bit game ID function, its input construction and native consumer remain unknown."
+    ]
+  },
+  {
+    "module": "ID算法候选验证",
+    "sources": [
+      {
+        "title": "64位ID候选排除与逆推报告",
+        "url": "../id-hash.md"
+      },
+      {
+        "title": "FNV参考定义 RFC 9923",
+        "url": "https://datatracker.ietf.org/doc/rfc9923/"
+      },
+      {
+        "title": "Austin Appleby MurmurHash2原参考代码",
+        "url": "https://github.com/aappleby/smhasher/blob/master/src/MurmurHash2.cpp"
+      },
+      {
+        "title": "xxHash v0.8.3算法说明",
+        "url": "https://github.com/Cyan4973/xxHash/blob/v0.8.3/doc/xxhash_spec.md"
+      }
+    ],
+    "id": "id-hash-seed-inference",
+    "title": "本项目逆推工具：乘法模逆、右移异或逆与种子不一致反例",
+    "kind": "algorithm_hypothesis",
+    "status": "inferred",
+    "signature": "infer_fnv_seed / infer_murmur64a_seed / infer_xxh64_short_seed — 本项目候选验证函数，不是游戏方法",
+    "summary": "对可逆候选，逐个名称/ID对反推出唯一初始种子，再比较能否共享同一值。FNV/Murmur的12组表示各检查全部101657条；XXH64仅支持编码后长度<32字节的输入，4组分别检查32299/29422/1739/1533条。16组的每个推得种子均各不相同，最大共享桶都为1，已有两个不同种子反例即可排除各自固定种子假设。",
+    "code": [
+      {
+        "language": "python",
+        "label": "完整项目候选/逆推源码；绝非反编译的游戏哈希方法",
+        "sourceKind": "project_source",
+        "content": "\"\"\"Offline hypothesis helpers, NOT recovered game hash functions.\n\nFNV/Murmur forward forms and inverse arithmetic operate modulo 2**64.\nMurmurHash64A reference: Austin Appleby's public-domain MurmurHash2.cpp.\nXXH64 inverse follows the published XXH64 operations for inputs <32 bytes;\nthe inverse is this project's own derivation, not copied game code.\n\"\"\"\nMASK = (1 << 64) - 1\nMOD = 1 << 64\nFNV_PRIME = 1099511628211\nMUR_PRIME = 0xc6a4a7935bd1e995\nP1, P2, P3, P4, P5 = (0x9e3779b185ebca87, 0xc2b2ae3d27d4eb4f, 0x165667b19e3779f9, 0x85ebca77c2b2ae63, 0x27d4eb2f165667c5)\nFNV_INV = pow(FNV_PRIME, -1, MOD)\nMUR_INV = pow(MUR_PRIME, -1, MOD)\nP1_INV, P2_INV, P3_INV = (pow(p, -1, MOD) for p in (P1, P2, P3))\n\n\ndef rotate_left(value, shift):\n    return ((value << shift) | (value >> (64 - shift))) & MASK\n\n\ndef undo_xor_right(value, shift):\n    if not 1 <= shift < 64 or not 0 <= value <= MASK:\n        raise ValueError(\"Expected uint64 and shift 1..63\")\n    result = 0\n    for n in range(0, 64, shift):\n        result ^= value >> n\n    return result\n\n\ndef fnv64(data, seed, xor_first=True):\n    value = seed\n    for byte in data:\n        value = ((value ^ byte) * FNV_PRIME) & MASK if xor_first else ((value * FNV_PRIME) ^ byte) & MASK\n    return value\n\n\ndef infer_fnv_seed(data, result, xor_first=True):\n    value = result\n    for byte in reversed(data):\n        value = ((value * FNV_INV) & MASK) ^ byte if xor_first else ((value ^ byte) * FNV_INV) & MASK\n    return value\n\n\ndef murmur64a(data, seed):\n    value = (seed ^ (len(data) * MUR_PRIME)) & MASK\n    end = len(data) // 8 * 8\n    for at in range(0, end, 8):\n        word = int.from_bytes(data[at:at + 8], \"little\") * MUR_PRIME & MASK\n        word = (word ^ (word >> 47)) * MUR_PRIME & MASK\n        value = ((value ^ word) * MUR_PRIME) & MASK\n    if len(data) > end:\n        value = ((value ^ int.from_bytes(data[end:], \"little\")) * MUR_PRIME) & MASK\n    value ^= value >> 47\n    value = value * MUR_PRIME & MASK\n    return value ^ (value >> 47)\n\n\ndef infer_murmur64a_seed(data, result):\n    value = undo_xor_right(undo_xor_right(result, 47) * MUR_INV & MASK, 47)\n    end = len(data) // 8 * 8\n    if len(data) > end:\n        value = ((value * MUR_INV) & MASK) ^ int.from_bytes(data[end:], \"little\")\n    for at in range(end - 8, -1, -8):\n        word = int.from_bytes(data[at:at + 8], \"little\") * MUR_PRIME & MASK\n        word = (word ^ (word >> 47)) * MUR_PRIME & MASK\n        value = ((value * MUR_INV) & MASK) ^ word\n    return value ^ ((len(data) * MUR_PRIME) & MASK)\n\n\ndef infer_xxh64_short_seed(data, result):\n    if len(data) >= 32:\n        raise ValueError(\"XXH64 inverse only covers byte lengths <32\")\n    value = undo_xor_right(result, 32) * P3_INV & MASK\n    value = undo_xor_right(value, 29) * P2_INV & MASK\n    value = undo_xor_right(value, 33)\n    end = len(data) // 8 * 8\n    has_word32 = len(data) - end >= 4\n    tail_start = end + 4 if has_word32 else end\n    for at in range(len(data) - 1, tail_start - 1, -1):\n        value = rotate_left(value * P1_INV & MASK, 53) ^ (data[at] * P5 & MASK)\n    if has_word32:\n        value = rotate_left((value - P3) * P2_INV & MASK, 41) ^ (int.from_bytes(data[end:end + 4], \"little\") * P1 & MASK)\n    for at in range(end - 8, -1, -8):\n        word = rotate_left(int.from_bytes(data[at:at + 8], \"little\") * P2 & MASK, 31) * P1 & MASK\n        value = rotate_left((value - P4) * P1_INV & MASK, 37) ^ word\n    return (value - len(data) - P5) & MASK\n"
+      },
+      {
+        "language": "json",
+        "label": "16组完整计数与输入表示；未支持的XXH64长输入不算入范围",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1a\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"15582294471902955503\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"11446503072000894673\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"murmur64a\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"9096445473746194960\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"xxh64-short\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": 32\n    },\n    \"eligible_records\": 32299,\n    \"distinct_inferred_seeds\": 32299,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"13715140563130775779\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1a\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"10929923013215155\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"15630589260317387477\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"murmur64a\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"12811420156380945411\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"xxh64-short\",\n      \"encoding\": \"utf-8\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": 32\n    },\n    \"eligible_records\": 29422,\n    \"distinct_inferred_seeds\": 29422,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"12495313390778849765\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1a\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"18064629545230025205\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"2049900080785719259\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"murmur64a\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"13386779739709363813\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"xxh64-short\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": false,\n      \"byte_length_max_exclusive\": 32\n    },\n    \"eligible_records\": 1739,\n    \"distinct_inferred_seeds\": 1739,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"8597880967631297757\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1a\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"3188876547782388101\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"fnv1\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"11919510960862181355\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"murmur64a\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": null\n    },\n    \"eligible_records\": 101657,\n    \"distinct_inferred_seeds\": 101657,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"14435386235576367337\",\n    \"first_seed_match_count\": 1\n  },\n  {\n    \"parameters\": {\n      \"algorithm\": \"xxh64-short\",\n      \"encoding\": \"utf-16-le\",\n      \"nul_terminated\": true,\n      \"byte_length_max_exclusive\": 32\n    },\n    \"eligible_records\": 1533,\n    \"distinct_inferred_seeds\": 1533,\n    \"shared_fixed_seed_fits\": false,\n    \"largest_seed_bucket\": 1,\n    \"first_seed\": \"901170002407618237\",\n    \"first_seed_match_count\": 1\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "FNV1a/UTF-8原记录的两个实际反例：所需种子不同且各自正向还原ID",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"ordinal\": 0,\n    \"name\": \"common_aim_hang_wall_hook_shoot_left_01\",\n    \"id\": \"9223388192397832234\",\n    \"payload_value_offset\": 2,\n    \"record_sha256\": \"0762a771fa03bf836738b2409443bb9a67365de7771e09ea0ef3bea019a70780\",\n    \"input_hex\": \"636f6d6d6f6e5f61696d5f68616e675f77616c6c5f686f6f6b5f73686f6f745f6c6566745f3031\",\n    \"inferred_seed\": \"15582294471902955503\"\n  },\n  {\n    \"ordinal\": 1,\n    \"name\": \"male_nunchucks_crouch_promenade_01\",\n    \"id\": \"9224277329655953525\",\n    \"payload_value_offset\": 67,\n    \"record_sha256\": \"613629a6f8d8ebb4912d21d22e10342d8e1e194c3c6777d65572ab9f6ea2181c\",\n    \"input_hex\": \"6d616c655f6e756e636875636b735f63726f7563685f70726f6d656e6164655f3031\",\n    \"inferred_seed\": \"1008096817332732024\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018；offset属于CAB。101657个名称/ID对从payload原记录复读，反例offset属于payload。"
+      },
+      {
+        "path": "artifacts\\game-research\\id-hash\\seed-inferences.json",
+        "sha256": "3c791f41a13e71d4d77e9d203e1f1f63f6fe64de5fe8d49ee80d202a979a1b21",
+        "detail": "全部16组参数及带源偏移/hash的反例"
+      },
+      {
+        "path": "tools/game-research/hash_seed_models.py",
+        "sha256": "f2614cc35c73a4afe981e28a03bd8ab213c403bcc72c31cf88abb387ce7d1bca",
+        "detail": "项目数学模型；模2^64、乘法逆元、循环移位和异或右移逆，原生实现未知"
+      }
+    ],
+    "relations": [
+      {
+        "label": "独立验证与未恢复范围",
+        "target": "id-hash-native-gap"
+      },
+      {
+        "label": "已证实的32位名字关联另列",
+        "target": "animation-state-tag-names"
+      }
+    ],
+    "unknowns": [
+      "这些工具只排除明确候选；不是对任意seed、任意前后缀/输入构造、算法或组合的全局搜索。",
+      "XXH64结论只覆盖所查短输入；没有把此逆函数扩展成未经证明的多lane长输入逆推。",
+      "实际ID可能取决于未取得的其他输入或不同函数，目前没有足够证据选定任何一种解释。"
+    ]
+  },
+  {
+    "module": "ID算法候选验证",
+    "sources": [
+      {
+        "title": "64位ID候选排除与逆推报告",
+        "url": "../id-hash.md"
+      }
+    ],
+    "id": "id-hash-native-gap",
+    "title": "独立正向核验通过，但真实ID生成方法和Reader仍未恢复",
+    "kind": "research_gap",
+    "status": "unknown",
+    "summary": "101657个源名称/ID对均从原CAB payload复读；16组逆推经Rust或xxHash库独立正向运算，共1284877次还原原ID，另485项边界/Unicode/异或逆检查通过。它们证明候选排除所用数学和实现一致，不能证明实际游戏使用这些函数。未新增核心玩法方法、哈希生成调用或判定窗口。",
+    "code": [
+      {
+        "language": "json",
+        "label": "独立核验报告；合成案例与真实名称/ID对分开",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"passed\": true,\n  \"validator_sha256\": \"34f3116e661dfbeb3b194708da30f422e0b373b919a0f2959b7abe32e488c7f9\",\n  \"source_pair_record_checks\": 101657,\n  \"original_cab_slice_equal\": true,\n  \"rust_compiler\": \"rustc 1.92.0 (ded5c06cf 2025-12-08)\",\n  \"rust_source_sha256\": \"9332a82b5f3a64c4247d6778a7b0d0386c4a2205fc74b198aec2199c568c36ba\",\n  \"rust_helper_sha256\": \"7ad8ddeb5e306f0b21631e2f898790bbd29e398c573efa307cc8e88e9221c6c6\",\n  \"cross_language_synthetic_forward_and_inverse_checks\": 360,\n  \"xxh64_library_synthetic_checks\": 85,\n  \"xor_inverse_checks\": 40,\n  \"fixed_candidate_screenings\": 154,\n  \"safe_json_integers\": true,\n  \"limits\": \"Mathematical and cross-implementation checks validate only explicit candidate exclusions, not the actual game hash or native method.\"\n}"
+      },
+      {
+        "language": "rust",
+        "label": "独立固定宽度正向核验器源码；本项目工具，未执行游戏模块",
+        "sourceKind": "project_source",
+        "content": "// Independent fixed-width forward arithmetic for validating project inverses.\n// Not game code. Murmur64A follows Austin Appleby's public-domain algorithm:\n// https://github.com/aappleby/smhasher/blob/master/src/MurmurHash2.cpp\nuse std::io::{self, Read, Write};\n\nfn hash(kind: &str, bytes: &[u8], seed: u64) -> u64 {\n    if kind == \"fnv1\" || kind == \"fnv1a\" {\n        let mut v = seed;\n        for b in bytes {\n            v = if kind == \"fnv1a\" { (v ^ u64::from(*b)).wrapping_mul(1099511628211) }\n                else { v.wrapping_mul(1099511628211) ^ u64::from(*b) };\n        }\n        return v;\n    }\n    assert_eq!(kind, \"murmur64a\");\n    let p: u64 = 0xc6a4a7935bd1e995;\n    let mut v = seed ^ (bytes.len() as u64).wrapping_mul(p);\n    let mut chunks = bytes.chunks_exact(8);\n    for c in &mut chunks {\n        let mut k = u64::from_le_bytes(c.try_into().unwrap()).wrapping_mul(p);\n        k ^= k >> 47;\n        k = k.wrapping_mul(p);\n        v = (v ^ k).wrapping_mul(p);\n    }\n    let tail = chunks.remainder();\n    if !tail.is_empty() {\n        let mut word = 0u64;\n        for (i, b) in tail.iter().enumerate() { word |= u64::from(*b) << (8 * i); }\n        v = (v ^ word).wrapping_mul(p);\n    }\n    v ^= v >> 47;\n    v = v.wrapping_mul(p);\n    v ^ (v >> 47)\n}\n\nfn main() {\n    let kind = std::env::args().nth(1).expect(\"algorithm\");\n    let mut input = Vec::new();\n    io::stdin().read_to_end(&mut input).unwrap();\n    let mut at = 0usize;\n    let mut output = Vec::new();\n    while at < input.len() {\n        assert!(input.len() - at >= 12);\n        let seed = u64::from_le_bytes(input[at..at + 8].try_into().unwrap());\n        let length = u32::from_le_bytes(input[at + 8..at + 12].try_into().unwrap()) as usize;\n        at += 12;\n        assert!(length <= 4096 && length <= input.len() - at);\n        output.extend_from_slice(&hash(&kind, &input[at..at + length], seed).to_le_bytes());\n        at += length;\n    }\n    io::stdout().write_all(&output).unwrap();\n}\n"
+      },
+      {
+        "language": "powershell",
+        "label": "可复现候选验证与参考库生成",
+        "sourceKind": "project_source",
+        "content": "python -X utf8 tools/game-research/id_hash_probe.py\npython -X utf8 tools/game-research/validate_id_hash.py\npython -X utf8 tools/game-research/build_id_hash_reference.py"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\id-hash\\validation.json",
+        "sha256": "af2e5bcf46750d04928df9b8e3ba5ad3dc5d6664764a4211e397248ce36f91cc",
+        "detail": "Rust源/编译器/工具指纹、1284877次真实正向核验及485项边界检查"
+      },
+      {
+        "path": "tools/game-research/hash_reference.rs",
+        "sha256": "9332a82b5f3a64c4247d6778a7b0d0386c4a2205fc74b198aec2199c568c36ba",
+        "detail": "独立语言的研究正向实现，没有把项目工具反汇编成游戏代码"
+      }
+    ],
+    "relations": [
+      {
+        "label": "全链路未恢复范围",
+        "target": "chain-coverage"
+      },
+      {
+        "label": "动画选择与字段限制",
+        "target": "animation-id-domains"
+      },
+      {
+        "label": "候选数据和模型",
+        "target": "id-hash-candidate-scope"
+      }
+    ],
+    "unknowns": [
+      "64位ID原函数、输入构造/标准化、Reader/Binding调用路径和64位核心方法映射仍未知。",
+      "128个样本的固定参数阴性不扩称全101657条均已计算所有154种算法；全量范围属于16组逆推，各自长度限制明确。",
+      "不继续把盲猜seed当作主要定位路径；下一步核对可读类型、生成Reader和明确输入构造/消费者。"
+    ]
+  }
+]

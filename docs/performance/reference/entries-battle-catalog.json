@@ -1,0 +1,395 @@
+[
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-scope",
+    "title": "十份动作相关表的定向恢复范围",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "复用500项目录后点名读取10份TextAsset，原对象合计19,612,124字节。137,005行全部通过DDBL容器与重复键校验，其中117,665行另外恢复完整字节语法。没有遍历解释500张表。",
+    "code": [
+      {
+        "language": "json",
+        "label": "10份实际目标；具体子表与行索引保留在artifacts",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"AutoAnimationClip\",\n    \"rows\": 74752,\n    \"bytes\": 5756030,\n    \"decoded_sha256\": \"1a87bdc418d9c82a390ef6b4cbd54583f1e324514ff62d5077cbc379f2a8f127\"\n  },\n  {\n    \"name\": \"AutoAnimatorStates\",\n    \"rows\": 23092,\n    \"bytes\": 5409398,\n    \"decoded_sha256\": \"50325f43d69a2a2aa14612a8e682f32ae96c904cd1a3380a874dfc857fe7b3d5\"\n  },\n  {\n    \"name\": \"AutoAnimTrackAnalysis\",\n    \"rows\": 19821,\n    \"bytes\": 6454215,\n    \"decoded_sha256\": \"677600032cce5b56fbb3b82e2fd1adb459d1b58f4fc849bae2ca2f64a6879bd5\"\n  },\n  {\n    \"name\": \"BattleConfig\",\n    \"rows\": 4157,\n    \"bytes\": 1007419,\n    \"decoded_sha256\": \"9d19ced81b614623d09da3facc916ccf5f8f91ac9cb201d74634030c46af52c1\"\n  },\n  {\n    \"name\": \"BattlefieldAction\",\n    \"rows\": 13,\n    \"bytes\": 3117,\n    \"decoded_sha256\": \"c683b854cd1a0d9e96f9d53cb840cf729fb069df8b62e935b082e64e3463eba7\"\n  },\n  {\n    \"name\": \"BattleScriptConfig\",\n    \"rows\": 77,\n    \"bytes\": 23200,\n    \"decoded_sha256\": \"745897303763b18b296ef65a045591f1c685b98c957bf16b49121d89a7eb295d\"\n  },\n  {\n    \"name\": \"EventConditionConfig\",\n    \"rows\": 7991,\n    \"bytes\": 159952,\n    \"decoded_sha256\": \"9f485fceaf165387f09d64fa4f2bd66d0528e68b9f7df2ce5147dbebd1ee5597\"\n  },\n  {\n    \"name\": \"PassiveSkillConfig\",\n    \"rows\": 3658,\n    \"bytes\": 187268,\n    \"decoded_sha256\": \"2de5a7d14a2ae61a8f1cad7016a8fc5a2d5090ac682032503dafcc902b52bda1\"\n  },\n  {\n    \"name\": \"SkillConfig\",\n    \"rows\": 585,\n    \"bytes\": 108521,\n    \"decoded_sha256\": \"f34d03f7c32254924e945e5420a5a9519af754498b0c0945a5fab1a9201e7332\"\n  },\n  {\n    \"name\": \"WeaponConfig\",\n    \"rows\": 2859,\n    \"bytes\": 502732,\n    \"decoded_sha256\": \"0334001e84848d54909a3f4fb75911dc58d4a9f920b3fb1d4cbcd6732d41bb96\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "研究总览",
+        "target": "chain-overview",
+        "note": "本模块恢复的是数据结构与数值/名称关系。"
+      },
+      {
+        "label": "扩展键格式",
+        "target": "catalog-index-keys"
+      },
+      {
+        "label": "生成行语法",
+        "target": "catalog-generated-grammar"
+      }
+    ],
+    "unknowns": [
+      "多数扩展业务表目前只验证容器与行索引，尚未恢复全部列。",
+      "字段语义、消费者和游戏执行函数仍需独立证据。"
+    ]
+  },
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-index-keys",
+    "title": "DDBL：32位、64位与UTF-16行键变体",
+    "kind": "format",
+    "status": "observed",
+    "summary": "前五份样本只出现32位键；扩展表还存在64位bit键与长度前缀UTF-16键。解析器分别尝试三种有界语法，仅接受索引字节完整消费、逐行重复键一致、行长度精确抵达下一表/EOF且结果唯一的候选。",
+    "signature": "parse_indexed(data, expected_name) — 本项目研究工具，非游戏源函数",
+    "code": [
+      {
+        "language": "python",
+        "label": "实际研究工具源码；字段别名不冒充游戏schema",
+        "sourceKind": "project_source",
+        "content": "def parse_indexed(data, expected_name):\n    \"\"\"Infer only a unique byte grammar: u32/u64/length-prefixed UTF16 keys.\n\n    Each candidate must consume index_bytes exactly, repeat every key at the\n    start of its row, and end exactly at the next table or EOF. These are byte\n    representations, not recovered source language types or key semantics.\n    \"\"\"\n    from xls_probe import Reader\n    r = Reader(data)\n    if r.take(4) != b\"DDBL\" or r.u32() != 1 or r.text() != expected_name:\n        raise ValueError(\"Unmatched DDBL header/name\")\n    count = r.u32()\n    if not 1 <= count <= 128:\n        raise ValueError(\"Subtable count exceeds bound\")\n    directory = [{\"offset\": r.u32(), \"name\": r.text()} for _ in range(count)]\n    active = [t for t in directory if t[\"offset\"]]\n    if not active or active[0][\"offset\"] != r.pos or len({t[\"name\"] for t in directory}) != count:\n        raise ValueError(\"Directory coverage/name invariant failed\")\n    result = {\"name\": expected_name, \"bytes\": len(data), \"sha256\": sha(data), \"header_bytes\": r.pos, \"tables\": []}\n    for t in directory:\n        if not t[\"offset\"]:\n            result[\"tables\"].append({**t, \"status\": \"zero_offset_no_payload\", \"row_count\": None, \"rows\": []})\n            continue\n        i = active.index(t)\n        end = active[i + 1][\"offset\"] if i + 1 < len(active) else len(data)\n        start = t[\"offset\"]\n        if not 0 < start < end <= len(data):\n            raise ValueError(\"Subtable boundary failed\")\n        head = Reader(data, start, end)\n        n, index_bytes = head.u32(), head.u32()\n        index_start, index_end = head.pos, head.pos + index_bytes\n        if n > 200000 or index_end > end:\n            raise ValueError(\"Index size bound failed\")\n        candidates = []\n        failures = {}\n        for kind in (\"word32\", \"word64\", \"utf16_text\"):\n            try:\n                ix = Reader(data, index_start, index_end)\n                rows = []\n                keys = set()\n                for _ in range(n):\n                    key_at = ix.pos\n                    if kind == \"word32\":\n                        key = ix.u32()\n                    elif kind == \"word64\":\n                        key = struct.unpack(\"<Q\", ix.take(8))[0]\n                    else:\n                        key = ix.text()\n                    key_raw = data[key_at:ix.pos]\n                    size = ix.u32()\n                    if key in keys or size < len(key_raw):\n                        raise ValueError(\"Duplicate key or row shorter than encoded key\")\n                    keys.add(key)\n                    rows.append({\"key\": str(key) if kind == \"word64\" else key, \"bytes\": size,\n                                 \"key_encoded_hex\": key_raw.hex(), \"index_key_offset\": key_at})\n                if ix.pos != index_end or index_end + sum(row[\"bytes\"] for row in rows) != end:\n                    raise ValueError(\"Index/row lengths do not consume table\")\n                pos = index_end\n                for row in rows:\n                    value = data[pos:pos + row[\"bytes\"]]\n                    key_raw = bytes.fromhex(row[\"key_encoded_hex\"])\n                    if not value.startswith(key_raw):\n                        raise ValueError(\"Row does not repeat index key\")\n                    row.update(offset=pos, sha256=sha(value), head32=value[:32].hex(), key_bytes=len(key_raw))\n                    pos += row[\"bytes\"]\n                if pos != end:\n                    raise ValueError(\"Table EOF differs\")\n                candidates.append({\"key_encoding\": kind if n else \"empty_no_key_evidence\", \"rows\": rows})\n            except (ValueError, UnicodeDecodeError, struct.error) as error:\n                failures[kind] = str(error)\n        if n == 0:\n            candidates = candidates[:1]\n        if len(candidates) != 1:\n            raise ValueError(f\"Key grammar ambiguous or invalid: {t['name']} candidates={len(candidates)} failures={failures}\")\n        chosen = candidates[0]\n        result[\"tables\"].append({**t, \"end_exclusive\": end, \"row_count\": n, \"index_bytes\": index_bytes,\n                                 \"payload_offset\": index_end, \"exact_end\": True, \"all_row_keys_match\": True,\n                                 \"row_length_histogram\": dict(sorted(Counter(row[\"bytes\"] for row in chosen[\"rows\"]).items())),\n                                 \"rejected_key_grammars\": failures, **chosen})\n    result.update(exact_file_consumption=True, total_rows=sum(t[\"row_count\"] or 0 for t in result[\"tables\"]))\n    return result\n"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/validation.json",
+        "sha256": "4c5474387503ce2b855657b8288abbbab531b73f078d52546cd5c5c33e81f5bd",
+        "detail": "30项集中案例；含三个键族的截断、尾随和索引/载荷不一致反例，以及五份旧样本的逐行边界/hash兼容复核。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "最初32位键格式",
+        "target": "xls-ddbl-container",
+        "note": "原格式结论仅适用于当时样本；新变体另行收录。"
+      }
+    ],
+    "unknowns": [
+      "64位键以十进制字符串保存原bit模式，符号性与实际hash算法未知。它们不是已确认的Unity pathID。",
+      "不同布局的出现不证明游戏版本变化；本次来自同一已固定CAB。"
+    ]
+  },
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-generated-grammar",
+    "title": "动画与攻击生成表：完整行语法",
+    "kind": "format",
+    "status": "observed",
+    "summary": "AutoAnimationClip、AutoAnimatorStates与AutoAnimTrackAnalysis五个有载荷子表共117,665行全部精确抵达行尾。32位槽保留原bit模式，原始字段名/类型与单位尚未取得。",
+    "signature": "parse_generated(raw, table) — 本项目字节语法解析器",
+    "code": [
+      {
+        "language": "python",
+        "label": "实际解析函数；word/byte/tail等均为研究工具别名",
+        "sourceKind": "project_source",
+        "content": "def parse_generated(raw, table):\n    r = Reader(raw)\n    result = {}\n    if table == \"AutoAnimationClip_AnimClipInfo\":\n        result[\"key_word64\"] = str(struct.unpack(\"<Q\", r.take(8))[0])\n        result[\"words0_8\"] = [r.u32() for _ in range(9)]\n        result[\"byte0\"] = r.u8()\n        result[\"words9_13\"] = [r.u32() for _ in range(5)]\n    elif table in {\"AutoAnimTrackAnalysis_AttackAnimInfo\", \"AutoAnimTrackAnalysis_ConditionAttackAnimInfo\"}:\n        result[\"key_text\"] = r.text()\n        if \"ConditionAttack\" in table:\n            result[\"condition_text\"] = r.text()\n            result[\"animation_text\"] = r.text()\n        result[\"words0_8\"] = [r.u32() for _ in range(9)]\n        result[\"word9\"] = r.u32()\n        result[\"text_vector0\"] = r.sequence(\"text\")\n    elif table == \"AutoAnimTrackAnalysis_AttackFxInfo\":\n        result[\"key_text\"] = r.text()\n        result[\"literal_text\"] = r.text()\n    elif table == \"AutoAnimatorStates_MaxStateMachineConf\":\n        result[\"key_text\"] = r.text()\n        result[\"text_vector0\"] = r.sequence(\"text\")\n        result[\"text0\"] = r.text()\n        result[\"tail_word16\"] = struct.unpack(\"<H\", r.take(2))[0]\n    else:\n        raise ValueError(\"No reviewed grammar for this table\")\n    if r.pos != len(raw):\n        raise ValueError(f\"Row grammar leaves {len(raw)-r.pos} bytes\")\n    return result\n"
+      },
+      {
+        "language": "json",
+        "label": "全表完整消费结果",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"table\": \"AutoAnimationClip_AnimClipInfo\",\n    \"total_rows\": 74752,\n    \"exactly_parsed_rows\": 74752,\n    \"full_table_grammar\": true,\n    \"failures\": [],\n    \"failure_count\": 0\n  },\n  {\n    \"table\": \"AutoAnimatorStates_MaxStateMachineConf\",\n    \"total_rows\": 23092,\n    \"exactly_parsed_rows\": 23092,\n    \"full_table_grammar\": true,\n    \"failures\": [],\n    \"failure_count\": 0\n  },\n  {\n    \"table\": \"AutoAnimTrackAnalysis_AttackAnimInfo\",\n    \"total_rows\": 15182,\n    \"exactly_parsed_rows\": 15182,\n    \"full_table_grammar\": true,\n    \"failures\": [],\n    \"failure_count\": 0\n  },\n  {\n    \"table\": \"AutoAnimTrackAnalysis_AttackFxInfo\",\n    \"total_rows\": 3970,\n    \"exactly_parsed_rows\": 3970,\n    \"full_table_grammar\": true,\n    \"failures\": [],\n    \"failure_count\": 0\n  },\n  {\n    \"table\": \"AutoAnimTrackAnalysis_ConditionAttackAnimInfo\",\n    \"total_rows\": 669,\n    \"exactly_parsed_rows\": 669,\n    \"full_table_grammar\": true,\n    \"failures\": [],\n    \"failure_count\": 0\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "动画归档编号关联",
+        "target": "catalog-animation-join"
+      },
+      {
+        "label": "攻击/碰撞名称关联",
+        "target": "catalog-hit-collider-join"
+      }
+    ],
+    "unknowns": [
+      "AutoAnimationClip为固定65字节行，但其中不对齐的32位槽仅作为字节布局，不证明原始C++ struct排布。",
+      "AutoAnimatorStates最后2字节已统一记录为16位bit槽，原始类型/枚举未知；早期两个可空标记假设在1,046行失败后已否定。",
+      "AttackAnimInfo中9个32位槽不能擅自命名为前摇、有效段、后摇或秒。"
+    ]
+  },
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-animation-join",
+    "title": "生成动画表 → archive编号与三个真实AnimationClip",
+    "kind": "data_relation",
+    "status": "observed",
+    "summary": "74,752条64位键中，74,286条与animation_info_archive外层字段1记录的内层字段1整数精确匹配，可取得字段2的真实动画名；466条未匹配。三份独立AnimationClip严格类型树读取又确认：生成行word0与各自m_StopTime的float32字节完全相同。",
+    "code": [
+      {
+        "language": "json",
+        "label": "完整匹配与差异计数，不去掉阴性结果",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"ddbl_rows\": 74752,\n  \"archive_identifier_rows\": 101657,\n  \"matched\": 74286,\n  \"unmatched_ddbl\": 466,\n  \"word0_bit_differences\": 38697\n}"
+      },
+      {
+        "language": "json",
+        "label": "三个真实AnimationClip的独立字节核验；仅证明这些样本的值相等",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"female_saber_attack_heavy_02_recover\",\n    \"path_id\": \"-4599233872496162108\",\n    \"cab_offset\": 5371864,\n    \"object_sha256\": \"7752d90462b52b3433167feaea21cfc4bce69f29949baa2c5756e378f98ab447\",\n    \"m_StopTime\": 1.000000238418579,\n    \"raw_float32_hex\": \"0200803f\",\n    \"ddbl_row_offset\": 2186295,\n    \"ddbl_word0_offset\": 2186303,\n    \"passed\": true\n  },\n  {\n    \"name\": \"male_ka_parry_02\",\n    \"path_id\": \"2668180580683942473\",\n    \"cab_offset\": 11886416,\n    \"object_sha256\": \"9a5a5b274ee7b2fafee124b10f09fbe64e83fca659ad271ec0ded2cfa324f904\",\n    \"m_StopTime\": 1.5000001192092896,\n    \"raw_float32_hex\": \"0100c03f\",\n    \"ddbl_row_offset\": 4453365,\n    \"ddbl_word0_offset\": 4453373,\n    \"passed\": true\n  },\n  {\n    \"name\": \"male_bow_dodge_back_double_soul_01\",\n    \"path_id\": \"4576268084447190315\",\n    \"cab_offset\": 6296424,\n    \"object_sha256\": \"84f128ee78c9ab46bd43c7324619f4109c39c75f1103a49f77cd2710c1ebe3bf\",\n    \"m_StopTime\": 1.0,\n    \"raw_float32_hex\": \"0000803f\",\n    \"ddbl_row_offset\": 1880990,\n    \"ddbl_word0_offset\": 1880998,\n    \"passed\": true\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "包含parry/dodge样本的原始槽值；浮点显示未被命名为战斗窗口",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name_text\": \"female_saber_attack_heavy_02_recover\",\n    \"archive\": {\n      \"key_word64\": \"14102355972656677911\",\n      \"name_text\": \"female_saber_attack_heavy_02_recover\",\n      \"record_offset\": 1704441,\n      \"key_offset\": 1704443,\n      \"name_offset\": 1704456,\n      \"field3_raw_hex\": \"0000803f\"\n    },\n    \"ddbl\": {\n      \"key\": \"14102355972656677911\",\n      \"offset\": 2186295,\n      \"bytes\": 65,\n      \"sha256\": \"b42c8f2b75924ebc310d69af4f662c08d1afa6fb7ee520b47847982821ea388d\",\n      \"fields\": {\n        \"key_word64\": \"14102355972656677911\",\n        \"words0_8\": [\n          1065353218,\n          1032443029,\n          1055696250,\n          1016618759,\n          1050441626,\n          1032255124,\n          1032335655,\n          0,\n          1032335655\n        ],\n        \"byte0\": 1,\n        \"words9_13\": [\n          3,\n          3168880558,\n          0,\n          3178584500,\n          65792\n        ]\n      }\n    },\n    \"words0_8_as_f32_candidate\": [\n      1.000000238418579,\n      0.06729999929666519,\n      0.46219998598098755,\n      0.01860000006854534,\n      0.30559998750686646,\n      0.06589999794960022,\n      0.06650000065565109,\n      0.0,\n      0.06650000065565109\n    ],\n    \"field_type_unit_limit\": \"Float display only; original column types, units and gameplay window meaning unproved\"\n  },\n  {\n    \"name_text\": \"male_ka_parry_02\",\n    \"archive\": {\n      \"key_word64\": \"4240711508731668266\",\n      \"name_text\": \"male_ka_parry_02\",\n      \"record_offset\": 4673207,\n      \"key_offset\": 4673209,\n      \"name_offset\": 4673221,\n      \"field3_raw_hex\": \"0000c03f\"\n    },\n    \"ddbl\": {\n      \"key\": \"4240711508731668266\",\n      \"offset\": 4453365,\n      \"bytes\": 65,\n      \"sha256\": \"ddadb52b5071f05416615326fe47c10016f6e50e3a11ff29628849b0f4148108\",\n      \"fields\": {\n        \"key_word64\": \"4240711508731668266\",\n        \"words0_8\": [\n          1069547521,\n          1061412248,\n          1083969844,\n          1069118862,\n          1076472316,\n          1066592213,\n          1066592213,\n          0,\n          1066592213\n        ],\n        \"byte0\": 1,\n        \"words9_13\": [\n          3,\n          0,\n          0,\n          3214075861,\n          65792\n        ]\n      }\n    },\n    \"words0_8_as_f32_candidate\": [\n      1.5000001192092896,\n      0.7651000022888184,\n      4.877099990844727,\n      1.4488999843597412,\n      2.6510000228881836,\n      1.1476999521255493,\n      1.1476999521255493,\n      0.0,\n      1.1476999521255493\n    ],\n    \"field_type_unit_limit\": \"Float display only; original column types, units and gameplay window meaning unproved\"\n  },\n  {\n    \"name_text\": \"male_bow_dodge_back_double_soul_01\",\n    \"archive\": {\n      \"key_word64\": \"12935549001922709104\",\n      \"name_text\": \"male_bow_dodge_back_double_soul_01\",\n      \"record_offset\": 1302089,\n      \"key_offset\": 1302091,\n      \"name_offset\": 1302104,\n      \"field3_raw_hex\": \"0000803f\"\n    },\n    \"ddbl\": {\n      \"key\": \"12935549001922709104\",\n      \"offset\": 1880990,\n      \"bytes\": 65,\n      \"sha256\": \"3c39464e7e74700d550d2571c51d5760162b789692b95117eabf7e923f35ddfb\",\n      \"fields\": {\n        \"key_word64\": \"12935549001922709104\",\n        \"words0_8\": [\n          1065353216,\n          1086327672,\n          1095155528,\n          1100987236,\n          1086997922,\n          1086327672,\n          1086327672,\n          0,\n          1086327672\n        ],\n        \"byte0\": 1,\n        \"words9_13\": [\n          3,\n          0,\n          0,\n          3233811320,\n          0\n        ]\n      }\n    },\n    \"words0_8_as_f32_candidate\": [\n      1.0,\n      6.001399993896484,\n      12.421699523925781,\n      19.96649932861328,\n      6.321000099182129,\n      6.001399993896484,\n      6.001399993896484,\n      0.0,\n      6.001399993896484\n    ],\n    \"field_type_unit_limit\": \"Float display only; original column types, units and gameplay window meaning unproved\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      },
+      {
+        "path": "artifacts/game-research/combat/animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "字段1的101,657个编号记录全部按wire完整解析；字段2另有37,518条命名记录，不混入整数连接。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\024c31a42ea70a3f\\CAB-941288add7ce8a5772a70ca8e701ed6b",
+        "sha256": "b238b90b372fe358cd11096a334c74d9426576c761bb0c6dc2da3ad343633607",
+        "detail": "只读取原先三个已定位对象的类型树与原字节；对象offset/pathID/hash见摘录。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原动画样本",
+        "target": "combat-animation-samples"
+      },
+      {
+        "label": "判定窗口契约",
+        "target": "chain-timing-contract"
+      }
+    ],
+    "unknowns": [
+      "38,697条已连接记录的DDBL word0与archive字段3位模式不同；未归因为量化、覆盖或版本差异。",
+      "三个m_StopTime对应不能外推所有列，更不能将male_ka_parry_02的1.5000001解释为振刀有效期。",
+      "没有恢复动画状态选择、播放倍率、取消条件或战斗时钟消费者。"
+    ]
+  },
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-hit-collider-join",
+    "title": "攻击生成记录 → 命中名 → 碰撞配置",
+    "kind": "data_relation",
+    "status": "observed",
+    "summary": "攻击生成表的9,131次命中名引用中9,130次精确出现在hit_group_data_archive。3,970条AttackFxInfo含6,566个真实hitId/high/low/far字典；hitId去掉固定fxattack/前缀后全部匹配碰撞归档字段2。碰撞归档全部8,641条记录的字段4命中名也都存在于命中归档。",
+    "code": [
+      {
+        "language": "json",
+        "label": "真实记录的关联位置；同名/变换匹配不是执行调用边",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"attack_reference\": {\n    \"table\": \"AutoAnimTrackAnalysis_AttackAnimInfo\",\n    \"row_key\": \"female_hero_blindswordswoman_attack_01_pvpve_01\",\n    \"ddbl_row_offset\": 1305296,\n    \"text\": \"hit_female_hero_blindswordswoman_attack_01_pvpve_01\",\n    \"hit_name_match\": {\n      \"name_offset\": 82288,\n      \"ordinal\": 106,\n      \"crc32_of_utf8\": 3097538682,\n      \"same_ordinal_field1\": 18446744072512123002,\n      \"same_ordinal_field3_offset\": 583834\n    }\n  },\n  \"fx_reference\": {\n    \"row_key\": \"female_hero_blindswordswoman_attack_01_pvpve_01\",\n    \"ddbl_row_offset\": 4173840,\n    \"literal_fields\": {\n      \"hitId\": \"fxattack/fxattack_female_hero_blindswordswoman_attack_01_pvpve_01\",\n      \"high\": \"2.1\",\n      \"low\": \"0\",\n      \"far\": \"9.35\"\n    },\n    \"hit_name_match\": null,\n    \"candidate_transform\": \"remove exact leading fxattack/\",\n    \"transformed_text\": \"fxattack_female_hero_blindswordswoman_attack_01_pvpve_01\",\n    \"collider_field2_match\": {\n      \"record_offset\": 120788,\n      \"field2_text\": \"fxattack_female_hero_blindswordswoman_attack_01_pvpve_01\",\n      \"field2_value_offset\": 121528,\n      \"field3_unsigned_varint\": \"892527748\",\n      \"field4_text\": \"hit_female_hero_blindswordswoman_attack_01_pvpve_01\",\n      \"field4_value_offset\": 121592,\n      \"hit_group_name_match\": {\n        \"name_offset\": 82288,\n        \"ordinal\": 106,\n        \"crc32_of_utf8\": 3097538682,\n        \"same_ordinal_field1\": 18446744072512123002,\n        \"same_ordinal_field3_offset\": 583834\n      },\n      \"field1_subrecords\": [\n        {\n          \"offset\": 120794,\n          \"bytes\": 144,\n          \"sha256\": \"e51288ab21baba4be6854cc32faabbbfb64f34ebf81b8a811ba431faf95f99cb\"\n        },\n        {\n          \"offset\": 120941,\n          \"bytes\": 144,\n          \"sha256\": \"982cde775400fd1a1990fcbcff2c0294c188cdfe7394df6a687af52b248fb15e\"\n        },\n        {\n          \"offset\": 121088,\n          \"bytes\": 144,\n          \"sha256\": \"6c3f9f0b9f9877cdd06c93767fd6efd1f2f1cedfcb6578b946d00b6534c489a6\"\n        },\n        {\n          \"offset\": 121235,\n          \"bytes\": 144,\n          \"sha256\": \"67f288222d442bec477f8bf9df0a09cff83896c9e95a664c9e2f99b3d4432b74\"\n        },\n        {\n          \"offset\": 121382,\n          \"bytes\": 144,\n          \"sha256\": \"bfa6ab0112fa877d3eab67b4b0b6cfb0e91bb38e5dc05bf64b3d5355d3d31723\"\n        }\n      ]\n    }\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "全表关系计数与CRC32候选的低32位吻合",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"attack\": {\n    \"matched\": 9130,\n    \"unmatched\": 1\n  },\n  \"fx\": {\n    \"single_dict_rows\": 2805,\n    \"key:hitId\": 6566,\n    \"key:high\": 6566,\n    \"key:low\": 6566,\n    \"key:far\": 6566,\n    \"hitId_name_unmatched\": 6566,\n    \"prefix_removed_collider_match\": 6566,\n    \"tuple_dict_rows\": 1165\n  },\n  \"hit_name_crc32\": {\n    \"equal\": 9272\n  },\n  \"collider_name_crc32\": {\n    \"equal\": 8641\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      },
+      {
+        "path": "artifacts/game-research/network/hit_group_data_archive.bytes",
+        "sha256": "c883fd5c78ffcd76bf32e108590887ff401f65a9b0f94d6bb28582d516774e74",
+        "detail": "外层字段1/2/3各9,272项；字段2的UTF8名称CRC32与同ordinal字段1低32位全部吻合。按序关联为数据证据，未取得Reader。"
+      },
+      {
+        "path": "artifacts/game-research/network/hit_runtime_collider_param_archive.bytes",
+        "sha256": "5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e",
+        "detail": "8,641个外层字段1子消息；实际字段2/4名称及字段1碰撞子记录位置均保留。字段2名称CRC32与字段3低32位全部吻合。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "命中归档",
+        "target": "network-hit-group-data-archive"
+      },
+      {
+        "label": "碰撞归档",
+        "target": "network-hit-runtime-collider-param-archive"
+      },
+      {
+        "label": "后续碰撞几何字段恢复",
+        "target": "collider-wire-geometry"
+      },
+      {
+        "label": "业务/时间缺口",
+        "target": "catalog-semantic-gaps"
+      }
+    ],
+    "unknowns": [
+      "唯一未匹配的攻击引用：male_mortar_attack_01_soul_01 → hit_male_mortar_attack_01_soul_01_straight_1。不能据此断言资源损坏或从未使用。",
+      "hitId字符串的前缀移除是明确记录的候选数据变换，尚未恢复游戏加载器实现。",
+      "碰撞形状和几何字段的后续恢复见collider-wire-geometry；high/low/far量纲、判定时间与服务器裁决仍未证实。"
+    ]
+  },
+  {
+    "module": "动作表与资源关联",
+    "sources": [
+      {
+        "title": "扩展恢复过程与边界",
+        "url": "../battle-catalog.md"
+      }
+    ],
+    "id": "catalog-semantic-gaps",
+    "title": "扩展表的排除结果与执行语义缺口",
+    "kind": "note",
+    "status": "unknown",
+    "summary": "新数据链覆盖了名称和编号，执行函数、条件选择、几何字段定义及判定时间仍需消费者。保留旧假设失败、未匹配记录和数值不一致，不将这些情况自动解释成客户端/服务端分工。",
+    "code": [
+      {
+        "language": "json",
+        "label": "AutoAnimatorStates键/text0的UTF8 CRC32与状态归档字段1低32位均未匹配",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"key_text_crc32_low32_unmatched\": 23092,\n  \"text0_crc32_low32_unmatched\": 23092\n}"
+      },
+      {
+        "language": "json",
+        "label": "集中验证范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"cases\": 30,\n  \"real_clip_checks\": 3\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "detail": "本次没有重新解压；复用已严格解出的同版本CAB。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\fab72152d7112058\\CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "detail": "目录500项仅对象元数据；仅10份点名TextAsset读取/解码。所有CAB偏移属于此派生文件。"
+      },
+      {
+        "path": "artifacts/game-research/battle-catalog/summary.json",
+        "sha256": "ed7de2201f89b42e9aed7b600487a38d8df8c0a8f62fc1736d098a791cacf9fa",
+        "detail": "逐表原始/解后指纹、对象/载荷偏移、行边界与数量。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "schema调查",
+        "target": "schema-search-scope"
+      },
+      {
+        "label": "旧动作ID定位的阴性结果",
+        "target": "action-links-scope"
+      }
+    ],
+    "researchNotes": [
+      "下一步沿已匹配hitId精确查AppRes路径、对应碰撞/特效对象及同版本Reader字段定义。",
+      "将完整字节消费、数值相等、运行时加载、方法调用和联网判定分别举证。",
+      "BattleScriptConfig现有BasicConfig中可读键为回流剧本次数等玩法配置；表名Script没有证明存在可执行源码。"
+    ],
+    "unknowns": [
+      "AutoAnimatorStates的23,092个key和23,092个text0 CRC32候选均未命中；这只排除这些具体转换/字段的连接。",
+      "本模块没有真实游戏运行、网络时序、性能收益或输入延迟证据。"
+    ]
+  }
+]

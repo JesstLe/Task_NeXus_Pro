@@ -1,0 +1,477 @@
+[
+  {
+    "id": "combat-resource-index",
+    "title": "AppRes.info → 动作资源包目录",
+    "kind": "file-format",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "标准ZIP单条目data解压53,157,531字节，ZIP CRC校验通过；点名资源记录的7bit长度前缀、资源数量、包大小和MD5均与磁盘匹配。没有遍历解压全部资源。",
+    "code": [
+      {
+        "language": "json",
+        "label": "目录记录摘要；offset属于解压data",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"entry\": \"data\",\n  \"decoded_bytes\": 53157531,\n  \"zip_crc32\": \"0x71aa0bdf\",\n  \"target\": \"a/8/a89c86ec6df2a5d1\",\n  \"asset_count\": 232,\n  \"asset\": \"assets/res/gameplayconfig/actionbreakqueueconfig.asset\",\n  \"offset_in_data\": \"0x1b99d3b\"\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\AppRes.info",
+        "sha256": "4dcfa82586c2d0348d3e8fc82d7533f84bdca33344ade6113bdec575195d1471",
+        "offset": "0x0",
+        "detail": "ZIP文件指纹"
+      },
+      {
+        "path": "artifacts/game-research/combat/appres-index.dat",
+        "sha256": "c514892ddfd4324febcfed11e86f87d8844295ffbc7e7e6efc1264f6c7273dd2",
+        "offset": "0x1b99d1c",
+        "detail": "包记录；随后为232条7bit长度字符串"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-bundle-format",
+        "note": "目录到磁盘包用文件长度和MD5验证；不是靠最近字符串猜测"
+      }
+    ],
+    "unknowns": [
+      "索引第一个32位十六进制hash字段的用途未恢复。",
+      "资源存在不等于当前运行场景已经加载。"
+    ]
+  },
+  {
+    "id": "combat-bundle-format",
+    "title": "本版本普通资源容器：头部偏移与LZ4块",
+    "kind": "file-format",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "5个点名资源包共3328块完成长度、零填充和文件结束校验，派生CAB可被UnityPy按标准序列化对象解析。这是已验证样本规则，不宣称适用于其他版本或所有资源。",
+    "code": [
+      {
+        "language": "text",
+        "sourceKind": "raw_excerpt",
+        "label": "原始头部及验证后的读取规则",
+        "content": "magic bytes = 15 1e 1c 0d 0d 23 21 00\nBE version = 7\nheader flags = 0x246\nobserved declared_total = disk_bytes + 30\nobserved declared_info_compressed = actual + 150\nobserved declared_info_decoded = actual + 130\ninfo offset = 0x1000; LZ4\nblock data offset = align4096(info_offset + actual_compressed)\nblock flags 6: LZ4; flags 0: raw\nevery stored block padded to 4096-byte boundary; padding verified zero"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\a\\8\\a89c86ec6df2a5d1",
+        "sha256": "fdf9415cc5acbfe62057ec4c4df5646633a8d47e47c293443117d2b6943281bc",
+        "offset": "0x0",
+        "detail": "71块，解压5540028B，file_end_exact=true"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\8\\7\\878e0777f8c80044",
+        "sha256": "7ae723e777ebff39c9cbb5cb8ae0d34114fe26bf7cd662091c1aa155b63fc9d5",
+        "offset": "0x0",
+        "detail": "8块，解压332248B，file_end_exact=true"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\0\\2\\024c31a42ea70a3f",
+        "sha256": "e9bbde2ece0a0cf3395f0f3c56e2c4643b2369b768bd137414cf9ec258a3059a",
+        "offset": "0x0",
+        "detail": "220块，解压21786944B，file_end_exact=true"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\e\\5\\e50ef81ba77ae51a",
+        "sha256": "e9db4a1f9b80c49f916fff12c7bd8decb04cb55403478ecbc16c60da2d66e9a4",
+        "offset": "0x0",
+        "detail": "2240块，解压284560060B，file_end_exact=true"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\f\\a\\fab72152d7112058",
+        "sha256": "06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f",
+        "offset": "0x0",
+        "detail": "789块，解压101193260B，file_end_exact=true"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-input-config",
+        "note": "包内AssetBundle容器将资源路径关联到InputConfig对象"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-action-break-queue",
+        "note": "同包嵌入类型树支持直接读取真实字段"
+      },
+      {
+        "label": "后续小目录总长变体",
+        "target": "format-small-bundle-total",
+        "note": "首轮5包均满足+30；后续3个小包需再减目录零填充，其他校验保持严格。"
+      }
+    ],
+    "researchNotes": [
+      "复现脚本 tools/game-research/action_probe.py；目录审计、逐块SHA256和CAB SHA256在各包目录block-audit.json。",
+      "大包先--directory-only确认总大小，再按块流式写出；没有在内存同时展开两包完整对象树。"
+    ],
+    "unknowns": [
+      "头部改写由哪个构建步骤生成尚未恢复。",
+      "不是对GameAssembly保护载荷或反作弊模块的解析。"
+    ]
+  },
+  {
+    "id": "combat-input-config",
+    "title": "InputConfig：闪避与攻击的输入绑定",
+    "kind": "configuration",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "Dodge绑定名为Guard、默认按钮left shift；LightAttack绑定NormalAttack/mouse 0。字段来自真正的InputConfig对象及内嵌类型树，不是只靠全局字符串。",
+    "code": [
+      {
+        "language": "json",
+        "label": "内嵌类型树解析所得字段摘录",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"Dodge\": {\n    \"Name\": \"Guard\",\n    \"PositiveButton\": \"left shift\",\n    \"Gravity\": 1000.0,\n    \"Dead\": 0.0010000000474974513,\n    \"Sensitivity\": 1000.0\n  },\n  \"LightAttack\": {\n    \"Name\": \"NormalAttack\",\n    \"PositiveButton\": \"mouse 0\",\n    \"Gravity\": 1000.0,\n    \"Dead\": 0.0010000000474974513,\n    \"Sensitivity\": 1000.0\n  },\n  \"HeavyAttack\": {\n    \"Name\": \"HeavyAttack\",\n    \"PositiveButton\": \"mouse 1\",\n    \"Gravity\": 1000.0,\n    \"Dead\": 0.0010000000474974513,\n    \"Sensitivity\": 1000.0\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/a89c86ec6df2a5d1/CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x10b040",
+        "detail": "对象pathID=-4900778118229796970，1172B；m_Script pathID=5165459557012595082"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-action-break-queue",
+        "note": "同属于输入处理配置；调用先后顺序尚未从方法体确认"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-cross-state-input-cache",
+        "note": "同包缓存配置；消费者未知"
+      }
+    ],
+    "unknowns": [
+      "运行时改键、InputSystem覆盖顺序、采样线程和读取时点未恢复。",
+      "Gravity/Sensitivity=1000和Dead≈0.001是输入轴参数，不是攻击或闪避判定时间。",
+      "未恢复InputConfig消费者的方法签名或游戏源码。"
+    ]
+  },
+  {
+    "id": "combat-action-break-queue",
+    "title": "ActionBreakQueueConfig：输入队列与QuickShock字段",
+    "kind": "configuration",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "已恢复全部252字节对象：包含QuickShock、4条InputQueueItem、checkStateInfo与允许状态列表。Interval字段为float，但没有单位元数据和消费方法；60、0.7632、0.2不得转换成通用振刀窗口。",
+    "code": [
+      {
+        "language": "json",
+        "label": "内嵌类型树解析所得字段摘录",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"DiffAttackShockEnable\": 1,\n  \"NewQuickShockKeyInterval\": 60.0,\n  \"JumpQuickShockInterval\": 0.7631999850273132,\n  \"InputQueueItemList\": [\n    {\n      \"motionInput\": 33026,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        64\n      ],\n      \"comboInterval\": 0.0,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 33026,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1\n      ],\n      \"comboInterval\": 0.0,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 33024,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1,\n        64\n      ],\n      \"comboInterval\": 0.20000000298023224,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 0,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1,\n        64\n      ],\n      \"comboInterval\": 0.20000000298023224,\n      \"shockBreaktype\": 16384\n    }\n  ],\n  \"checkStateInfo\": {\n    \"setHash\": -1179861089\n  },\n  \"comboInputInterval\": 0.20000000298023224,\n  \"QuickShockConfig\": {\n    \"EnableShockHeroStatus\": [\n      3,\n      2\n    ]\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/a89c86ec6df2a5d1/CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x90320",
+        "detail": "pathID=8322858256506176295；长度252；m_Script=1837414810371742443。内嵌类型树：Interval=float，motionInput/comboInputQueue/shockBreaktype=SInt64"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-cross-state-input-cache",
+        "note": "都有输入位掩码整数，但枚举定义与执行顺序仍未知"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-window-evidence-gap",
+        "note": "存在参数不等于命中有效期"
+      }
+    ],
+    "unknowns": [
+      "NewQuickShockKeyInterval、JumpQuickShockInterval和comboInputInterval的单位及换算。",
+      "shockBreaktype=16384、输入1/64/33024/33026和EnableShockHeroStatus[3,2]对应枚举名称。",
+      "checkStateInfo.setHash=-1179861089的名字及是否用于振刀。",
+      "QuickShock与中文振刀的具体函数链尚未证实，保留原字段名。"
+    ]
+  },
+  {
+    "id": "combat-cross-state-input-cache",
+    "title": "CrossStateInputCacheConfig：跨状态输入保留",
+    "kind": "configuration",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "对象含8条AllItems与19条AllCacheItems。两条Tag规则KeepCacheMaxTime为float约0.6，其余示例为0；0的特殊意义和0.6的单位不能由字段名推定。",
+    "code": [
+      {
+        "language": "json",
+        "label": "内嵌类型树解析所得字段摘录",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"UseNewConfigEnable\": 1,\n  \"AllItems_count\": 8,\n  \"AllCacheItems_count\": 19,\n  \"AllCacheItems_7_8\": [\n    {\n      \"StateFrom\": 0,\n      \"TagFrom\": 878108615,\n      \"StateTo\": 0,\n      \"TagTo\": 878108615,\n      \"KeepCacheType\": 33026,\n      \"KeepCacheMaxTime\": 0.6000000238418579\n    },\n    {\n      \"StateFrom\": 0,\n      \"TagFrom\": -635822784,\n      \"StateTo\": 0,\n      \"TagTo\": 1223430848,\n      \"KeepCacheType\": 268468482,\n      \"KeepCacheMaxTime\": 0.6000000238418579\n    }\n  ]\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/a89c86ec6df2a5d1/CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x183590",
+        "detail": "pathID=901337601927478837；768B；m_Script=-1798814918392357398。State/Tag=int，KeepCacheType=SInt64，KeepCacheMaxTime=float"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-state-hash-correspondence",
+        "note": "数值与已导出名字相匹配，但保留为推断"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-window-evidence-gap",
+        "note": "输入保留时限不是无敌帧或振刀有效期"
+      }
+    ],
+    "unknowns": [
+      "UseNewConfigEnable=1是否被当前运行环境采用。",
+      "保留、消费、清空缓存的实现以及各时间值单位。",
+      "State/Tag/KeepCacheType的完整类型与枚举。"
+    ]
+  },
+  {
+    "id": "combat-state-hash-correspondence",
+    "title": "State/Tag整数与动画名字的CRC32数值对应",
+    "kind": "cross-reference",
+    "module": "动作与动画",
+    "status": "inferred",
+    "summary": "在animation_info的名字中，30个缓存State/Tag整数存在CRC32数值相同项。0.6规则的三个Tag对应dinner_hurt、dinner_hurt_lie、dinner_getup，是受击/起身方向的线索；不是已恢复的哈希函数调用或缓存执行逻辑。",
+    "code": [
+      {
+        "language": "json",
+        "label": "原始名字偏移与计算结果；CRC32关联推断",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"878108615\": [\n    {\n      \"name\": \"dinner_hurt\",\n      \"field\": 4,\n      \"offset\": \"0x68b525\",\n      \"crc32\": 878108615,\n      \"target_signed\": 878108615\n    }\n  ],\n  \"-635822784\": [\n    {\n      \"name\": \"dinner_hurt_lie\",\n      \"field\": 4,\n      \"offset\": \"0x68b559\",\n      \"crc32\": 3659144512,\n      \"target_signed\": -635822784\n    }\n  ],\n  \"1223430848\": [\n    {\n      \"name\": \"dinner_getup\",\n      \"field\": 4,\n      \"offset\": \"0x68c3a6\",\n      \"crc32\": 1223430848,\n      \"target_signed\": 1223430848\n    }\n  ],\n  \"-1561564978\": [\n    {\n      \"name\": \"attack_501_prepare\",\n      \"field\": 3,\n      \"offset\": \"0x670657\",\n      \"crc32\": 2733402318,\n      \"target_signed\": -1561564978\n    }\n  ],\n  \"1913541134\": [\n    {\n      \"name\": \"attack_501_charge\",\n      \"field\": 3,\n      \"offset\": \"0x6705ed\",\n      \"crc32\": 1913541134,\n      \"target_signed\": 1913541134\n    }\n  ],\n  \"720336948\": [\n    {\n      \"name\": \"attack_501\",\n      \"field\": 3,\n      \"offset\": \"0x67058e\",\n      \"crc32\": 720336948,\n      \"target_signed\": 720336948\n    }\n  ]\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0x68b525",
+        "detail": "同一导出数据中dinner_hurt名字所在wire字段；各项完整位置见state-hash-links.json"
+      }
+    ],
+    "unknowns": [
+      "CRC32名字对应不自动证明运行时使用该算法。",
+      "控制器name/第二字段的CRC32假设0/36匹配，已否定该字段配对，未用其支持状态映射。",
+      "可能存在名字别名、版本差异和整数碰撞，需要方法调用或正式schema补证。"
+    ]
+  },
+  {
+    "id": "combat-animation-samples",
+    "title": "3份攻击/Parry/Dodge动画片段：采样率与事件",
+    "kind": "resource",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "3个AnimationClip已完整结构化读取，m_SampleRate均为30，m_Events均为空。stop分别约1.0、1.5、1.0，是片段时间数据；不能从clip长度推导振刀、无敌、命中或输入取消窗口。",
+    "code": [
+      {
+        "language": "json",
+        "label": "真实AnimationClip字段；时间解释限于动画时间轴",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"path\": \"assets/res/animclipadapter/15/female_saber_attack_heavy_02_recover.anim\",\n    \"path_id\": -4599233872496162108,\n    \"byte_start\": 5371864,\n    \"byte_size\": 23720,\n    \"sampleRate\": 30.0,\n    \"start\": 0.0,\n    \"stop\": 1.000000238418579,\n    \"events\": []\n  },\n  {\n    \"path\": \"assets/res/animclipadapter/15/male_ka_parry_02.anim\",\n    \"path_id\": 2668180580683942473,\n    \"byte_start\": 11886416,\n    \"byte_size\": 26608,\n    \"sampleRate\": 30.0,\n    \"start\": 0.0,\n    \"stop\": 1.5000001192092896,\n    \"events\": []\n  },\n  {\n    \"path\": \"assets/res/animclipadapter/15/male_bow_dodge_back_double_soul_01.anim\",\n    \"path_id\": 4576268084447190315,\n    \"byte_start\": 6296424,\n    \"byte_size\": 14320,\n    \"sampleRate\": 30.0,\n    \"start\": 0.0,\n    \"stop\": 1.0,\n    \"events\": []\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/024c31a42ea70a3f/CAB-941288add7ce8a5772a70ca8e701ed6b",
+        "sha256": "b238b90b372fe358cd11096a334c74d9426576c761bb0c6dc2da3ad343633607",
+        "offset": "0x51f7d8",
+        "detail": "female_saber_attack_heavy_02_recover；pathID=-4599233872496162108；对象23720B"
+      },
+      {
+        "path": "artifacts/game-research/combat/024c31a42ea70a3f/CAB-941288add7ce8a5772a70ca8e701ed6b",
+        "sha256": "b238b90b372fe358cd11096a334c74d9426576c761bb0c6dc2da3ad343633607",
+        "offset": "0xb55f50",
+        "detail": "male_ka_parry_02；pathID=2668180580683942473；对象26608B"
+      },
+      {
+        "path": "artifacts/game-research/combat/024c31a42ea70a3f/CAB-941288add7ce8a5772a70ca8e701ed6b",
+        "sha256": "b238b90b372fe358cd11096a334c74d9426576c761bb0c6dc2da3ad343633607",
+        "offset": "0x601368",
+        "detail": "male_bow_dodge_back_double_soul_01；pathID=4576268084447190315；对象14320B"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-target-archives",
+        "note": "另有独立动作事件和状态数据，空m_Events不证明游戏没有事件系统"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Unity AnimationClip.frameRate",
+        "url": "https://docs.unity3d.com/2019.4/Documentation/ScriptReference/AnimationClip-frameRate.html"
+      },
+      {
+        "title": "Unity AnimationClip.length",
+        "url": "https://docs.unity3d.com/2019.4/Documentation/ScriptReference/AnimationClip-length.html"
+      }
+    ],
+    "unknowns": [
+      "播放速度、状态混合、变速、可中断点、特定武器与场景采用的片段未核验。",
+      "名称含parry不证明它就是玩家通用振刀动作。",
+      "3个样本不代表所有动画m_Events均为空。"
+    ]
+  },
+  {
+    "id": "combat-target-archives",
+    "title": "动作状态、转换、连招、全局事件的真实载荷",
+    "kind": "resource",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "从同一已校验CAB仅提取11个明确目标TextAsset，获得动作状态集、转换、连招及事件数据。多个载荷从首字节到末尾可按protobuf wire规则完整消费；没有.proto/schema时只能报告字段号/原始值，不能自行命名时间参数。",
+    "code": [
+      {
+        "language": "json",
+        "label": "目标TextAsset清单；不是全包或全游戏源码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"anim_state_set_archive\",\n    \"bytes\": 8103962,\n    \"path_id\": 6509552020447223016,\n    \"payload_cab_offset\": \"0x9947068\",\n    \"sha256\": \"8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b\"\n  },\n  {\n    \"name\": \"character_stereo_dodge_config_archive\",\n    \"bytes\": 492,\n    \"path_id\": 8432208512544178371,\n    \"payload_cab_offset\": \"0xb0b3a30\",\n    \"sha256\": \"ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9\"\n  },\n  {\n    \"name\": \"charge_action_trans_param_archive\",\n    \"bytes\": 38586,\n    \"path_id\": -5662739904876653641,\n    \"payload_cab_offset\": \"0xb0c1b94\",\n    \"sha256\": \"08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21\"\n  },\n  {\n    \"name\": \"combo_graph_archive\",\n    \"bytes\": 3539585,\n    \"path_id\": 4148642664715223420,\n    \"payload_cab_offset\": \"0xb0d525c\",\n    \"sha256\": \"d761a4cf2d857201539597de1d679934f40c9de342020452089206ba5bdcd7af\"\n  },\n  {\n    \"name\": \"global_battle_action_event_archive\",\n    \"bytes\": 385101,\n    \"path_id\": 1239462704720449119,\n    \"payload_cab_offset\": \"0xc661af4\",\n    \"sha256\": \"b48ed685eaaeef269a1bc4d4a27cb2a98be286d0cd4ce980b859edc6b69a8914\"\n  },\n  {\n    \"name\": \"hero_skill_state_set_config_archive\",\n    \"bytes\": 44543,\n    \"path_id\": 7195465692246848835,\n    \"payload_cab_offset\": \"0xc7aa87c\",\n    \"sha256\": \"7aa9a7b0a59e52fee4363647a1cd942fc1c80a17499bd731a9584e309a02a180\"\n  },\n  {\n    \"name\": \"state_set_effect_archive\",\n    \"bytes\": 3168,\n    \"path_id\": -7002277852452916232,\n    \"payload_cab_offset\": \"0x1024e900\",\n    \"sha256\": \"781a5e2561671fc65ab59d40d7aed868a19df36df75a2c7c78940dd7d795e316\"\n  },\n  {\n    \"name\": \"all_flat_playable_animators_archive\",\n    \"bytes\": 3466931,\n    \"path_id\": -2962589453218656225,\n    \"payload_cab_offset\": \"0x95f8994\",\n    \"sha256\": \"dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3\"\n  },\n  {\n    \"name\": \"animation_info_archive\",\n    \"bytes\": 10270566,\n    \"path_id\": 1312901769205203018,\n    \"payload_cab_offset\": \"0xa1018a8\",\n    \"sha256\": \"2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e\"\n  },\n  {\n    \"name\": \"animator_transition_archive\",\n    \"bytes\": 576178,\n    \"path_id\": -6261413637893168332,\n    \"payload_cab_offset\": \"0xaacd034\",\n    \"sha256\": \"d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b\"\n  },\n  {\n    \"name\": \"animator_transition_ex_archive\",\n    \"bytes\": 3130455,\n    \"path_id\": 5955709698081174344,\n    \"payload_cab_offset\": \"0xab59b10\",\n    \"sha256\": \"d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0\"\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/e50ef81ba77ae51a/CAB-5930c483fce91449e43eba1a03886d5e",
+        "sha256": "714f99e6aaca4524ea47d6a284d7613a335c21ff76603b19f5d0b88f4693fdb4",
+        "offset": "0x95f8968",
+        "detail": "源CAB含161个TextAsset；仅点名目标被导出。全部精确payload偏移见target-archives.json"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-cross-state-input-cache",
+        "note": "状态/Tag数字关联，消费者未恢复"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-window-evidence-gap",
+        "note": "需schema与消费代码才能确定单位与边界"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Protocol Buffers wire encoding",
+        "url": "https://protobuf.dev/programming-guides/encoding/"
+      }
+    ],
+    "unknowns": [
+      "wire type5既可为float也可为fixed32/sfixed32；类型名不能从位模式单独决定。",
+      "wire type2可表示字符串、bytes、嵌套消息或packed字段；没有schema时不能强行选择语义。",
+      "原始protobuf字段号与MonoScript类名之间尚未建立方法/描述符映射。"
+    ]
+  },
+  {
+    "id": "combat-xls-payloads",
+    "title": "BattleAction / HitAction / ComboConfig载荷",
+    "kind": "resource",
+    "module": "动作与动画",
+    "status": "observed",
+    "summary": "本条保留原样载荷指纹与 Danlu 格式排除证据。后续已另行恢复周期 XOR 转换、DDBL 容器及动作行结构，见关联的 xls-* 条目；仍未取得游戏 Reader 或战斗执行函数。",
+    "code": [
+      {
+        "language": "json",
+        "label": "内嵌类型树解析所得字段摘录",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"BattleAction\",\n    \"bytes\": 1092118,\n    \"payload_cab_offset\": \"0x13ac98c\",\n    \"sha256\": \"1bf27833db1814882af79982d8071219a67a9e8f913bd78826c619ad8bdd97a9\",\n    \"head32\": \"062536386d65416378696f6e7b3504304d6111300e6506397538063412615e33\"\n  },\n  {\n    \"name\": \"ComboConfig\",\n    \"bytes\": 50456,\n    \"payload_cab_offset\": \"0x183963c\",\n    \"sha256\": \"9cfab6b1de5191cc7a9e11ba3ca312e49e46f0c8e5431951d573c23efb46354a\",\n    \"head32\": \"072b2f2e6e436f6e6d69673976655f390c6552620a637a3457655a6607375a39\"\n  },\n  {\n    \"name\": \"HitAction\",\n    \"bytes\": 11158,\n    \"payload_cab_offset\": \"0x29c35a4\",\n    \"sha256\": \"876ff8efa72aac195d9ac93d531b24b07b6928eac6e8647ecea788fc232ae2ee\",\n    \"head32\": \"0c2d360d6274696f6739356578390865446224635a344c655d660e375d393739\"\n  }\n]"
+      },
+      {
+        "language": "asm",
+        "label": "DanluDecrypt 导出及内部例程的实际指令摘录",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x106d / file 0x46d  4c 8b 0d 94 2f 00 00  mov r9, qword ptr [rip + 0x2f94]\nRVA 0x1090 / file 0x490  0f b6 10  movzx edx, byte ptr [rax]\nRVA 0x10e7 / file 0x4e7  46 8b 74 20 01  mov r14d, dword ptr [rax + r12 + 1]\nRVA 0x10ec / file 0x4ec  48 8d 58 05  lea rbx, [rax + 5]\nRVA 0x1113 / file 0x513  41 b8 80 00 00 00  mov r8d, 0x80\nRVA 0x1122 / file 0x522  e8 59 01 00 00  call 0x1280\nRVA 0x1127 / file 0x527  49 8d 14 34  lea rdx, [r12 + rsi]\nRVA 0x1136 / file 0x536  e8 a5 00 00 00  call 0x11e0\nRVA 0x1261 / file 0x661  42 32 14 1f  xor dl, byte ptr [rdi + r11]\nRVA 0x1310 / file 0x710  41 0f be 04 11  movsx eax, byte ptr [r9 + rdx]"
+      },
+      {
+        "language": "c",
+        "label": "普通辅助 DLL 的静态重建；与目标 XLS 关联被排除",
+        "sourceKind": "pseudocode",
+        "content": "// 静态重建的主体流程；省略错误输出/栈保护，不是游戏源代码。\n// 原始 C/C++ 完整签名未恢复，变量名由研究者命名。\n*out_length = 0;\nif (input == null || c_string(input) != \"encrypt_rc4_file\") return null;\nlength = read_u32_le(input + 0x10);\nkey = input + 0x14;       // 后续状态初始化收到 key_length = 0x80\ncipher = input + 0x94;\noutput = allocate(length);\nstate_init_at_RVA_1280(state, key, 0x80);\nstream_xor_at_RVA_11E0(state, cipher, length, output);\n*out_length = length;\nreturn output;\n// 256字节状态、交换与XOR呈RC4形态；0x1310使用movsx读取key字节，\n// 因此没有把完整算法偷换成未经边界核验的通用RC4库调用。"
+      },
+      {
+        "language": "json",
+        "label": "三份原样目标载荷与 Danlu magic 的匹配结果；此排除阶段未解码",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"BattleAction\",\n    \"path\": \"artifacts\\\\game-research\\\\combat\\\\BattleAction.bytes\",\n    \"bytes\": 1092118,\n    \"sha256\": \"1bf27833db1814882af79982d8071219a67a9e8f913bd78826c619ad8bdd97a9\",\n    \"magic_match\": false,\n    \"head32\": \"062536386d65416378696f6e7b3504304d6111300e6506397538063412615e33\",\n    \"first_embedded_magic_offset\": -1\n  },\n  {\n    \"name\": \"ComboConfig\",\n    \"path\": \"artifacts\\\\game-research\\\\combat\\\\ComboConfig.bytes\",\n    \"bytes\": 50456,\n    \"sha256\": \"9cfab6b1de5191cc7a9e11ba3ca312e49e46f0c8e5431951d573c23efb46354a\",\n    \"magic_match\": false,\n    \"head32\": \"072b2f2e6e436f6e6d69673976655f390c6552620a637a3457655a6607375a39\",\n    \"first_embedded_magic_offset\": -1\n  },\n  {\n    \"name\": \"HitAction\",\n    \"path\": \"artifacts\\\\game-research\\\\combat\\\\HitAction.bytes\",\n    \"bytes\": 11158,\n    \"sha256\": \"876ff8efa72aac195d9ac93d531b24b07b6928eac6e8647ecea788fc232ae2ee\",\n    \"magic_match\": false,\n    \"head32\": \"0c2d360d6274696f6739356578390865446224635a344c655d660e375d393739\",\n    \"first_embedded_magic_offset\": -1\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/combat/fab72152d7112058/CAB-1bb1a21f2a4fdd434d44819c092abedd",
+        "sha256": "90b644e9296010f71dbd17534bbd05ec6e776a5e97dd74701a30cbc48824d9f6",
+        "offset": "0x13ac98c",
+        "detail": "首轮提取3个目标TextAsset；后续另取2个同包对照。没有批量解释本包500张表。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\Plugins\\x86_64\\DanluDecrypt.dll",
+        "sha256": "2812f353c839312405bd69520218c4bb0c33dedf0a2650c1dc2f3531043688a0",
+        "rva": "0x1000",
+        "offset": "0x400",
+        "detail": "导出函数至0x1189 ret；内部状态初始化0x1280..0x136E、流循环0x11E0..0x127C。magic常量RVA0x3170/file0x1970，引用指针RVA0x4008。只读反汇编，未加载或调用DLL。"
+      }
+    ],
+    "unknowns": [
+      "逐列业务名称、枚举定义与游戏 Reader 方法体尚未恢复；新恢复的字节语法另见 xls-* 条目。",
+      "字段、时窗与运行时覆盖逻辑未知。",
+      "Danlu导出的实际调用者及适用资源仍未确定；三份目标载荷不匹配不能排除其他资源使用该格式。",
+      "已恢复的行结构不能直接证明运行时消费、状态切换或窗口时间。"
+    ],
+    "researchNotes": [
+      "普通DanluDecrypt.dll确有decrypt_from_buffer_to_buffer和mem_free导出，但目标BattleAction/ComboConfig/HitAction三份载荷均不以encrypt_rc4_file\\0开头，完整载荷中也没有该标记。因此没有采用此导出解表；后续独立恢复的周期 XOR 规则在5份完整 DDBL 样本上通过校验。",
+      "同轮点名检查LhyhPlugin.dll、lib_burst_generated.dll、FuxiEndInference.dll的PE/导出；四者CLR目录均为0。前者导出指向D3D纹理/设备/同步辅助，后两者分别为多组不具语义的Burst符号与推理API；没有取得动作表schema或战斗执行方法。范围只是这四个普通DLL，不能外推为全目录排除。",
+      "MonoScript中Gen_ComboConfig_BinaryReader及XlsCode.dll属于类型身份记录，不等于已取得reader方法体或独立托管程序集。下一阶段优先找这些目标的真实字段描述符/读取方法映射，而不是从float外观猜时间单位。"
+    ],
+    "relations": [
+      {"label": "后续恢复的周期转换", "target": "xls-periodic-mask", "note": "实际恢复与5份完整样本验证；未执行游戏解码函数。"},
+      {"label": "DDBL 容器和行索引", "target": "xls-ddbl-container", "note": "逐行边界、ID与文件末尾精确校验。"},
+      {"label": "真实动作行记录", "target": "xls-action-records", "note": "行ID、原始文本及字段字节；不是战斗方法体。"}
+    ]
+  },
+  {
+    "id": "combat-window-evidence-gap",
+    "title": "攻击、闪避、振刀窗口：尚未建立的证据环节",
+    "kind": "research-gap",
+    "module": "动作与动画",
+    "status": "unknown",
+    "summary": "目前确认输入配置、缓存原始字段、资源包映射和样本动画；没有恢复完整消费方法、武器/角色/状态参数选择、碰撞条件或网络确认时序。不能发布具体通用窗口帧数、攻击有效期或无敌时长。",
+    "code": [
+      {
+        "language": "text",
+        "sourceKind": "pseudocode",
+        "label": "研究链路图；箭头表示待核验问题，不是假造调用栈",
+        "content": "InputConfig [已观察字段]\n  → 读取/采样方法 [未恢复]\n  → 输入队列与跨状态缓存 [已观察配置，方法/单位未恢复]\n  → 动作/状态/转换 archive [已取原始载荷，schema不完整]\n  → 命中、无敌、振刀条件 [尚缺执行逻辑与生效区间]\n  → 网络确认/回滚 [由网络层研究补证]\n  → 动画/事件/视觉 [部分资源已观察，不等于判定边界]"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "combat-action-break-queue",
+        "note": "不要把float参数直接转成帧数"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-animation-samples",
+        "note": "动画长度不等于判定有效期"
+      },
+      {
+        "label": "相关证据",
+        "target": "combat-target-archives",
+        "note": "下轮优先恢复目标schema和消费者"
+      }
+    ],
+    "unknowns": [
+      "当前模式、武器、角色、魂玉和招式分支的唯一实例化配置。",
+      "各时间字段以秒、毫秒、帧、tick或归一化动画时间计量的证据。",
+      "客户端预测/服务器权威确认与可见动画之间的偏差。"
+    ]
+  }
+]

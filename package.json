@@ -1,6 +1,6 @@
 {
     "name": "task-nexus-tauri",
-    "version": "4.0.0",
+    "version": "4.2.0",
     "private": true,
     "type": "module",
     "scripts": {
@@ -11,7 +11,7 @@
         "tauri:dev": "tauri dev",
         "tauri:build": "tauri build",
         "tauri:build:installer": "tauri build -b msi -b nsis && node scripts/release.mjs installer",
-        "tauri:build:portable": "tauri build --no-bundle && node scripts/release.mjs portable"
+        "tauri:build:portable": "tauri build --no-bundle && cargo build --manifest-path src-tauri/Cargo.toml --release --bin tn-cli && node scripts/release.mjs portable"
     },
     "dependencies": {
         "@tanstack/react-virtual": "^3.13.16",

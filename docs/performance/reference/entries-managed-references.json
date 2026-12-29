@@ -1,0 +1,416 @@
+[
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      },
+      {
+        "title": "Unity官方TextDumper：v1 registry读取循环与Terminus",
+        "url": "https://github.com/Unity-Technologies/UnityDataTools/blob/main/TextDumper/TextDumperTool.cs"
+      },
+      {
+        "title": "UnityPy上游问题347：v1 registry只读首项的不足",
+        "url": "https://github.com/K0lb3/UnityPy/issues/347"
+      }
+    ],
+    "id": "managed-registry-v1",
+    "title": "ManagedReferencesRegistry v1：补齐3个真实配置读取",
+    "kind": "format",
+    "status": "observed",
+    "summary": "此前3个内嵌schema对象因只读首项而不足528/21584/2284字节。新增独立有界解析器读取类型三元组、StringPrimaryKey.value和精确Terminus，3个对象全部消费到原始末尾，共56条注册记录、58处引用字段；保留空类型、空字符串和字符串0的区别。",
+    "code": [
+      {
+        "language": "python",
+        "label": "本项目的实际有界v1解析器；不是游戏反编译方法，也未修改UnityPy",
+        "sourceKind": "project_source",
+        "content": "def parse_registry(raw, offset, allowed_type=SUPPORTED, max_records=10000):\n    if max_records < 0 or offset < 0 or offset % 4 or offset + 4 > len(raw):\n        raise ValueError(\"Invalid registry start\")\n    version = struct.unpack_from(\"<i\", raw, offset)[0]\n    if version != 1:\n        raise ValueError(\"Only v1 supported\")\n    pos, rows = offset + 4, []\n    for _ in range(max_records + 1):\n        begin = pos\n        cls, pos, _ = read_string(raw, pos)\n        ns, pos, _ = read_string(raw, pos)\n        asm, pos, _ = read_string(raw, pos)\n        identity = (cls, ns, asm)\n        if identity == TERMINUS:\n            if pos != len(raw):\n                raise ValueError(\"Trailing bytes after terminus\")\n            return {\"version\": version, \"object_relative_offset\": offset, \"end\": pos,\n                    \"entries\": rows, \"terminus_offset\": begin, \"exact_object_end\": True}\n        if identity not in (allowed_type, (\"\", \"\", \"\")):\n            raise ValueError(f\"Reference type missing or unsupported at {begin}: {identity!r}\")\n        if len(rows) >= max_records:\n            raise ValueError(\"Registry record bound reached\")\n        empty_type = identity == (\"\", \"\", \"\")\n        value, value_offset = None, None\n        if not empty_type:\n            value, pos, value_offset = read_string(raw, pos)\n        rows.append({\"index\": len(rows), \"object_relative_offset\": begin, \"end\": pos,\n                     \"type\": {\"class\": cls, \"ns\": ns, \"asm\": asm},\n                     \"data\": None if empty_type else {\"value\": value}, \"empty_type\": empty_type, \"value_offset\": value_offset,\n                     \"bytes_sha256\": sha(raw[begin:pos])})\n    raise ValueError(\"Terminus missing\")\n"
+      },
+      {
+        "language": "json",
+        "label": "3个真实对象的原字节边界与完整消费",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"class\": \"ShockEffectConfig\",\n    \"path_id\": \"-8293824839055171313\",\n    \"cab_offset\": 1418704,\n    \"bytes\": 528,\n    \"prefix_bytes\": 120,\n    \"reference_count\": 5,\n    \"exact_object_end\": true\n  },\n  {\n    \"class\": \"ChainAimConfig\",\n    \"path_id\": \"-8175068356255194242\",\n    \"cab_offset\": 1563992,\n    \"bytes\": 21584,\n    \"prefix_bytes\": 19336,\n    \"reference_count\": 34,\n    \"exact_object_end\": true\n  },\n  {\n    \"class\": \"HitExtraVisualConfig\",\n    \"path_id\": \"6017831186914895226\",\n    \"cab_offset\": 1091408,\n    \"bytes\": 2284,\n    \"prefix_bytes\": 1192,\n    \"reference_count\": 17,\n    \"exact_object_end\": true\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15a5d0",
+        "detail": "真实ShockEffectConfig，pathID=-8293824839055171313，528字节，对象raw SHA256=b97679aaf842a634b7e75407bdf3ede0da760cc952a4017671f046ac309a3842；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\ShockEffectConfig.json",
+        "sha256": "83b0d124ebd84efb2e4471eb4c8ab38e3f5db42f6be595511e4e3ad2a9e4ea47",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x17dd58",
+        "detail": "真实ChainAimConfig，pathID=-8175068356255194242，21584字节，对象raw SHA256=8da6f4ed95ee20ebddd2b1ae8887cf6e8d799f5feff7f06d13472bba9d43e50a；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\ChainAimConfig.json",
+        "sha256": "359835db50bf0fb77d05439af095df69ebd4167b62cef90eb5e42f5a00608b5e",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x10a750",
+        "detail": "真实HitExtraVisualConfig，pathID=6017831186914895226，2284字节，对象raw SHA256=b4a93091c6e5f2d5a5365bfc62958de8cecbb18766c7ca274217690a00c57f75；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\HitExtraVisualConfig.json",
+        "sha256": "d5001a35dc8997d2f517588a2264977b23d4dde8e0143a46d380ac2d7dafc0b4",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "振刀表现配置",
+        "target": "shock-effect-config"
+      },
+      {
+        "label": "命中表现结果",
+        "target": "hit-extra-visual-config"
+      },
+      {
+        "label": "飞索配置",
+        "target": "chain-aim-config"
+      }
+    ],
+    "unknowns": [
+      "仅支持真实观察到的StringPrimaryKey v1字段布局及空类型记录，未声称支持任意托管类或v2/v3。",
+      "前缀由未修改的UnityPy类型树读取，注册表自行解析；没有执行或加载游戏DLL。",
+      "托管引用数组索引是文件内部数据，不能当作函数地址、时间或网络ID。"
+    ]
+  },
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      }
+    ],
+    "id": "shock-effect-config",
+    "title": "ShockEffectConfig：5个振刀红光ID与StringPrimaryKey",
+    "kind": "type_reference",
+    "status": "observed",
+    "signature": "ShockEffectConfig / StringPrimaryKey — 真实MonoScript身份及内嵌字段；执行方法未知",
+    "summary": "shockEffectList保存Id=1000..1004、Comment与ShockFx托管引用。5个引用分别恢复为通用振刀红光3、通用跳跃、双节棍、双节棍跳跃和大佛红光键；shockMatAnimList为空。现在取得真实数据映射，仍没有启用或判定方法。",
+    "code": [
+      {
+        "language": "json",
+        "label": "528字节对象的完整解析；references.entries索引与ShockFx.id对应",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 0\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 9064444441592582089\n  },\n  \"m_Name\": \"ShockEffectConfig\",\n  \"shockEffectList\": [\n    {\n      \"Id\": 1000,\n      \"Comment\": \"\",\n      \"ShockFx\": {\n        \"id\": 0\n      }\n    },\n    {\n      \"Id\": 1001,\n      \"Comment\": \"\",\n      \"ShockFx\": {\n        \"id\": 1\n      }\n    },\n    {\n      \"Id\": 1002,\n      \"Comment\": \"\",\n      \"ShockFx\": {\n        \"id\": 2\n      }\n    },\n    {\n      \"Id\": 1003,\n      \"Comment\": \"\",\n      \"ShockFx\": {\n        \"id\": 3\n      }\n    },\n    {\n      \"Id\": 1004,\n      \"Comment\": \"\",\n      \"ShockFx\": {\n        \"id\": 4\n      }\n    }\n  ],\n  \"shockMatAnimList\": [],\n  \"references\": {\n    \"version\": 1,\n    \"object_relative_offset\": 120,\n    \"end\": 528,\n    \"entries\": [\n      {\n        \"index\": 0,\n        \"object_relative_offset\": 124,\n        \"end\": 192,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"通用振刀红光3\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 172,\n        \"bytes_sha256\": \"f8af9119ad48112c6c5e4167bf74eb94a670e076407fe6bddc6654f4c2bffbf8\"\n      },\n      {\n        \"index\": 1,\n        \"object_relative_offset\": 192,\n        \"end\": 268,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"通用振刀红光3跳跃\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 240,\n        \"bytes_sha256\": \"e776cd2e161ec6f6ec2899a0306d87c0d5e813ba0eb2bdae038788e99ba0313b\"\n      },\n      {\n        \"index\": 2,\n        \"object_relative_offset\": 268,\n        \"end\": 340,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"双节棍振刀红光3\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 316,\n        \"bytes_sha256\": \"4ec47c70310794f6522128ec2a54bfd80418fdfac767fcb53630f8d8bc29c9cc\"\n      },\n      {\n        \"index\": 3,\n        \"object_relative_offset\": 340,\n        \"end\": 416,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"双节棍振刀红光3跳跃\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 388,\n        \"bytes_sha256\": \"bcdcadccf992ec756e53b981a2590e95e950d8efc01090bac02af17a4a0393c2\"\n      },\n      {\n        \"index\": 4,\n        \"object_relative_offset\": 416,\n        \"end\": 484,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"大佛振刀红光\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 464,\n        \"bytes_sha256\": \"a04991eba68ca5c7f81825d98e37496b2233e441ae4e03dd8d5ae38a581db480\"\n      }\n    ],\n    \"terminus_offset\": 484,\n    \"exact_object_end\": true\n  }\n}"
+      },
+      {
+        "language": "text",
+        "label": "ShockEffectConfig真实内嵌schema；包含duration/timeMode字段但对应列表为空",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    ShockEffectItem shockEffectList // ByteSize{-1}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      Array Array // ByteSize{-1}, Index{13},                 Version{1}, TypeFlags{1}, MetaFlag{32768}\n        int size // ByteSize{4}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        ShockEffectItem data // ByteSize{-1}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n          int Id // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          string Comment // ByteSize{-1}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n            Array Array // ByteSize{-1}, Index{18},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n              int size // ByteSize{4}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n              char data // ByteSize{1}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n          managedReference ShockFx // ByteSize{4}, Index{21},                 Version{1}, TypeFlags{2}, MetaFlag{0}\n            int id // ByteSize{4}, Index{22},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    ShockMaterialAnimItem shockMatAnimList // ByteSize{-1}, Index{23},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      Array Array // ByteSize{-1}, Index{24},                 Version{1}, TypeFlags{1}, MetaFlag{32768}\n        int size // ByteSize{4}, Index{25},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        ShockMaterialAnimItem data // ByteSize{-1}, Index{26},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n          int Id // ByteSize{4}, Index{27},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          string Comment // ByteSize{-1}, Index{28},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n            Array Array // ByteSize{-1}, Index{29},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n              int size // ByteSize{4}, Index{30},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n              char data // ByteSize{1}, Index{31},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n          ActorMaterialEffectTrackParam ShockMaterialAnim // ByteSize{-1}, Index{32},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n            int uniqueID // ByteSize{4}, Index{33},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            int action // ByteSize{4}, Index{34},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            int type // ByteSize{4}, Index{35},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            string effectName // ByteSize{-1}, Index{36},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n              Array Array // ByteSize{-1}, Index{37},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n                int size // ByteSize{4}, Index{38},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n                char data // ByteSize{1}, Index{39},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n            string wrappedAnim // ByteSize{-1}, Index{40},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n              Array Array // ByteSize{-1}, Index{41},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n                int size // ByteSize{4}, Index{42},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n                char data // ByteSize{1}, Index{43},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n            int group // ByteSize{4}, Index{44},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            int extraGroup // ByteSize{4}, Index{45},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            float duration // ByteSize{4}, Index{46},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            int timeMode // ByteSize{4}, Index{47},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n            UInt8 queued // ByteSize{1}, Index{48},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    ManagedReferencesRegistry references // ByteSize{-1}, Index{49},                 Version{1}, TypeFlags{4}, MetaFlag{32769}\n      int version // ByteSize{4}, Index{50},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n      ReferencedObject 00000000 // ByteSize{-1}, Index{51},                 Version{1}, TypeFlags{0}, MetaFlag{32769}\n        ReferencedManagedType type // ByteSize{-1}, Index{52},                 Version{1}, TypeFlags{0}, MetaFlag{2129921}\n          string class // ByteSize{-1}, Index{53},                 Version{1}, TypeFlags{0}, MetaFlag{2129921}\n            Array Array // ByteSize{-1}, Index{54},                 Version{1}, TypeFlags{1}, MetaFlag{2113537}\n              int size // ByteSize{4}, Index{55},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n              char data // ByteSize{1}, Index{56},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n          string ns // ByteSize{-1}, Index{57},                 Version{1}, TypeFlags{0}, MetaFlag{2129921}\n            Array Array // ByteSize{-1}, Index{58},                 Version{1}, TypeFlags{1}, MetaFlag{2113537}\n              int size // ByteSize{4}, Index{59},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n              char data // ByteSize{1}, Index{60},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n          string asm // ByteSize{-1}, Index{61},                 Version{1}, TypeFlags{0}, MetaFlag{2129921}\n            Array Array // ByteSize{-1}, Index{62},                 Version{1}, TypeFlags{1}, MetaFlag{2113537}\n              int size // ByteSize{4}, Index{63},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n              char data // ByteSize{1}, Index{64},                 Version{1}, TypeFlags{0}, MetaFlag{2097153}\n        ReferencedObjectData data // ByteSize{0}, Index{65},                 Version{1}, TypeFlags{0}, MetaFlag{1}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15a5d0",
+        "detail": "真实ShockEffectConfig，pathID=-8293824839055171313，528字节，对象raw SHA256=b97679aaf842a634b7e75407bdf3ede0da760cc952a4017671f046ac309a3842；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\ShockEffectConfig.json",
+        "sha256": "83b0d124ebd84efb2e4471eb4c8ab38e3f5db42f6be595511e4e3ad2a9e4ea47",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "5条动作的参数关联",
+        "target": "shock-action-data-chain"
+      },
+      {
+        "label": "特效键到路径",
+        "target": "effect-key-path-archive"
+      }
+    ],
+    "unknowns": [
+      "红光表现配置不等于振刀成功、可振刀、无敌或碰撞激活条件。",
+      "类型树中的duration/timeMode没有本对象的非空实例，不能从字段名补造时间值或单位。"
+    ]
+  },
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      }
+    ],
+    "id": "hit-extra-visual-config",
+    "title": "HitExtraVisualConfig：命中结果到效果、声音及震屏参数",
+    "kind": "type_reference",
+    "status": "observed",
+    "summary": "18条hitExtraVisualDatas、1条commonHitReactionParams和1条HitShakeCameraParams完整恢复。hitResult=10的实际hitFx键为attack_parry，12/13对应attack_bounce；这些是表现配置中的具名字段和值，不把它们直接提升为成功判定枚举或执行函数。",
+    "code": [
+      {
+        "language": "json",
+        "label": "全部18条原始结果/表现数据及已解析引用",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"hitResult\": 10,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 0\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_parry\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 12,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 1\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_bounce\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 13,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 2\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_bounce\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 15,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 3\n    },\n    \"soundId\": \"gman_all_weapon_touch_bounce_blade\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 1,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"jinzhongzhao_suffer\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 15,\n    \"visualType\": 1,\n    \"hitFx\": {\n      \"id\": 4\n    },\n    \"soundId\": \"gman_hero_guqinghan_battle_sword_ice_hit_01\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"顾清寒冰打击特效01\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 21,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 5\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"季沧海格挡受击\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 22,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 6\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"季沧海格挡受击\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 26,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 7\n    },\n    \"soundId\": \"gman_all_weapon_touch_bounce_sword\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 1,\n    \"offset\": {\n      \"x\": 1.0,\n      \"y\": 1.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"fx_public_tanjianqi\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 23,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 8\n    },\n    \"soundId\": \"gman_all_weapon_touch_swing_nunchucks\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_bounce\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 15,\n    \"visualType\": 4,\n    \"hitFx\": {\n      \"id\": 9\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 1,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_bounce\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 30,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 10\n    },\n    \"soundId\": \"gman_hero_jiyingying_attack_01_impact\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"季莹莹特殊受击特效\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 32,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 11\n    },\n    \"soundId\": \"gman_hero_weiqing_uniqueskill_01\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": null,\n    \"registry_empty_type\": true\n  },\n  {\n    \"hitResult\": 33,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 11\n    },\n    \"soundId\": \"gman_hero_weiqing_uniqueskill_01_low\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": null,\n    \"registry_empty_type\": true\n  },\n  {\n    \"hitResult\": 37,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 12\n    },\n    \"soundId\": \"gman_all_weapon_touch_bounce_blade\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"attack_bounce\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 0,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 11\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": null,\n    \"registry_empty_type\": true\n  },\n  {\n    \"hitResult\": 36,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 13\n    },\n    \"soundId\": \"\",\n    \"attackersoundId\": \"gman_knife_attack_bounce_1p\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 0.0,\n      \"y\": 0.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"0\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 38,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 14\n    },\n    \"soundId\": \"gman_all_weapon_touch_bounce_sword\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 1,\n    \"offset\": {\n      \"x\": 1.0,\n      \"y\": 1.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"fx_public_tanjianqi\",\n    \"registry_empty_type\": false\n  },\n  {\n    \"hitResult\": 40,\n    \"visualType\": 0,\n    \"hitFx\": {\n      \"id\": 15\n    },\n    \"soundId\": \"gman_all_weapon_touch_bounce_sword\",\n    \"attackersoundId\": \"\",\n    \"applyTargetPos\": 0,\n    \"offset\": {\n      \"x\": 1.0,\n      \"y\": 1.0,\n      \"z\": 0.0\n    },\n    \"restored_hitFx\": \"0\",\n    \"registry_empty_type\": false\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "公共受击、震屏及17条注册记录；空类型、空字符串和0分开保留",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"commonHitReactionParams\": [\n    {\n      \"hitReactionType\": 1,\n      \"hitFx\": {\n        \"id\": 16\n      },\n      \"soundId\": \"\",\n      \"attackersoundId\": \"\",\n      \"applyTargetPos\": 0,\n      \"offset\": {\n        \"x\": 0.0,\n        \"y\": 0.0,\n        \"z\": 0.0\n      }\n    }\n  ],\n  \"HitShakeCameraParams\": [\n    {\n      \"hitResult\": 40,\n      \"param\": {\n        \"uniqueID\": 0,\n        \"isShakeCameraByOption\": 0,\n        \"disableInViewportLimit\": 0,\n        \"rRange\": 0.10000000149011612,\n        \"rStrengthX\": 0.10000000149011612,\n        \"rStrengthY\": 0.10000000149011612,\n        \"rStrengthZ\": 0.5,\n        \"rDuration\": 0.10000000149011612,\n        \"rStrengthRoll\": 0.0,\n        \"rStrengthYaw\": 0.0,\n        \"rStrengthPitch\": 0.0\n      }\n    }\n  ],\n  \"references\": {\n    \"version\": 1,\n    \"object_relative_offset\": 1192,\n    \"end\": 2284,\n    \"entries\": [\n      {\n        \"index\": 0,\n        \"object_relative_offset\": 1196,\n        \"end\": 1256,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_parry\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1244,\n        \"bytes_sha256\": \"7feadc73b4d5184fddbb6d458668712dc932f2a61e8b3fcbb4c93df37d105e14\"\n      },\n      {\n        \"index\": 1,\n        \"object_relative_offset\": 1256,\n        \"end\": 1320,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_bounce\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1304,\n        \"bytes_sha256\": \"df366ac03ac4ff88755f064cf482493662d871a481cff819d400bf302e0b29e3\"\n      },\n      {\n        \"index\": 2,\n        \"object_relative_offset\": 1320,\n        \"end\": 1384,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_bounce\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1368,\n        \"bytes_sha256\": \"df366ac03ac4ff88755f064cf482493662d871a481cff819d400bf302e0b29e3\"\n      },\n      {\n        \"index\": 3,\n        \"object_relative_offset\": 1384,\n        \"end\": 1452,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"jinzhongzhao_suffer\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1432,\n        \"bytes_sha256\": \"11c660a91981f300d28aff4ee46a6cae1cff7420afe0af5942aade6259af773b\"\n      },\n      {\n        \"index\": 4,\n        \"object_relative_offset\": 1452,\n        \"end\": 1528,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"顾清寒冰打击特效01\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1500,\n        \"bytes_sha256\": \"ff3e3fbf16c5edfb6aff86ad004eced675aec348ee837244f48436fe89a27d0d\"\n      },\n      {\n        \"index\": 5,\n        \"object_relative_offset\": 1528,\n        \"end\": 1600,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"季沧海格挡受击\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1576,\n        \"bytes_sha256\": \"e9a4cd74de530404db1412f0d55a27f1727d8d78aef7989a19396104c41fee02\"\n      },\n      {\n        \"index\": 6,\n        \"object_relative_offset\": 1600,\n        \"end\": 1672,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"季沧海格挡受击\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1648,\n        \"bytes_sha256\": \"e9a4cd74de530404db1412f0d55a27f1727d8d78aef7989a19396104c41fee02\"\n      },\n      {\n        \"index\": 7,\n        \"object_relative_offset\": 1672,\n        \"end\": 1740,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"fx_public_tanjianqi\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1720,\n        \"bytes_sha256\": \"9fd692b0869f054a1df1901ff733e7399adaa69e7521cabcaf51e825a914274b\"\n      },\n      {\n        \"index\": 8,\n        \"object_relative_offset\": 1740,\n        \"end\": 1804,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_bounce\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1788,\n        \"bytes_sha256\": \"df366ac03ac4ff88755f064cf482493662d871a481cff819d400bf302e0b29e3\"\n      },\n      {\n        \"index\": 9,\n        \"object_relative_offset\": 1804,\n        \"end\": 1868,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_bounce\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1852,\n        \"bytes_sha256\": \"df366ac03ac4ff88755f064cf482493662d871a481cff819d400bf302e0b29e3\"\n      },\n      {\n        \"index\": 10,\n        \"object_relative_offset\": 1868,\n        \"end\": 1944,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"季莹莹特殊受击特效\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 1916,\n        \"bytes_sha256\": \"f0a278e4129976c426b97fe098fc08d085f2f93eb5812e54e39bd4d57b08c063\"\n      },\n      {\n        \"index\": 11,\n        \"object_relative_offset\": 1944,\n        \"end\": 1956,\n        \"type\": {\n          \"class\": \"\",\n          \"ns\": \"\",\n          \"asm\": \"\"\n        },\n        \"data\": null,\n        \"empty_type\": true,\n        \"value_offset\": null,\n        \"bytes_sha256\": \"15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b\"\n      },\n      {\n        \"index\": 12,\n        \"object_relative_offset\": 1956,\n        \"end\": 2020,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"attack_bounce\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 2004,\n        \"bytes_sha256\": \"df366ac03ac4ff88755f064cf482493662d871a481cff819d400bf302e0b29e3\"\n      },\n      {\n        \"index\": 13,\n        \"object_relative_offset\": 2020,\n        \"end\": 2072,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"0\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 2068,\n        \"bytes_sha256\": \"4b25e4cca272dea56044fbb2ad2f1d79bb7d35e2296c06469d45a4ec29595763\"\n      },\n      {\n        \"index\": 14,\n        \"object_relative_offset\": 2072,\n        \"end\": 2140,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"fx_public_tanjianqi\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 2120,\n        \"bytes_sha256\": \"9fd692b0869f054a1df1901ff733e7399adaa69e7521cabcaf51e825a914274b\"\n      },\n      {\n        \"index\": 15,\n        \"object_relative_offset\": 2140,\n        \"end\": 2192,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"0\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 2188,\n        \"bytes_sha256\": \"4b25e4cca272dea56044fbb2ad2f1d79bb7d35e2296c06469d45a4ec29595763\"\n      },\n      {\n        \"index\": 16,\n        \"object_relative_offset\": 2192,\n        \"end\": 2240,\n        \"type\": {\n          \"class\": \"StringPrimaryKey\",\n          \"ns\": \"\",\n          \"asm\": \"Assembly-CSharp\"\n        },\n        \"data\": {\n          \"value\": \"\"\n        },\n        \"empty_type\": false,\n        \"value_offset\": 2240,\n        \"bytes_sha256\": \"6767bf6b679db39347d56ee790ff8e878357a173ec9ea379a496e271694a3ea0\"\n      }\n    ],\n    \"terminus_offset\": 2240,\n    \"exact_object_end\": true\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x10a750",
+        "detail": "真实HitExtraVisualConfig，pathID=6017831186914895226，2284字节，对象raw SHA256=b4a93091c6e5f2d5a5365bfc62958de8cecbb18766c7ca274217690a00c57f75；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\HitExtraVisualConfig.json",
+        "sha256": "d5001a35dc8997d2f517588a2264977b23d4dde8e0143a46d380ac2d7dafc0b4",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "表现键实际路径",
+        "target": "effect-key-path-archive"
+      },
+      {
+        "label": "声音入口反汇编",
+        "target": "audio-postevent-chain"
+      },
+      {
+        "label": "窗口证据缺口",
+        "target": "combat-window-evidence-gap"
+      }
+    ],
+    "unknowns": [
+      "消费者如何得到hitResult、选择visualType、处理空/0引用及本地/远端声音，仍缺代码证据。",
+      "rDuration=0.10000000149011612是震屏参数值，不能解释为振刀或受击判定窗口。",
+      "attack_parry字符串存在不能独立证明hitResult=10的完整游戏枚举定义。"
+    ]
+  },
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      }
+    ],
+    "id": "chain-aim-config",
+    "title": "ChainAimConfig：瞄准与飞索命中反馈的真实数据",
+    "kind": "type_reference",
+    "status": "observed",
+    "summary": "21584字节chain_aim_config对象现已完整读取；34个托管引用全部指向有效注册下标。AimLockDuration、AimBLockDuration、锁定半径/距离、曲线、风障反馈、材质反馈及普通/爆头血效字段保留原名和值；未恢复瞄准/锁定更新方法。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际标量、曲线、风障反馈；没有推定单位",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 0\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 5824490870547190963\n  },\n  \"m_Name\": \"chain_aim_config\",\n  \"AimLockDuration\": 1.0,\n  \"AimBLockDuration\": 0.5,\n  \"UnLockAimTargetVel\": 0.5,\n  \"FollowAngle\": 30.0,\n  \"FollowAngleSpeed\": 20.0,\n  \"LockRadius\": 0.0010000000474974513,\n  \"AILockRadius\": 0.800000011920929,\n  \"AILockDistance\": 5.0,\n  \"AimRotateSpeedScale\": 0.11999999731779099,\n  \"AimHelperRadius\": 1.0,\n  \"AimingTargetCurve\": {\n    \"m_Curve\": [\n      {\n        \"time\": 0.0,\n        \"value\": 0.800000011920929,\n        \"inSlope\": 0.0,\n        \"outSlope\": 0.0,\n        \"weightedMode\": 0,\n        \"inWeight\": 0.3333333432674408,\n        \"outWeight\": 0.3333333432674408\n      },\n      {\n        \"time\": 1.0,\n        \"value\": 0.6000000238418579,\n        \"inSlope\": 0.0,\n        \"outSlope\": 0.0,\n        \"weightedMode\": 0,\n        \"inWeight\": 0.3333333432674408,\n        \"outWeight\": 0.3333333432674408\n      }\n    ],\n    \"m_PreInfinity\": 2,\n    \"m_PostInfinity\": 2,\n    \"m_RotationOrder\": 4\n  },\n  \"WindShieldInteractType\": 1,\n  \"ChainAttachWindShield\": {\n    \"hitFx\": {\n      \"path\": \"Assets/Res/Effect/battle/hit/fx_battle_arrow_hit.prefab\",\n      \"poolType\": 0\n    },\n    \"FxScale\": {\n      \"x\": 1.0,\n      \"y\": 1.0,\n      \"z\": 1.0\n    },\n    \"hitSound\": {\n      \"type\": 0,\n      \"eventName\": \"gman_hero_temuer_battle_windshield_rebound\",\n      \"stateGroup\": \"\",\n      \"stateParam\": \"\",\n      \"switchGroup\": \"\",\n      \"switchParam\": \"\"\n    },\n    \"Duration\": 0.0,\n    \"fxAttack\": {\n      \"path\": \"\",\n      \"poolType\": 0\n    }\n  },\n  \"ChainCheckType\": 1,\n  \"ChainAttachMaxDistance\": 150.0,\n  \"ChainAttachMovableAgentMaxDistance\": 150.0\n}"
+      },
+      {
+        "language": "json",
+        "label": "34处具名字段路径、注册索引及值",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[0].NormalBloodFxKey\",\n    \"index\": 0,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19388\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[0].HeadShotBloodFxKey\",\n    \"index\": 1,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19448\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[1].NormalBloodFxKey\",\n    \"index\": 2,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19508\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[1].HeadShotBloodFxKey\",\n    \"index\": 3,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19568\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[2].NormalBloodFxKey\",\n    \"index\": 4,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19628\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[2].HeadShotBloodFxKey\",\n    \"index\": 5,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19688\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[3].NormalBloodFxKey\",\n    \"index\": 6,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19748\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[3].HeadShotBloodFxKey\",\n    \"index\": 7,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19808\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[4].NormalBloodFxKey\",\n    \"index\": 8,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19868\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[4].HeadShotBloodFxKey\",\n    \"index\": 9,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19928\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[5].NormalBloodFxKey\",\n    \"index\": 10,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 19988\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[5].HeadShotBloodFxKey\",\n    \"index\": 11,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20048\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[6].NormalBloodFxKey\",\n    \"index\": 12,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20108\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[6].HeadShotBloodFxKey\",\n    \"index\": 13,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20168\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[7].NormalBloodFxKey\",\n    \"index\": 14,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20228\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[7].HeadShotBloodFxKey\",\n    \"index\": 15,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20288\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[8].NormalBloodFxKey\",\n    \"index\": 16,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20348\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[8].HeadShotBloodFxKey\",\n    \"index\": 17,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20408\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[9].NormalBloodFxKey\",\n    \"index\": 18,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20468\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[9].HeadShotBloodFxKey\",\n    \"index\": 19,\n    \"value\": \"blood_spike\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20528\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[10].NormalBloodFxKey\",\n    \"index\": 20,\n    \"value\": \"飞鼠被击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20588\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[10].HeadShotBloodFxKey\",\n    \"index\": 21,\n    \"value\": \"飞鼠被击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20656\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[11].NormalBloodFxKey\",\n    \"index\": 22,\n    \"value\": \"赛博飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20724\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[11].HeadShotBloodFxKey\",\n    \"index\": 23,\n    \"value\": \"赛博飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20796\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[12].NormalBloodFxKey\",\n    \"index\": 24,\n    \"value\": \"唐风飞索打击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20868\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[12].HeadShotBloodFxKey\",\n    \"index\": 25,\n    \"value\": \"唐风飞索打击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 20940\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[13].NormalBloodFxKey\",\n    \"index\": 26,\n    \"value\": \"劫妹飞索打击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21012\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[13].HeadShotBloodFxKey\",\n    \"index\": 27,\n    \"value\": \"劫妹飞索打击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21084\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[14].NormalBloodFxKey\",\n    \"index\": 28,\n    \"value\": \"死神飞索被击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21156\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[14].HeadShotBloodFxKey\",\n    \"index\": 29,\n    \"value\": \"死神飞索被击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21228\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[15].NormalBloodFxKey\",\n    \"index\": 30,\n    \"value\": \"兔子飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21300\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[15].HeadShotBloodFxKey\",\n    \"index\": 31,\n    \"value\": \"兔子飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21372\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[16].NormalBloodFxKey\",\n    \"index\": 32,\n    \"value\": \"透明飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21444\n  },\n  {\n    \"field_path\": \"ChainAttachPlayerInfoList[16].HeadShotBloodFxKey\",\n    \"index\": 33,\n    \"value\": \"透明飞索受击特效\",\n    \"empty_type\": false,\n    \"registry_value_offset\": 21516\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x17dd58",
+        "detail": "真实ChainAimConfig，pathID=-8175068356255194242，21584字节，对象raw SHA256=8da6f4ed95ee20ebddd2b1ae8887cf6e8d799f5feff7f06d13472bba9d43e50a；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\ChainAimConfig.json",
+        "sha256": "359835db50bf0fb77d05439af095df69ebd4167b62cef90eb5e42f5a00608b5e",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "链箭真实对象",
+        "target": "projectile-agent-types"
+      },
+      {
+        "label": "Sweep引用",
+        "target": "projectile-sweep-gap"
+      },
+      {
+        "label": "血效键归档",
+        "target": "effect-key-path-archive"
+      }
+    ],
+    "unknowns": [
+      "字段名中的Duration不提供时钟、秒/帧、倍率或实际分支证据；不能据此给出输入触发或有效窗口。",
+      "风障字段和声音名只描述静态反馈，不能替代反弹条件、碰撞算法或服务器裁决代码。"
+    ]
+  },
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      }
+    ],
+    "id": "effect-key-path-archive",
+    "title": "GameEffectTableSet：2378条键与路径的真实载荷",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "定向提取已有CAB中503526字节game_effect_table_set_archive。2378条记录的键结构均为f1.f100.f1 UTF-8字串；20个恢复键匹配成功，空字符串和0未匹配。按显式前缀/大小写/后缀规则，2374条路径在AppRes索引找到，4条缺失原因原样保留。",
+    "code": [
+      {
+        "language": "json",
+        "label": "所有记录、正负连接和规则分别记账",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"record_count\": 2378,\n  \"restored_key_count\": 22,\n  \"matched_restored_keys\": 20,\n  \"unmatched_restored_keys\": [\n    \"\",\n    \"0\"\n  ],\n  \"stats\": {\n    \"resource_literal_key_exact_match\": 484,\n    \"fixed_prefix_casefold_suffix_index_match\": 2374,\n    \"resource_literal_key_unmatched\": 1894,\n    \"fixed_prefix_casefold_suffix_index_unmatched\": 4\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "20个具名键到路径、资源行和AppRes偏移；未把索引当作已读预制体",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"key\": \"attack_bounce\",\n    \"key_value_offset\": 2933,\n    \"literal_path\": \"public/fx_battle_parry_002\",\n    \"path_value_offset\": 2948,\n    \"record_value_offset\": 2926,\n    \"record_sha256\": \"0b9e925d2d6aeea2ec458014563ba9739f65e6a92705fab637441848fb4c8381\",\n    \"resource_row\": {\n      \"key\": \"public/fx_battle_parry_002.prefab\",\n      \"bytes\": 90,\n      \"key_encoded_hex\": \"210000007000750062006c00690063002f00660078005f0062006100740074006c0065005f00700061007200720079005f003000300032002e00700072006500660061006200\",\n      \"index_key_offset\": 3547466,\n      \"offset\": 4357678,\n      \"sha256\": \"19a0fa5417ca4d4a6da02d34fa42cee825d579432f50d50427a94bfd4e2c086d\",\n      \"head32\": \"210000007000750062006c00690063002f00660078005f006200610074007400\",\n      \"key_bytes\": 70\n    },\n    \"index_path_match\": {\n      \"offset\": \"0xd71a90\",\n      \"prefix_offset\": \"0xd71a8f\",\n      \"path\": \"assets/res/effect/public/fx_battle_parry_002.prefab\"\n    }\n  },\n  {\n    \"key\": \"attack_parry\",\n    \"key_value_offset\": 3072,\n    \"literal_path\": \"public/fx_battle_parry_001\",\n    \"path_value_offset\": 3086,\n    \"record_value_offset\": 3065,\n    \"record_sha256\": \"2174aefa4383651310fc5d601d65fbdf37a4f0036a03dc6b374ca8a3fbe6dde0\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0xd71a5c\",\n      \"prefix_offset\": \"0xd71a5b\",\n      \"path\": \"assets/res/effect/public/fx_battle_parry_001.prefab\"\n    }\n  },\n  {\n    \"key\": \"blood_spike\",\n    \"key_value_offset\": 4859,\n    \"literal_path\": \"battle/hit/fx_battle_hit_stab\",\n    \"path_value_offset\": 4872,\n    \"record_value_offset\": 4852,\n    \"record_sha256\": \"7439ddbd8c62b74fe3b547d3fc134fbacdfdee57186556f25c04a14b49de2c29\",\n    \"resource_row\": {\n      \"key\": \"battle/hit/fx_battle_hit_stab.prefab\",\n      \"bytes\": 96,\n      \"key_encoded_hex\": \"2400000062006100740074006c0065002f006800690074002f00660078005f0062006100740074006c0065005f006800690074005f0073007400610062002e00700072006500660061006200\",\n      \"index_key_offset\": 3056224,\n      \"offset\": 3791530,\n      \"sha256\": \"818b2fa5fc299bef458a166cb4cc01875b98bdda5d142dd74dc193dafdb57080\",\n      \"head32\": \"2400000062006100740074006c0065002f006800690074002f00660078005f00\",\n      \"key_bytes\": 76\n    },\n    \"index_path_match\": {\n      \"offset\": \"0x1f55d61\",\n      \"prefix_offset\": \"0x1f55d60\",\n      \"path\": \"assets/res/effect/battle/hit/fx_battle_hit_stab.prefab\"\n    }\n  },\n  {\n    \"key\": \"jinzhongzhao_suffer\",\n    \"key_value_offset\": 14211,\n    \"literal_path\": \"battle/_common/fx_hero_monk_jinzhongzhao_suffer\",\n    \"path_value_offset\": 14232,\n    \"record_value_offset\": 14204,\n    \"record_sha256\": \"d735400038292c7350bf70fe130ca358ccc3d13e3ecffb7433bb18d18db263f6\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1b2eaaf\",\n      \"prefix_offset\": \"0x1b2eaae\",\n      \"path\": \"assets/res/effect/battle/_common/fx_hero_monk_jinzhongzhao_suffer.prefab\"\n    }\n  },\n  {\n    \"key\": \"季沧海格挡受击\",\n    \"key_value_offset\": 33672,\n    \"literal_path\": \"public/fx_public_hero_spiritsman_shield\",\n    \"path_value_offset\": 33695,\n    \"record_value_offset\": 33665,\n    \"record_sha256\": \"67c68b81b1050b38eedc0c39796aa51c45b3fad9273c0af23e77a05addbb4992\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x26d48e4\",\n      \"prefix_offset\": \"0x26d48e3\",\n      \"path\": \"assets/res/effect/public/fx_public_hero_spiritsman_shield.prefab\"\n    }\n  },\n  {\n    \"key\": \"fx_public_tanjianqi\",\n    \"key_value_offset\": 50094,\n    \"literal_path\": \"public/fx_public_tanjianqi\",\n    \"path_value_offset\": 50115,\n    \"record_value_offset\": 50087,\n    \"record_sha256\": \"d7f770c4534007297a4a4d6eb52fbf35e8f579598e8adac4387baa0ea200eadf\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x26d5dd5\",\n      \"prefix_offset\": \"0x26d5dd4\",\n      \"path\": \"assets/res/effect/public/fx_public_tanjianqi.prefab\"\n    }\n  },\n  {\n    \"key\": \"顾清寒冰打击特效01\",\n    \"key_value_offset\": 61218,\n    \"literal_path\": \"battle/guqinghan/fx_battle_sword_guqinghan_ice_hit\",\n    \"path_value_offset\": 61246,\n    \"record_value_offset\": 61211,\n    \"record_sha256\": \"52681ffa6d1c25dd468aca5e2809c23a7795d54ff86d8a471bbf20ec4a8d620d\",\n    \"resource_row\": {\n      \"key\": \"battle/guqinghan/fx_battle_sword_guqinghan_ice_hit.prefab\",\n      \"bytes\": 142,\n      \"key_encoded_hex\": \"3900000062006100740074006c0065002f0067007500710069006e006700680061006e002f00660078005f0062006100740074006c0065005f00730077006f00720064005f0067007500710069006e006700680061006e005f006900630065005f006800690074002e00700072006500660061006200\",\n      \"index_key_offset\": 3038290,\n      \"offset\": 3770670,\n      \"sha256\": \"a76d05fbd81a3cef2915d25c9fbb3cd03e8bb9f4e3795dcea1a6dae09796e62c\",\n      \"head32\": \"3900000062006100740074006c0065002f0067007500710069006e0067006800\",\n      \"key_bytes\": 118\n    },\n    \"index_path_match\": {\n      \"offset\": \"0x1beff39\",\n      \"prefix_offset\": \"0x1beff38\",\n      \"path\": \"assets/res/effect/battle/guqinghan/fx_battle_sword_guqinghan_ice_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"飞鼠被击特效\",\n    \"key_value_offset\": 64055,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_feishu_hit\",\n    \"path_value_offset\": 64075,\n    \"record_value_offset\": 64048,\n    \"record_sha256\": \"1530799b0e7af4abc6f9cc3d66fdee0f0e14e454552958daffa29e8b095d2a96\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0ada4\",\n      \"prefix_offset\": \"0x1f0ada3\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_feishu_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"通用振刀红光3跳跃\",\n    \"key_value_offset\": 84145,\n    \"literal_path\": \"battle/_common/fx_battle_male_blade_emptystep_back_03\",\n    \"path_value_offset\": 84172,\n    \"record_value_offset\": 84138,\n    \"record_sha256\": \"9df987510b46d2592e45c263de3c459554c601686b235fd3e2783a928eba77c1\",\n    \"resource_row\": {\n      \"key\": \"battle/_common/fx_battle_male_blade_emptystep_back_03.prefab\",\n      \"bytes\": 144,\n      \"key_encoded_hex\": \"3c00000062006100740074006c0065002f005f0063006f006d006d006f006e002f00660078005f0062006100740074006c0065005f006d0061006c0065005f0062006c006100640065005f0065006d0070007400790073007400650070005f006200610063006b005f00300033002e00700072006500660061006200\",\n      \"index_key_offset\": 2914818,\n      \"offset\": 3626812,\n      \"sha256\": \"8c67c25acbfd4fceb2e8880b392a821b9fe8829916a472f78e14ddd91508aaa5\",\n      \"head32\": \"3c00000062006100740074006c0065002f005f0063006f006d006d006f006e00\",\n      \"key_bytes\": 124\n    },\n    \"index_path_match\": {\n      \"offset\": \"0x69fabc\",\n      \"prefix_offset\": \"0x69fabb\",\n      \"path\": \"assets/res/effect/battle/_common/fx_battle_male_blade_emptystep_back_03.prefab\"\n    }\n  },\n  {\n    \"key\": \"通用振刀红光3\",\n    \"key_value_offset\": 84342,\n    \"literal_path\": \"battle/_common/fx_battle_male_blade_emptystep_back_03\",\n    \"path_value_offset\": 84363,\n    \"record_value_offset\": 84335,\n    \"record_sha256\": \"93e4e2378d267e6b72eaf9d7f26d5e2a8b121ac2d8acfb518415423daf3696a1\",\n    \"resource_row\": {\n      \"key\": \"battle/_common/fx_battle_male_blade_emptystep_back_03.prefab\",\n      \"bytes\": 144,\n      \"key_encoded_hex\": \"3c00000062006100740074006c0065002f005f0063006f006d006d006f006e002f00660078005f0062006100740074006c0065005f006d0061006c0065005f0062006c006100640065005f0065006d0070007400790073007400650070005f006200610063006b005f00300033002e00700072006500660061006200\",\n      \"index_key_offset\": 2914818,\n      \"offset\": 3626812,\n      \"sha256\": \"8c67c25acbfd4fceb2e8880b392a821b9fe8829916a472f78e14ddd91508aaa5\",\n      \"head32\": \"3c00000062006100740074006c0065002f005f0063006f006d006d006f006e00\",\n      \"key_bytes\": 124\n    },\n    \"index_path_match\": {\n      \"offset\": \"0x69fabc\",\n      \"prefix_offset\": \"0x69fabb\",\n      \"path\": \"assets/res/effect/battle/_common/fx_battle_male_blade_emptystep_back_03.prefab\"\n    }\n  },\n  {\n    \"key\": \"双节棍振刀红光3跳跃\",\n    \"key_value_offset\": 84722,\n    \"literal_path\": \"battle/_common/fx_battle_male_nunchucks_emptystep_back_03\",\n    \"path_value_offset\": 84752,\n    \"record_value_offset\": 84715,\n    \"record_sha256\": \"ab95a01a967492e7b728dd1ad713be6b9dba51d6f6aebb794deb5076a2ac1301\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x13e5812\",\n      \"prefix_offset\": \"0x13e5811\",\n      \"path\": \"assets/res/effect/battle/_common/fx_battle_male_nunchucks_emptystep_back_03.prefab\"\n    }\n  },\n  {\n    \"key\": \"双节棍振刀红光3\",\n    \"key_value_offset\": 84929,\n    \"literal_path\": \"battle/_common/fx_battle_male_nunchucks_emptystep_back_03\",\n    \"path_value_offset\": 84953,\n    \"record_value_offset\": 84922,\n    \"record_sha256\": \"899363e439f6c147abf37cb3b870d1d27300c79c6d58ac0d59b717f3b371592b\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x13e5812\",\n      \"prefix_offset\": \"0x13e5811\",\n      \"path\": \"assets/res/effect/battle/_common/fx_battle_male_nunchucks_emptystep_back_03.prefab\"\n    }\n  },\n  {\n    \"key\": \"大佛振刀红光\",\n    \"key_value_offset\": 108883,\n    \"literal_path\": \"battle/_common/fx_male_hero_monk_foxiang_emptystep_back_01\",\n    \"path_value_offset\": 108903,\n    \"record_value_offset\": 108876,\n    \"record_sha256\": \"2b8879882398077666d094e3dcc53df9976193a5535475f36517ab5027f5b962\",\n    \"resource_row\": {\n      \"key\": \"battle/_common/fx_male_hero_monk_foxiang_emptystep_back_01.prefab\",\n      \"bytes\": 160,\n      \"key_encoded_hex\": \"4100000062006100740074006c0065002f005f0063006f006d006d006f006e002f00660078005f006d0061006c0065005f006800650072006f005f006d006f006e006b005f0066006f007800690061006e0067005f0065006d0070007400790073007400650070005f006200610063006b005f00300031002e00700072006500660061006200\",\n      \"index_key_offset\": 2981382,\n      \"offset\": 3705214,\n      \"sha256\": \"26fbaf42152305c0b5d7e6390b70ba87c54dcca2a5212bd682650fde27aac65e\",\n      \"head32\": \"4100000062006100740074006c0065002f005f0063006f006d006d006f006e00\",\n      \"key_bytes\": 134\n    },\n    \"index_path_match\": {\n      \"offset\": \"0x24ad86\",\n      \"prefix_offset\": \"0x24ad85\",\n      \"path\": \"assets/res/effect/battle/_common/fx_male_hero_monk_foxiang_emptystep_back_01.prefab\"\n    }\n  },\n  {\n    \"key\": \"赛博飞索受击特效\",\n    \"key_value_offset\": 117763,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_saibo_hit\",\n    \"path_value_offset\": 117789,\n    \"record_value_offset\": 117756,\n    \"record_sha256\": \"d84ea3c0af911ca275a9f516ff1d64b18380f00340c30a7b92f320f6c88cf76c\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0b893\",\n      \"prefix_offset\": \"0x1f0b892\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_saibo_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"季莹莹特殊受击特效\",\n    \"key_value_offset\": 125449,\n    \"literal_path\": \"battle/jiyingying/fx_battle_jiyingying_f1_shouji\",\n    \"path_value_offset\": 125478,\n    \"record_value_offset\": 125442,\n    \"record_sha256\": \"6be3b9ff4d320356bc3702d4b41f9b0decb2d99c37f165e273af67da67bcfa24\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x272977a\",\n      \"prefix_offset\": \"0x2729779\",\n      \"path\": \"assets/res/effect/battle/jiyingying/fx_battle_jiyingying_f1_shouji.prefab\"\n    }\n  },\n  {\n    \"key\": \"唐风飞索打击特效\",\n    \"key_value_offset\": 159023,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_s_tangfeng_hit\",\n    \"path_value_offset\": 159049,\n    \"record_value_offset\": 159016,\n    \"record_sha256\": \"89dc59a58b2d5d8b7e4014ac3ebb6e801b2faebb52c768613446bb98b0504747\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0b3a2\",\n      \"prefix_offset\": \"0x1f0b3a1\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_s_tangfeng_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"劫妹飞索打击特效\",\n    \"key_value_offset\": 201463,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_jiemei_hit\",\n    \"path_value_offset\": 201489,\n    \"record_value_offset\": 201456,\n    \"record_sha256\": \"dbb2a8feda260e7c4a4315958682148a900343c1e842fdfb5c303080f24ed0a0\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0afe7\",\n      \"prefix_offset\": \"0x1f0afe6\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_jiemei_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"死神飞索被击特效\",\n    \"key_value_offset\": 233555,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_sishen_hit\",\n    \"path_value_offset\": 233581,\n    \"record_value_offset\": 233548,\n    \"record_sha256\": \"706ff32561f0e244f95dcf6392a4f36b78fe786cbea3b1f03d1bd13e3e256445\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0b9f1\",\n      \"prefix_offset\": \"0x1f0b9f0\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_sishen_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"兔子飞索受击特效\",\n    \"key_value_offset\": 348981,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_tuzi_hit\",\n    \"path_value_offset\": 349007,\n    \"record_value_offset\": 348974,\n    \"record_sha256\": \"6611e216d906f2f634227a75eb1bf22ac5868402a265dce43a19bade6c0b47d2\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0bded\",\n      \"prefix_offset\": \"0x1f0bdec\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_tuzi_hit.prefab\"\n    }\n  },\n  {\n    \"key\": \"透明飞索受击特效\",\n    \"key_value_offset\": 407993,\n    \"literal_path\": \"battle/weapon/fcalw/fx_wp_fcalw_s_touming_hit\",\n    \"path_value_offset\": 408019,\n    \"record_value_offset\": 407986,\n    \"record_sha256\": \"3bd15974571ff6de3bbd0bc8b4e5592d8d73386e63e7cd280da8da74c4fd0777\",\n    \"resource_row\": null,\n    \"index_path_match\": {\n      \"offset\": \"0x1f0b51c\",\n      \"prefix_offset\": \"0x1f0b51b\",\n      \"path\": \"assets/res/effect/battle/weapon/fcalw/fx_wp_fcalw_s_touming_hit.prefab\"\n    }\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/managed-references/game_effect_table_set_archive.bytes",
+        "sha256": "5275c260f7a3edd44bcefb769569c5f0182ae16cb1f62d04c6d8f88ac0089320",
+        "detail": "503526字节真实TextAsset载荷；原CAB payload offset=0xc5e52e8。wire位置属于此载荷。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\e50ef81ba77ae51a\\CAB-5930c483fce91449e43eba1a03886d5e",
+        "sha256": "714f99e6aaca4524ea47d6a284d7613a335c21ff76603b19f5d0b88f4693fdb4",
+        "offset": "0xc5e52c0",
+        "detail": "TextAsset pathID=2135403119340608493；不是加载游戏程序集。"
+      },
+      {
+        "path": "artifacts/game-research/managed-references/effect-archive.json",
+        "sha256": "591cff9cf3f8248435d9aa599a7fd11e663e3bb5aa7997bb07088926e8da17c8",
+        "detail": "全量2378个记录及20个目标原始hex；f100业务类型解释来自对应，不是生成Reader。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "振刀配置到动作",
+        "target": "shock-action-data-chain"
+      },
+      {
+        "label": "命中表现原字段",
+        "target": "hit-extra-visual-config"
+      },
+      {
+        "label": "后续5个真实效果预制体",
+        "target": "parry-effect-scope"
+      },
+      {
+        "label": "架刀/拼刀原始备注",
+        "target": "effect-parry-remarks"
+      }
+    ],
+    "researchNotes": [
+      "另两份显式DDBL表ActorEffectConfig/LHYHResourceConfig合计28705行容器完整；没有把它们算成逐列业务schema恢复。",
+      "22个注册值与这两份表的主键直接匹配均为0；随后由特效归档路径连接LHYHResourceConfig_Effect，2378条中仅484条路径键精确匹配，不补造其余1894条。",
+      "AppRes缺失4条包含2个空路径和2个非空路径；缺失原因尚未证实。"
+    ],
+    "unknowns": [
+      "效果记录的匿名字段3/4/5/6尚未取得具名schema、单位及消费者；后续对f3.f11的真实中文备注另有观察。",
+      "本条保留第七阶段20个目标键的索引范围；后续已按其中7个键解析5个实际预制体，见parry-effect-scope，其余目标没有自动算作完成。"
+    ]
+  },
+  {
+    "module": "命中表现与托管引用",
+    "sources": [
+      {
+        "title": "托管引用与振刀表现数据链报告",
+        "url": "../managed-references.md"
+      }
+    ],
+    "id": "shock-action-data-chain",
+    "title": "5条振刀红光动作：参数、具名配置与资源路径关联",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "BattleAction中Logic候选3631144恰有5条动作，word_vector0分别为1000、1002、1001、1003、1004，均与ShockEffectConfig.Id对应。文本、地面/跳跃/武器分支、托管键和特效路径形成一致数据链；尚未取得动作消费者，不能称为完整调用链。",
+    "code": [
+      {
+        "language": "json",
+        "label": "全部5条真实动作及候选配置关联；word_vector0是研究字段别名",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"action_id\": 3602451,\n    \"label\": \"通用地面振刀红光显示\",\n    \"logic_id_candidate\": 3631144,\n    \"word_vector0\": [\n      1000\n    ],\n    \"shock_config_id\": 1000,\n    \"ShockFx_reference_value\": \"通用振刀红光3\",\n    \"archive_literal_path\": \"battle/_common/fx_battle_male_blade_emptystep_back_03\",\n    \"decoded_action_offset\": 185608,\n    \"row_sha256\": \"41cabed1909083af2b601588dfb4d1c4869f731c99892b46ef99623b4d58cb86\"\n  },\n  {\n    \"action_id\": 3602463,\n    \"label\": \"双节棍地面振刀红光显示\",\n    \"logic_id_candidate\": 3631144,\n    \"word_vector0\": [\n      1002\n    ],\n    \"shock_config_id\": 1002,\n    \"ShockFx_reference_value\": \"双节棍振刀红光3\",\n    \"archive_literal_path\": \"battle/_common/fx_battle_male_nunchucks_emptystep_back_03\",\n    \"decoded_action_offset\": 185975,\n    \"row_sha256\": \"fb760f0ebd88d178b8b5403cb49db47ccfdebbede4764ad576f23c7239e5b536\"\n  },\n  {\n    \"action_id\": 3602467,\n    \"label\": \"通用跳跃振刀红光显示\",\n    \"logic_id_candidate\": 3631144,\n    \"word_vector0\": [\n      1001\n    ],\n    \"shock_config_id\": 1001,\n    \"ShockFx_reference_value\": \"通用振刀红光3跳跃\",\n    \"archive_literal_path\": \"battle/_common/fx_battle_male_blade_emptystep_back_03\",\n    \"decoded_action_offset\": 186233,\n    \"row_sha256\": \"829d7359365e47f27e4c60ca8a6d9f3a99d07023dca697a2edb38c2444e4b313\"\n  },\n  {\n    \"action_id\": 3602468,\n    \"label\": \"双节棍跳跃振刀红光显示\",\n    \"logic_id_candidate\": 3631144,\n    \"word_vector0\": [\n      1003\n    ],\n    \"shock_config_id\": 1003,\n    \"ShockFx_reference_value\": \"双节棍振刀红光3跳跃\",\n    \"archive_literal_path\": \"battle/_common/fx_battle_male_nunchucks_emptystep_back_03\",\n    \"decoded_action_offset\": 186291,\n    \"row_sha256\": \"bb7915abe60f05c72e770b333e385446c0637e05e70b564acba22e42fc117c95\"\n  },\n  {\n    \"action_id\": 3602557,\n    \"label\": \"【PVE】大佛振刀红光显示\",\n    \"logic_id_candidate\": 3631144,\n    \"word_vector0\": [\n      1004\n    ],\n    \"shock_config_id\": 1004,\n    \"ShockFx_reference_value\": \"大佛振刀红光\",\n    \"archive_literal_path\": \"battle/_common/fx_male_hero_monk_foxiang_emptystep_back_01\",\n    \"decoded_action_offset\": 191932,\n    \"row_sha256\": \"b913091dde41a21baa1cd48d1437291d2f1321e981d3cdf92a501759adae4e6c\"\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "完整动作字段、解码偏移及原始hex；便于复核参数位置",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": 3602451,\n    \"decoded_offset\": 185608,\n    \"row_sha256\": \"41cabed1909083af2b601588dfb4d1c4869f731c99892b46ef99623b4d58cb86\",\n    \"raw_hex\": \"13f836000a0000001a902875305762972f630052a27e49513e663a7928683700000000000101000000e803000000000000000000000000000000\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3602451\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 24,\n        \"value\": \"通用地面振刀红光显示\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 28,\n        \"bytes\": 4,\n        \"value\": 3631144\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 32,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 36,\n        \"bytes\": 9,\n        \"value\": [\n          1000\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 45,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 46,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 50,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 51,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 52,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 56,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 57,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"single_vector0_value_matches_shock_config_id\": true\n  },\n  {\n    \"id\": 3602463,\n    \"decoded_offset\": 185975,\n    \"row_sha256\": \"fb760f0ebd88d178b8b5403cb49db47ccfdebbede4764ad576f23c7239e5b536\",\n    \"raw_hex\": \"1ff836000b000000cc538282cd68305762972f630052a27e49513e663a7928683700000000000101000000ea03000000000000000000000000000000\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3602463\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 26,\n        \"value\": \"双节棍地面振刀红光显示\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 30,\n        \"bytes\": 4,\n        \"value\": 3631144\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 34,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 38,\n        \"bytes\": 9,\n        \"value\": [\n          1002\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 47,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 48,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 52,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 53,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 54,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 58,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 59,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"single_vector0_value_matches_shock_config_id\": true\n  },\n  {\n    \"id\": 3602467,\n    \"decoded_offset\": 186233,\n    \"row_sha256\": \"829d7359365e47f27e4c60ca8a6d9f3a99d07023dca697a2edb38c2444e4b313\",\n    \"raw_hex\": \"23f836000a0000001a902875f38dc38d2f630052a27e49513e663a7928683700000000000101000000e903000000000000000000000000000000\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3602467\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 24,\n        \"value\": \"通用跳跃振刀红光显示\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 28,\n        \"bytes\": 4,\n        \"value\": 3631144\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 32,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 36,\n        \"bytes\": 9,\n        \"value\": [\n          1001\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 45,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 46,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 50,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 51,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 52,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 56,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 57,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"single_vector0_value_matches_shock_config_id\": true\n  },\n  {\n    \"id\": 3602468,\n    \"decoded_offset\": 186291,\n    \"row_sha256\": \"bb7915abe60f05c72e770b333e385446c0637e05e70b564acba22e42fc117c95\",\n    \"raw_hex\": \"24f836000b000000cc538282cd68f38dc38d2f630052a27e49513e663a7928683700000000000101000000eb03000000000000000000000000000000\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3602468\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 26,\n        \"value\": \"双节棍跳跃振刀红光显示\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 30,\n        \"bytes\": 4,\n        \"value\": 3631144\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 34,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 38,\n        \"bytes\": 9,\n        \"value\": [\n          1003\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 47,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 48,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 52,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 53,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 54,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 58,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 59,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"single_vector0_value_matches_shock_config_id\": true\n  },\n  {\n    \"id\": 3602557,\n    \"decoded_offset\": 191932,\n    \"row_sha256\": \"b913091dde41a21baa1cd48d1437291d2f1321e981d3cdf92a501759adae4e6c\",\n    \"raw_hex\": \"7df836000d0000001030500056004500113027595b4f2f630052a27e49513e663a7928683700000000000101000000ec03000000000000000000000000000000\",\n    \"fields\": [\n      {\n        \"name\": \"row_id\",\n        \"offset_in_row\": 0,\n        \"bytes\": 4,\n        \"value\": 3602557\n      },\n      {\n        \"name\": \"text0\",\n        \"offset_in_row\": 4,\n        \"bytes\": 30,\n        \"value\": \"【PVE】大佛振刀红光显示\"\n      },\n      {\n        \"name\": \"logic_id_candidate\",\n        \"offset_in_row\": 34,\n        \"bytes\": 4,\n        \"value\": 3631144\n      },\n      {\n        \"name\": \"word0\",\n        \"offset_in_row\": 38,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector0\",\n        \"offset_in_row\": 42,\n        \"bytes\": 9,\n        \"value\": [\n          1004\n        ]\n      },\n      {\n        \"name\": \"word_matrix0\",\n        \"offset_in_row\": 51,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word1\",\n        \"offset_in_row\": 52,\n        \"bytes\": 4,\n        \"value\": 0\n      },\n      {\n        \"name\": \"word_vector1\",\n        \"offset_in_row\": 56,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_matrix1\",\n        \"offset_in_row\": 57,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"text1\",\n        \"offset_in_row\": 58,\n        \"bytes\": 4,\n        \"value\": \"\"\n      },\n      {\n        \"name\": \"text_vector0\",\n        \"offset_in_row\": 62,\n        \"bytes\": 1,\n        \"value\": null\n      },\n      {\n        \"name\": \"word_vector2\",\n        \"offset_in_row\": 63,\n        \"bytes\": 1,\n        \"value\": null\n      }\n    ],\n    \"single_vector0_value_matches_shock_config_id\": true\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x15a5d0",
+        "detail": "真实ShockEffectConfig，pathID=-8293824839055171313，528字节，对象raw SHA256=b97679aaf842a634b7e75407bdf3ede0da760cc952a4017671f046ac309a3842；offset是CAB偏移，不是PE RVA。"
+      },
+      {
+        "path": "artifacts\\game-research\\managed-references\\ShockEffectConfig.json",
+        "sha256": "83b0d124ebd84efb2e4471eb4c8ab38e3f5db42f6be595511e4e3ad2a9e4ea47",
+        "detail": "字段和v1引用注册表完整恢复；旧失败快照仍保留。"
+      },
+      {
+        "path": "artifacts/game-research/managed-references/game_effect_table_set_archive.bytes",
+        "sha256": "5275c260f7a3edd44bcefb769569c5f0182ae16cb1f62d04c6d8f88ac0089320",
+        "detail": "503526字节真实TextAsset载荷；原CAB payload offset=0xc5e52e8。wire位置属于此载荷。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\e50ef81ba77ae51a\\CAB-5930c483fce91449e43eba1a03886d5e",
+        "sha256": "714f99e6aaca4524ea47d6a284d7613a335c21ff76603b19f5d0b88f4693fdb4",
+        "offset": "0xc5e52c0",
+        "detail": "TextAsset pathID=2135403119340608493；不是加载游戏程序集。"
+      },
+      {
+        "path": "artifacts/game-research/xls-format/decoded/BattleAction.ddbl",
+        "sha256": "eb5ebb6b65ed512c6776644727c1d2f439535c824b6556b89e9f01b4a6236af4",
+        "detail": "动作记录offset属于此decoded DDBL；实际Reader和3631144执行方法未恢复。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "真实ShockEffectConfig",
+        "target": "shock-effect-config"
+      },
+      {
+        "label": "原有动作ID阴性结果",
+        "target": "action-links-scope"
+      },
+      {
+        "label": "实际时窗缺口",
+        "target": "combat-window-evidence-gap"
+      }
+    ],
+    "unknowns": [
+      "标签及参数同值不能证明调用、执行先后、触发时机或条件；记录状态为关联推断。",
+      "同一路径可供地面与跳跃配置使用，效果路径相同不证明全部参数或时序相同。",
+      "红光出现、振刀允许触发、振刀成功及无敌是不同事件，尚不能合并成一个时间窗口。"
+    ]
+  }
+]

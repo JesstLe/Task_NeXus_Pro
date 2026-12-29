@@ -1,0 +1,426 @@
+[
+  {
+    "module": "DLL入口身份与加载上下文",
+    "sources": [
+      {
+        "title": "第二十九阶段技术报告",
+        "url": "../core-entry-role.md"
+      },
+      {
+        "title": "原位与条件等价核验",
+        "url": "../../../artifacts/game-research/core-entry-role/validation.json"
+      },
+      {
+        "title": "Microsoft DLL入口契约",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain"
+      },
+      {
+        "title": "Microsoft x64调用约定",
+        "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170"
+      },
+      {
+        "title": "Microsoft PE格式",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"
+      }
+    ],
+    "id": "entry-role-scope",
+    "title": "入口身份审计：DLL加载上下文，尚非玩法函数",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "原PE为AMD64 DLL，AddressOfEntryPoint=0x12409e61。新审计区分原位事实与标准加载条件；新增7个准备状态，0步后继投影。旧48条通用状态冻结保留。",
+    "code": [
+      {
+        "language": "json",
+        "label": "本批范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"source\": {\n    \"path\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\GameAssembly.dll\",\n    \"sha256\": \"09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0\",\n    \"bytes\": 132146168\n  },\n  \"prepared_contexts\": 7,\n  \"new_trace_steps\": 0,\n  \"tools\": {\n    \"capstone\": \"5.0.7\",\n    \"pefile\": \"2024.8.26\"\n  },\n  \"scope\": \"Conditional role audit and context refinement only; loader entry is not a recovered combat method. Frozen48 general cases are retained.\"\n}"
+      },
+      {
+        "language": "json",
+        "label": "集中核验口径",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"passed\": true,\n  \"validator_sha256\": \"4bd0b3ed813312c8f8c1b99b8a1598fa4c3923f5d7af67c88c83a773983f3a67\",\n  \"original_instruction_checks\": 61,\n  \"argument_live_instruction_checks\": 35,\n  \"push_checks\": 17,\n  \"S_displacement_bytes\": -152,\n  \"main_export_slots\": 503,\n  \"main_nonzero_export_targets\": 502,\n  \"main_zero_eat_slots\": 1,\n  \"main_file_backed_exports\": 0,\n  \"conditional_contexts\": 7,\n  \"mathematical_environments\": 112,\n  \"memory_byte_equivalence_checks\": 71680,\n  \"definition_value_equivalence_checks\": 1808,\n  \"nested_expression_equivalence_checks\": 8128,\n  \"conditional_read_alias_counts_both_models\": {\n    \"0\": 66,\n    \"4\": 30\n  },\n  \"synthetic_negative_fixtures\": [\n    \"reason--1\",\n    \"reason-4\",\n    \"reason-4294967296\",\n    \"reason-True\",\n    \"reason-None\",\n    \"reason-'1'\",\n    \"parent-S_mod16\",\n    \"parent-boolean_value\"\n  ],\n  \"new_trace_steps\": 0,\n  \"limits\": \"Raw prefix/export/TLS checks plus conditional mathematical equivalence. No actual DLL load, new continuation, runtime read, recovered combat method or timing window.\"\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll",
+        "sha256": "09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0",
+        "bytes": 132146168,
+        "detail": "固定原DLL只读字节。标准加载调用条件另列，未观测实际加载器或游戏进程。"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/entry-prefix.json",
+        "sha256": "b6f65018c978762b01c9176c33ecd424e21fc908d59402ef9c8545f7b2e5eb1b",
+        "detail": "61原指令与三个参数保存区间"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/validation.json",
+        "sha256": "a1552b1a98885a92bb12d034a8a3b5e32f4da52867229435dc0897c38df8c602",
+        "detail": "112环境、71680字节、1808定义及8128表达式等价"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原X的条件身份",
+        "target": "entry-role-arguments"
+      },
+      {
+        "label": "S对齐证明",
+        "target": "entry-role-stack"
+      },
+      {
+        "label": "导出/TLS入口",
+        "target": "entry-role-entrypoints"
+      },
+      {
+        "label": "七个准备状态",
+        "target": "entry-role-contexts"
+      },
+      {
+        "label": "旧通用终态",
+        "target": "add32-next"
+      },
+      {
+        "label": "REA实际能力",
+        "target": "rea-tool-scope"
+      }
+    ],
+    "unknowns": [
+      "没有实际启动器/手工映射器调用路径证据，不能无条件固定所有调用的参数或对齐。",
+      "此加载链仍可能通向映像/metadata还原，但不是已恢复的攻击、闪避或振刀函数。"
+    ]
+  },
+  {
+    "module": "DLL入口身份与加载上下文",
+    "sources": [
+      {
+        "title": "第二十九阶段技术报告",
+        "url": "../core-entry-role.md"
+      },
+      {
+        "title": "原位与条件等价核验",
+        "url": "../../../artifacts/game-research/core-entry-role/validation.json"
+      },
+      {
+        "title": "Microsoft DLL入口契约",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain"
+      },
+      {
+        "title": "Microsoft x64调用约定",
+        "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170"
+      },
+      {
+        "title": "Microsoft PE格式",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"
+      }
+    ],
+    "id": "entry-role-arguments",
+    "title": "条件绑定：X=fdwReason，RCX=模块基址，R8=lpvReserved",
+    "kind": "algorithm_reconstruction",
+    "status": "inferred",
+    "summary": "标准Windows DLL加载与x64 ABI下，前三参数由RCX/RDX/R8传递。原保存前分别无覆盖；只绑定RDX低32位，保留高32位未知。X==1对应PROCESS_ATTACH，其他三个通知对应X!=1。",
+    "signature": "conditional loader contract: BOOL entry(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)",
+    "code": [
+      {
+        "language": "asm",
+        "label": "原PE入口：push seed和call，未覆盖三个参数",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x12409e61 | file 0x19261 | 6843244955               push 0x55492443\nRVA 0x12409e66 | file 0x19266 | e828b63b07               call 0x197c5493"
+      },
+      {
+        "language": "asm",
+        "label": "原被调前缀完整61项中的59项，含参数保存",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x197c5493 | file 0x73d4893 | 50                       push rax\nRVA 0x197c5494 | file 0x73d4894 | 4151                     push r9\nRVA 0x197c5496 | file 0x73d4896 | 41b143                   mov r9b, 0x43\nRVA 0x197c5499 | file 0x73d4899 | 56                       push rsi\nRVA 0x197c549a | file 0x73d489a | 52                       push rdx\nRVA 0x197c549b | file 0x73d489b | 668bf6                   mov si, si\nRVA 0x197c549e | file 0x73d489e | 57                       push rdi\nRVA 0x197c549f | file 0x73d489f | 9c                       pushfq \nRVA 0x197c54a0 | file 0x73d48a0 | f9                       stc \nRVA 0x197c54a1 | file 0x73d48a1 | 53                       push rbx\nRVA 0x197c54a2 | file 0x73d48a2 | 4155                     push r13\nRVA 0x197c54a4 | file 0x73d48a4 | 660fcf                   bswap di\nRVA 0x197c54a7 | file 0x73d48a7 | 412afc                   sub dil, r12b\nRVA 0x197c54aa | file 0x73d48aa | 51                       push rcx\nRVA 0x197c54ab | file 0x73d48ab | 4156                     push r14\nRVA 0x197c54ad | file 0x73d48ad | 81ee1d04886e             sub esi, 0x6e88041d\nRVA 0x197c54b3 | file 0x73d48b3 | 4887ff                   xchg rdi, rdi\nRVA 0x197c54b6 | file 0x73d48b6 | 4154                     push r12\nRVA 0x197c54b8 | file 0x73d48b8 | 4150                     push r8\nRVA 0x197c54ba | file 0x73d48ba | 55                       push rbp\nRVA 0x197c54bb | file 0x73d48bb | f8                       clc \nRVA 0x197c54bc | file 0x73d48bc | 6681d69807               adc si, 0x798\nRVA 0x197c54c1 | file 0x73d48c1 | 4153                     push r11\nRVA 0x197c54c3 | file 0x73d48c3 | 4152                     push r10\nRVA 0x197c54c5 | file 0x73d48c5 | 4180cb64                 or r11b, 0x64\nRVA 0x197c54c9 | file 0x73d48c9 | 4881c3e9322c47           add rbx, 0x472c32e9\nRVA 0x197c54d0 | file 0x73d48d0 | 4157                     push r15\nRVA 0x197c54d2 | file 0x73d48d2 | c6c7bf                   mov bh, 0xbf\nRVA 0x197c54d5 | file 0x73d48d5 | 48bb0000000000000000     movabs rbx, 0\nRVA 0x197c54df | file 0x73d48df | 450ad8                   or r11b, r8b\nRVA 0x197c54e2 | file 0x73d48e2 | 480f44f7                 cmove rsi, rdi\nRVA 0x197c54e6 | file 0x73d48e6 | 660fb3ee                 btr si, bp\nRVA 0x197c54ea | file 0x73d48ea | 53                       push rbx\nRVA 0x197c54eb | file 0x73d48eb | 4c63c6                   movsxd r8, esi\nRVA 0x197c54ee | file 0x73d48ee | 40d2ee                   shr sil, cl\nRVA 0x197c54f1 | file 0x73d48f1 | 4c8b942490000000         mov r10, qword ptr [rsp + 0x90]\nRVA 0x197c54f9 | file 0x73d48f9 | 440fbfca                 movsx r9d, dx\nRVA 0x197c54fd | file 0x73d48fd | 410fca                   bswap r10d\nRVA 0x197c5500 | file 0x73d4900 | 4981c35e53cf1f           add r11, 0x1fcf535e\nRVA 0x197c5507 | file 0x73d4907 | c1d697                   rcl esi, 0x97\nRVA 0x197c550a | file 0x73d490a | 41f7d2                   not r10d\nRVA 0x197c550d | file 0x73d490d | 4d0fabe0                 bts r8, r12\nRVA 0x197c5511 | file 0x73d4911 | 660fce                   bswap si\nRVA 0x197c5514 | file 0x73d4914 | 480fbafed3               btc rsi, 0xd3\nRVA 0x197c5519 | file 0x73d4919 | 4181ea1571c278           sub r10d, 0x78c27115\nRVA 0x197c5520 | file 0x73d4920 | 4981d145708432           adc r9, 0x32847045\nRVA 0x197c5527 | file 0x73d4927 | 401afb                   sbb dil, bl\nRVA 0x197c552a | file 0x73d492a | 410fca                   bswap r10d\nRVA 0x197c552d | file 0x73d492d | 4c0fbfca                 movsx r9, dx\nRVA 0x197c5531 | file 0x73d4931 | 6623f3                   and si, bx\nRVA 0x197c5534 | file 0x73d4934 | 4d8d141a                 lea r10, [r10 + rbx]\nRVA 0x197c5538 | file 0x73d4938 | 4112f7                   adc sil, r15b\nRVA 0x197c553b | file 0x73d493b | 664181c12568             add r9w, 0x6825\nRVA 0x197c5541 | file 0x73d4941 | 49b80000000001000000     movabs r8, 0x100000000\nRVA 0x197c554b | file 0x73d494b | 4881c6dc08a572           add rsi, 0x72a508dc\nRVA 0x197c5552 | file 0x73d4952 | 0fbaf371                 btr ebx, 0x71\nRVA 0x197c5556 | file 0x73d4956 | 4f8d1402                 lea r10, [r10 + r8]\nRVA 0x197c555a | file 0x73d495a | 48ffce                   dec rsi\nRVA 0x197c555d | file 0x73d495d | 4c8bcc                   mov r9, rsp"
+      },
+      {
+        "language": "json",
+        "label": "参数保存之前的无覆盖证据",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"register\": \"rdx\",\n    \"capture_rva\": \"0x197c549a\",\n    \"preceding_instructions\": 4,\n    \"writes_to_family\": 0\n  },\n  {\n    \"register\": \"rcx\",\n    \"capture_rva\": \"0x197c54aa\",\n    \"preceding_instructions\": 13,\n    \"writes_to_family\": 0\n  },\n  {\n    \"register\": \"r8\",\n    \"capture_rva\": \"0x197c54b8\",\n    \"preceding_instructions\": 18,\n    \"writes_to_family\": 0\n  }\n]"
+      },
+      {
+        "language": "python",
+        "label": "项目条件绑定/递归细化/准备上下文，非游戏源码",
+        "sourceKind": "project_source",
+        "content": "\"\"\"Conditional standard-loader bindings, not a native executor or new handler.\"\"\"\nfrom copy import deepcopy\nfrom stack_logic_model import term, constant, and64, or64, add64\n\nIMAGE_BASE = 0x180000000\nRDX = 'snapshot(rdx@0x197c549a)'\nRDX_FREE = 'upper32(' + RDX + ')'\nRCX = 'snapshot(rcx@0x197c54aa)'\nR8 = 'snapshot(r8@0x197c54b8)'\nRESERVED = 'entry_lpvReserved'\nREASONS = {0: 'DLL_PROCESS_DETACH', 1: 'DLL_PROCESS_ATTACH',\n           2: 'DLL_THREAD_ATTACH', 3: 'DLL_THREAD_DETACH'}\nASSUMPTIONS = [\n    'The standard Windows DLL loader calls this PE AddressOfEntryPoint.',\n    'The entry is called using the documented Windows x64 ABI.',\n    'The reviewed prefix completes normally without an intervening asynchronous modification.',\n    'Inherited Phase28 conditional projections and their memory/read constraints apply.',\n]\n\n\ndef bindings(reason):\n    if type(reason) is not int or reason not in REASONS:\n        raise ValueError('Only the four documented DLL notifications')\n    return {RDX: or64(and64({'op': 'opaque', 'symbol': RDX_FREE}, constant(0xffffffff00000000)), constant(reason)),\n            RCX: add64(constant(IMAGE_BASE), {'op': 'opaque', 'symbol': 'DIR64_load_delta'}),\n            R8: {'op': 'opaque', 'symbol': RESERVED}}\n\n\ndef refine_term(expression, reason):\n    \"\"\"Substitute leaves only; do not discard alias snapshots or infer flags.\"\"\"\n    replacement = bindings(reason)\n    def walk(item):\n        if isinstance(item, list):\n            return [walk(x) for x in item]\n        if not isinstance(item, dict):\n            return item\n        if item.get('op') == 'opaque' and item.get('symbol') in replacement:\n            return deepcopy(replacement[item['symbol']])\n        return {key: walk(value) for key, value in item.items()}\n    return walk(expression)\n\n\ndef refine_tree(tree, reason):\n    \"\"\"Rewrite explicit terms and implicit symbolic value leaves recursively.\"\"\"\n    bindings(reason)\n    if isinstance(tree, list):\n        return [refine_tree(x, reason) for x in tree]\n    if not isinstance(tree, dict):\n        return tree\n    if 'op' in tree:\n        return refine_term(tree, reason)\n    result = {key: refine_tree(value, reason) for key, value in tree.items()}\n    if 'symbol' in tree and 'source' in tree:\n        original = term(tree)\n        refined = refine_term(original, reason)\n        if original != refined:\n            result.pop('value_u64_hex', None)\n            result['term'] = refined\n    return result\n\n\ndef prepare_context(parent, reason, parent_file, parent_sha):\n    \"\"\"Prepare a refined Phase28 frontier; does not project its next handler.\"\"\"\n    expected = int(reason != 1)\n    bindings(reason)\n    if parent['boolean_value'] != expected or parent['S_mod16'] != 0:\n        raise ValueError('Parent is not in the standard-loader subdomain')\n    bit = parent['condition']['predicate_bit']\n    if (expected == 0 and bit is not None) or (expected == 1 and bit not in (0, 1)):\n        raise ValueError('Lost the parent U condition')\n    suffix = '' if bit is None else '-u' + ('zero' if bit else 'nonzero')\n    return {'id': 'dll-' + str(reason) + suffix, 'reason': reason, 'reason_name': REASONS[reason],\n            'assumptions': deepcopy(ASSUMPTIONS), 'parent_file': parent_file, 'parent_sha256': parent_sha,\n            'parent_id': parent['id'], 'boolean_value': expected, 'S_mod16': 0,\n            'condition': deepcopy(parent['condition']), 'mode': parent['mode'],\n            'bindings': bindings(reason), 'rdx_upper32_remains_unknown': True,\n            'entry_lpvReserved_observed': False, 'continuation_projected': False,\n            'state': deepcopy(parent['frontier']['state']),\n            'memory': refine_tree(parent['final_memory'], reason),\n            'symbol_definitions': refine_tree(parent['symbol_definitions'], reason),\n            'limits': 'Prepared conditional state only. U/V and normal completion remain assumptions; no actual loader call, gameplay execution or additional trace step observed.'}\n"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll",
+        "sha256": "09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0",
+        "bytes": 132146168,
+        "detail": "固定原DLL只读字节。标准加载调用条件另列，未观测实际加载器或游戏进程。"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/entry-prefix.json",
+        "sha256": "b6f65018c978762b01c9176c33ecd424e21fc908d59402ef9c8545f7b2e5eb1b",
+        "detail": "RDX/RCX/R8三个保存点；35条保存前指令检查"
+      }
+    ],
+    "relations": [
+      {
+        "label": "S的坐标与对齐",
+        "target": "entry-role-stack"
+      },
+      {
+        "label": "附加假设/读取别名",
+        "target": "entry-role-contexts"
+      },
+      {
+        "label": "原X到源流的消费者",
+        "target": "geometry-scope"
+      }
+    ],
+    "unknowns": [
+      "实际原入口符号名未知，不擅自命名DllMain或_DllMainCRTStartup。",
+      "R8值未观测；既不强制NULL，也不解释为动作对象。",
+      "完整RDX并非DWORD通知数值；未规定的高32位保持未知。"
+    ]
+  },
+  {
+    "module": "DLL入口身份与加载上下文",
+    "sources": [
+      {
+        "title": "第二十九阶段技术报告",
+        "url": "../core-entry-role.md"
+      },
+      {
+        "title": "原位与条件等价核验",
+        "url": "../../../artifacts/game-research/core-entry-role/validation.json"
+      },
+      {
+        "title": "Microsoft DLL入口契约",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain"
+      },
+      {
+        "title": "Microsoft x64调用约定",
+        "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170"
+      },
+      {
+        "title": "Microsoft PE格式",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"
+      }
+    ],
+    "id": "entry-role-stack",
+    "title": "17次保存：S=入口RSP−152；标准调用下S mod16=0",
+    "kind": "algorithm_reconstruction",
+    "status": "inferred",
+    "summary": "入口push与call各8B；callee在MOV R9,RSP前17次8B push，共136B，没有其他RSP写。故S=入口RSP−0x98；标准调用入口RSP mod16=8时，S余数为0。",
+    "code": [
+      {
+        "language": "json",
+        "label": "全部17个原push及S相对槽位",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"rva\": \"0x197c5493\",\n    \"file_offset\": \"0x73d4893\",\n    \"bytes\": \"50\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rax\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 128\n  },\n  {\n    \"rva\": \"0x197c5494\",\n    \"file_offset\": \"0x73d4894\",\n    \"bytes\": \"4151\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r9\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 120\n  },\n  {\n    \"rva\": \"0x197c5499\",\n    \"file_offset\": \"0x73d4899\",\n    \"bytes\": \"56\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rsi\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 112\n  },\n  {\n    \"rva\": \"0x197c549a\",\n    \"file_offset\": \"0x73d489a\",\n    \"bytes\": \"52\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rdx\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 104\n  },\n  {\n    \"rva\": \"0x197c549e\",\n    \"file_offset\": \"0x73d489e\",\n    \"bytes\": \"57\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rdi\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 96\n  },\n  {\n    \"rva\": \"0x197c549f\",\n    \"file_offset\": \"0x73d489f\",\n    \"bytes\": \"9c\",\n    \"mnemonic\": \"pushfq\",\n    \"operands\": \"\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 88\n  },\n  {\n    \"rva\": \"0x197c54a1\",\n    \"file_offset\": \"0x73d48a1\",\n    \"bytes\": \"53\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rbx\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 80\n  },\n  {\n    \"rva\": \"0x197c54a2\",\n    \"file_offset\": \"0x73d48a2\",\n    \"bytes\": \"4155\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r13\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 72\n  },\n  {\n    \"rva\": \"0x197c54aa\",\n    \"file_offset\": \"0x73d48aa\",\n    \"bytes\": \"51\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rcx\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 64\n  },\n  {\n    \"rva\": \"0x197c54ab\",\n    \"file_offset\": \"0x73d48ab\",\n    \"bytes\": \"4156\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r14\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 56\n  },\n  {\n    \"rva\": \"0x197c54b6\",\n    \"file_offset\": \"0x73d48b6\",\n    \"bytes\": \"4154\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r12\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 48\n  },\n  {\n    \"rva\": \"0x197c54b8\",\n    \"file_offset\": \"0x73d48b8\",\n    \"bytes\": \"4150\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r8\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 40\n  },\n  {\n    \"rva\": \"0x197c54ba\",\n    \"file_offset\": \"0x73d48ba\",\n    \"bytes\": \"55\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rbp\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 32\n  },\n  {\n    \"rva\": \"0x197c54c1\",\n    \"file_offset\": \"0x73d48c1\",\n    \"bytes\": \"4153\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r11\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 24\n  },\n  {\n    \"rva\": \"0x197c54c3\",\n    \"file_offset\": \"0x73d48c3\",\n    \"bytes\": \"4152\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r10\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 16\n  },\n  {\n    \"rva\": \"0x197c54d0\",\n    \"file_offset\": \"0x73d48d0\",\n    \"bytes\": \"4157\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"r15\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 8\n  },\n  {\n    \"rva\": \"0x197c54ea\",\n    \"file_offset\": \"0x73d48ea\",\n    \"bytes\": \"53\",\n    \"mnemonic\": \"push\",\n    \"operands\": \"rbx\",\n    \"writes\": [\n      \"rsp\"\n    ],\n    \"slot_offset_from_S\": 0\n  }\n]"
+      },
+      {
+        "language": "text",
+        "label": "字节坐标与条件推导，非帧数/窗口",
+        "sourceKind": "project_source",
+        "content": "S = entry_RSP - 8(seed push) - 8(call return) - 17*8\n  = entry_RSP - 152\nstandard x64 entry_RSP mod16 = 8\nS mod16 = (8 - 152) mod16 = 0\nS+40: saved entry R8; S+64: saved entry RCX; S+104: saved entry RDX\nS+136: inner CALL return; S+144: entry seed; S+152: caller return"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll",
+        "sha256": "09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0",
+        "bytes": 132146168,
+        "detail": "固定原DLL只读字节。标准加载调用条件另列，未观测实际加载器或游戏进程。"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/entry-prefix.json",
+        "sha256": "b6f65018c978762b01c9176c33ecd424e21fc908d59402ef9c8545f7b2e5eb1b",
+        "detail": "完整push列表、无其他RSP写和MOV R9,RSP原字节"
+      }
+    ],
+    "relations": [
+      {
+        "label": "调用假设",
+        "target": "entry-role-arguments"
+      },
+      {
+        "label": "旧16余数的通用研究",
+        "target": "geometry-scope"
+      },
+      {
+        "label": "仅选a00作为条件父状态",
+        "target": "entry-role-contexts"
+      }
+    ],
+    "unknowns": [
+      "旧16余数是通用数学上界，仍保留；不能称标准加载器实际执行了全部16种。",
+      "不观测实际栈地址，也不从152字节推出任何游戏时间。"
+    ]
+  },
+  {
+    "module": "DLL入口身份与加载上下文",
+    "sources": [
+      {
+        "title": "第二十九阶段技术报告",
+        "url": "../core-entry-role.md"
+      },
+      {
+        "title": "原位与条件等价核验",
+        "url": "../../../artifacts/game-research/core-entry-role/validation.json"
+      },
+      {
+        "title": "Microsoft DLL入口契约",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain"
+      },
+      {
+        "title": "Microsoft x64调用约定",
+        "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170"
+      },
+      {
+        "title": "Microsoft PE格式",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"
+      }
+    ],
+    "id": "entry-role-entrypoints",
+    "title": "主DLL导出：503槽、502非零目标；原TLS回调指针为0",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "本批只复读主GameAssembly：502非零导出均无raw方法体；1个零EAT槽不当函数。六份核心PE的1777条是此前合计。原TLS目录可读而AddressOfCallbacks为0，不代表运行中一定无回调。",
+    "code": [
+      {
+        "language": "json",
+        "label": "本文件实际存在的三个具名IL2CPP入口及无raw映射",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"il2cpp_init\",\n    \"ordinal\": 238,\n    \"rva\": \"0x812380\",\n    \"forwarder\": null,\n    \"mapping\": {\n      \"section\": \".text\",\n      \"file_backed\": false,\n      \"reason\": \"virtual_only_no_raw_bytes\"\n    }\n  },\n  {\n    \"name\": \"il2cpp_thread_attach\",\n    \"ordinal\": 283,\n    \"rva\": \"0x812bb0\",\n    \"forwarder\": null,\n    \"mapping\": {\n      \"section\": \".text\",\n      \"file_backed\": false,\n      \"reason\": \"virtual_only_no_raw_bytes\"\n    }\n  },\n  {\n    \"name\": \"il2cpp_thread_detach\",\n    \"ordinal\": 285,\n    \"rva\": \"0x812bd0\",\n    \"forwarder\": null,\n    \"mapping\": {\n      \"section\": \".text\",\n      \"file_backed\": false,\n      \"reason\": \"virtual_only_no_raw_bytes\"\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "独立原位表与零槽的原名称字节指纹",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"directory_slots\": 503,\n  \"directory_names\": 503,\n  \"nonzero_exports\": 502,\n  \"file_backed_targets\": 0,\n  \"forwarded_exports\": 0,\n  \"target_sections\": {\n    \".data\": 2,\n    \".text\": 500\n  },\n  \"zero_eat_slots\": [\n    {\n      \"slot_index\": 502,\n      \"ordinal\": 503,\n      \"name_table_index\": 41,\n      \"name_rva\": \"0x19791790\",\n      \"name_byte_length\": 3100,\n      \"name_bytes_sha256\": \"8f0ca4005049e991d010c06af23a192194bc0d43a0076a7ad0abd0cbf7b4165f\",\n      \"function_rva\": \"0x0\",\n      \"limits\": \"Null EAT target; name bytes are not treated as a callable function or decoded as ASCII.\"\n    }\n  ],\n  \"tls\": {\n    \"present\": true,\n    \"directory_rva\": \"0x18e83430\",\n    \"directory_size\": 64,\n    \"callbacks\": [],\n    \"mapping\": {\n      \"section\": \".vmp1\",\n      \"file_backed\": true,\n      \"file_offset\": 111749168,\n      \"raw_remaining\": 20385744,\n      \"executable\": true,\n      \"past_declared_virtual_size\": false\n    },\n    \"fields\": {\n      \"raw_start_va\": \"0x198e83458\",\n      \"raw_end_va\": \"0x198e83470\",\n      \"index_va\": \"0x18e759948\",\n      \"callbacks_va\": \"0x0\",\n      \"zero_fill\": \"0x0\",\n      \"characteristics\": \"0x400000\"\n    },\n    \"terminated\": true\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll",
+        "sha256": "09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0",
+        "bytes": 132146168,
+        "detail": "固定原DLL只读字节。标准加载调用条件另列，未观测实际加载器或游戏进程。"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/exports-tls.json",
+        "sha256": "d8670e9bb2e3336b00dd96683f4399280e6933db975d260bac7f7347d5904ff6",
+        "detail": "502实际非零目标完整表、1零槽和原TLS头"
+      }
+    ],
+    "relations": [
+      {
+        "label": "此前六PE整体范围",
+        "target": "core-static-scope"
+      },
+      {
+        "label": "REA解析限制",
+        "target": "rea-metadata-api"
+      },
+      {
+        "label": "方法恢复后续方向",
+        "target": "entry-role-contexts"
+      }
+    ],
+    "unknowns": [
+      "零槽名称字段为3100字节非ASCII原文，只存长度/指纹，不将其当可调用方法名。",
+      "部分常见IL2CPP API名没有出现在当前文件具名导出中，不据此断言对应功能不存在。",
+      "虚拟节缺raw字节与非标准metadata仍需恢复路径，不能靠导出标签生成游戏方法体。"
+    ]
+  },
+  {
+    "module": "DLL入口身份与加载上下文",
+    "sources": [
+      {
+        "title": "第二十九阶段技术报告",
+        "url": "../core-entry-role.md"
+      },
+      {
+        "title": "原位与条件等价核验",
+        "url": "../../../artifacts/game-research/core-entry-role/validation.json"
+      },
+      {
+        "title": "Microsoft DLL入口契约",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain"
+      },
+      {
+        "title": "Microsoft x64调用约定",
+        "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170"
+      },
+      {
+        "title": "Microsoft PE格式",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"
+      }
+    ],
+    "id": "entry-role-contexts",
+    "title": "7个标准加载条件状态：准备完成，后继尚未投影",
+    "kind": "tool",
+    "status": "inferred",
+    "summary": "reason=1使用b0-a00；reason=0/2/3分别使用b1-a00-uz0和uz1。递归细化所有memory/definition term，包括V读取前的known_stack_before_read；U/V、flags和父终态位置保留。",
+    "signature": "prepare_context(parent, reason, parent_file, parent_sha) -> conditional prepared state",
+    "code": [
+      {
+        "language": "json",
+        "label": "7个父状态、绑定与准确后继",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": \"dll-0-unonzero\",\n    \"reason\": 0,\n    \"reason_name\": \"DLL_PROCESS_DETACH\",\n    \"parent_id\": \"b1-a00-uz0\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U!=0\",\n      \"predicate_bit\": 0,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198c39b3\",\n      \"source_cursor_rva\": \"0x18e58d8b\",\n      \"rolling_key_hex\": \"0x167098537\",\n      \"saved_cursor_offset_from_S\": 76,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"and\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0xffffffff00000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-0-uzero\",\n    \"reason\": 0,\n    \"reason_name\": \"DLL_PROCESS_DETACH\",\n    \"parent_id\": \"b1-a00-uz1\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U==0\",\n      \"predicate_bit\": 1,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198952bf\",\n      \"source_cursor_rva\": \"0x18e7c31a\",\n      \"rolling_key_hex\": \"0x198eb06be\",\n      \"saved_cursor_offset_from_S\": 72,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"and\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0xffffffff00000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-1\",\n    \"reason\": 1,\n    \"reason_name\": \"DLL_PROCESS_ATTACH\",\n    \"parent_id\": \"b0-a00\",\n    \"condition\": {\n      \"parent_X_condition\": \"X==1\",\n      \"U_condition\": null,\n      \"predicate_bit\": null,\n      \"predicate\": null,\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x19871923\",\n      \"source_cursor_rva\": \"0x18e711b0\",\n      \"rolling_key_hex\": \"0x178abbc8\",\n      \"saved_cursor_offset_from_S\": -1600,\n      \"frame_offset_from_S\": -2112\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"or\",\n        \"args\": [\n          {\n            \"op\": \"and\",\n            \"args\": [\n              {\n                \"op\": \"const\",\n                \"hex\": \"0xffffffff00000000\"\n              },\n              {\n                \"op\": \"opaque\",\n                \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n              }\n            ]\n          },\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x1\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-2-unonzero\",\n    \"reason\": 2,\n    \"reason_name\": \"DLL_THREAD_ATTACH\",\n    \"parent_id\": \"b1-a00-uz0\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U!=0\",\n      \"predicate_bit\": 0,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198c39b3\",\n      \"source_cursor_rva\": \"0x18e58d8b\",\n      \"rolling_key_hex\": \"0x167098537\",\n      \"saved_cursor_offset_from_S\": 76,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"or\",\n        \"args\": [\n          {\n            \"op\": \"and\",\n            \"args\": [\n              {\n                \"op\": \"const\",\n                \"hex\": \"0xffffffff00000000\"\n              },\n              {\n                \"op\": \"opaque\",\n                \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n              }\n            ]\n          },\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x2\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-2-uzero\",\n    \"reason\": 2,\n    \"reason_name\": \"DLL_THREAD_ATTACH\",\n    \"parent_id\": \"b1-a00-uz1\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U==0\",\n      \"predicate_bit\": 1,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198952bf\",\n      \"source_cursor_rva\": \"0x18e7c31a\",\n      \"rolling_key_hex\": \"0x198eb06be\",\n      \"saved_cursor_offset_from_S\": 72,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"or\",\n        \"args\": [\n          {\n            \"op\": \"and\",\n            \"args\": [\n              {\n                \"op\": \"const\",\n                \"hex\": \"0xffffffff00000000\"\n              },\n              {\n                \"op\": \"opaque\",\n                \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n              }\n            ]\n          },\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x2\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-3-unonzero\",\n    \"reason\": 3,\n    \"reason_name\": \"DLL_THREAD_DETACH\",\n    \"parent_id\": \"b1-a00-uz0\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U!=0\",\n      \"predicate_bit\": 0,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198c39b3\",\n      \"source_cursor_rva\": \"0x18e58d8b\",\n      \"rolling_key_hex\": \"0x167098537\",\n      \"saved_cursor_offset_from_S\": 76,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"or\",\n        \"args\": [\n          {\n            \"op\": \"and\",\n            \"args\": [\n              {\n                \"op\": \"const\",\n                \"hex\": \"0xffffffff00000000\"\n              },\n              {\n                \"op\": \"opaque\",\n                \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n              }\n            ]\n          },\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x3\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  },\n  {\n    \"id\": \"dll-3-uzero\",\n    \"reason\": 3,\n    \"reason_name\": \"DLL_THREAD_DETACH\",\n    \"parent_id\": \"b1-a00-uz1\",\n    \"condition\": {\n      \"parent_X_condition\": \"X!=1\",\n      \"U_condition\": \"U==0\",\n      \"predicate_bit\": 1,\n      \"predicate\": {\n        \"kind\": \"zero_test_u64\",\n        \"input_term\": {\n          \"op\": \"opaque\",\n          \"symbol\": \"external_qword_snapshot(phase23_b1_a0_step0)\"\n        },\n        \"value_domain\": [\n          0,\n          1\n        ],\n        \"flags_symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\",\n        \"bit\": 6,\n        \"projection_term\": {\n          \"op\": \"extract\",\n          \"arg\": {\n            \"op\": \"opaque\",\n            \"symbol\": \"pushfq_after_nor64(phase23_b1_a0_step8)\"\n          },\n          \"lsb\": 6,\n          \"bits\": 1\n        },\n        \"basis\": \"ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.\"\n      },\n      \"limits\": \"Conditional split only. U is not read or assigned an arbitrary representative; all other flags bits remain unknown.\"\n    },\n    \"state\": {\n      \"handler_rva\": \"0x198952bf\",\n      \"source_cursor_rva\": \"0x18e7c31a\",\n      \"rolling_key_hex\": \"0x198eb06be\",\n      \"saved_cursor_offset_from_S\": 72,\n      \"frame_offset_from_S\": -448\n    },\n    \"bindings\": {\n      \"snapshot(rdx@0x197c549a)\": {\n        \"op\": \"or\",\n        \"args\": [\n          {\n            \"op\": \"and\",\n            \"args\": [\n              {\n                \"op\": \"const\",\n                \"hex\": \"0xffffffff00000000\"\n              },\n              {\n                \"op\": \"opaque\",\n                \"symbol\": \"upper32(snapshot(rdx@0x197c549a))\"\n              }\n            ]\n          },\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x3\"\n          }\n        ]\n      },\n      \"snapshot(rcx@0x197c54aa)\": {\n        \"op\": \"add\",\n        \"args\": [\n          {\n            \"op\": \"const\",\n            \"hex\": \"0x180000000\"\n          },\n          {\n            \"op\": \"opaque\",\n            \"symbol\": \"DIR64_load_delta\"\n          }\n        ]\n      },\n      \"snapshot(r8@0x197c54b8)\": {\n        \"op\": \"opaque\",\n        \"symbol\": \"entry_lpvReserved\"\n      }\n    },\n    \"continuation_projected\": false\n  }\n]"
+      },
+      {
+        "language": "python",
+        "label": "只读原位探针与状态准备，非原生执行器",
+        "sourceKind": "project_source",
+        "content": "\"\"\"Read-only entry-role audit plus seven prepared conditional loader states.\"\"\"\nfrom collections import Counter\nfrom pathlib import Path\nimport hashlib\nimport json\nimport struct\nimport sys\n\nROOT = Path(__file__).resolve().parents[2]\nTOOLS = Path(__file__).parent\nOUT = ROOT / 'artifacts/game-research/core-entry-role'\nsys.path[:0] = [str(TOOLS), str(TOOLS / 'python')]\nimport capstone as cs\nimport pefile\nfrom core_static_probe import layout_of, tls_info\nfrom pe_byte_map import map_rva\nfrom context_transport_model import register_family\nfrom entry_role_model import prepare_context, ASSUMPTIONS\n\nGAME = Path(r'D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll')\nSOURCE_SHA = '09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0'\nPREFIXES = [(0x12409e61, 10, '35516b877a58c9a0544c55f6ec41bd94399d822ca582f86eac468099da66c9e3'),\n            (0x197c5493, 205, 'e65b6ffb7a4864efadf221b9645c2055b8b2057e6b44802b62a3e8da82ce348e')]\n\n\ndef read(p): return json.loads(p.read_text(encoding='utf-8'))\ndef sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()\ndef relative(p): return str(p.relative_to(ROOT)).replace('\\\\', '/')\ndef evidence(p): return {'path': relative(p), 'sha256': sha(p)}\ndef save(p, v): p.write_text(json.dumps(v, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')\n\n\ndef main():\n    OUT.mkdir(exist_ok=True); (OUT / 'contexts').mkdir(exist_ok=True)\n    raw = GAME.read_bytes()\n    if hashlib.sha256(raw).hexdigest() != SOURCE_SHA: raise ValueError('Changed source')\n    image = pefile.PE(data=raw, fast_load=True)\n    layout = layout_of(image, len(raw))\n    if image.FILE_HEADER.Machine != 0x8664 or not image.FILE_HEADER.Characteristics & 0x2000:\n        raise ValueError('Not reviewed AMD64 DLL')\n    if layout['entry_rva'] != PREFIXES[0][0]: raise ValueError('Changed entry')\n    decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64); decoder.detail = True\n    groups = []\n    for rva, size, digest in PREFIXES:\n        at = map_rva(layout, rva, size)['file_offset']; data = raw[at:at+size]\n        if hashlib.sha256(data).hexdigest() != digest: raise ValueError('Unreviewed prefix')\n        instructions = list(decoder.disasm(data, rva))\n        if sum(i.size for i in instructions) != size: raise ValueError('Incomplete decode')\n        groups.append({'rva': hex(rva), 'file_offset': hex(at), 'bytes': size, 'sha256': digest,\n                       'instructions': [{'rva': hex(i.address), 'file_offset': hex(at+i.address-rva),\n                                         'bytes': i.bytes.hex(), 'mnemonic': i.mnemonic, 'operands': i.op_str,\n                                         'writes': [i.reg_name(x) for x in i.regs_access()[1]]} for i in instructions]})\n    prolog = groups[1]['instructions']; pushes = [x for x in prolog if x['mnemonic'] in ('push', 'pushfq')]\n    if len(pushes) != 17 or (prolog[-1]['mnemonic'], prolog[-1]['operands']) != ('mov', 'r9, rsp'):\n        raise ValueError('Changed stack capture')\n    preservation = []\n    for reg, site in [('rdx', 0x197c549a), ('rcx', 0x197c54aa), ('r8', 0x197c54b8)]:\n        before = [x for x in prolog if int(x['rva'], 16) < site]\n        if any(reg in {register_family(w) for w in x['writes']} for x in before):\n            raise ValueError('Argument overwritten before capture')\n        preservation.append({'register': reg, 'capture_rva': hex(site), 'preceding_instructions': len(before), 'writes_to_family': 0})\n    for row in prolog:\n        if 'rsp' in {register_family(w) for w in row['writes']} and row['mnemonic'] not in ('push', 'pushfq'):\n            raise ValueError('Unreviewed RSP effect')\n    push_rows = [{**row, 'slot_offset_from_S': (16-i)*8} for i, row in enumerate(pushes)]\n    pe_at = struct.unpack_from('<I', raw, 0x3c)[0]\n    prefix = {'source': {'path': str(GAME), 'sha256': SOURCE_SHA, 'bytes': len(raw)}, 'layout': layout,\n              'coff': {'pe_offset': hex(pe_at), 'machine': hex(image.FILE_HEADER.Machine),\n                       'characteristics': hex(image.FILE_HEADER.Characteristics), 'IMAGE_FILE_DLL': True},\n              'prefixes': groups, 'argument_preservation': preservation, 'pushes': push_rows,\n              'entry_seed_and_call_bytes': 16, 'callee_push_bytes': 136, 'S_offset_from_entry_RSP': -152,\n              'conditional_alignment': {'entry_RSP_mod16': 8, 'S_mod16': 0, 'basis': 'Standard x64 caller alignment; S=entry_RSP-152.'},\n              'assumptions': ASSUMPTIONS, 'actual_entry_symbol': None, 'actual_loader_path_observed': False}\n    save(OUT / 'entry-prefix.json', prefix)\n    image.parse_data_directories(directories=[0])\n    exports = [{'name': x.name.decode('ascii') if x.name else None, 'ordinal': x.ordinal, 'rva': hex(x.address),\n                'forwarder': x.forwarder.decode('ascii') if x.forwarder else None, 'mapping': map_rva(layout, x.address, 1)}\n               for x in image.DIRECTORY_ENTRY_EXPORT.symbols]\n    ed = image.DIRECTORY_ENTRY_EXPORT.struct\n    eat_at = map_rva(layout, ed.AddressOfFunctions, ed.NumberOfFunctions*4)['file_offset']\n    name_at = map_rva(layout, ed.AddressOfNames, ed.NumberOfNames*4)['file_offset']\n    ordinal_at = map_rva(layout, ed.AddressOfNameOrdinals, ed.NumberOfNames*2)['file_offset']\n    zero_slots = []\n    for index in range(ed.NumberOfNames):\n        slot = struct.unpack_from('<H', raw, ordinal_at+2*index)[0]\n        if struct.unpack_from('<I', raw, eat_at+4*slot)[0] != 0: continue\n        pointer = struct.unpack_from('<I', raw, name_at+4*index)[0]\n        at = map_rva(layout, pointer, 1)['file_offset']; end = raw.index(b'\\0', at, at+16384)\n        zero_slots.append({'slot_index': slot, 'ordinal': ed.Base+slot, 'name_table_index': index,\n                           'name_rva': hex(pointer), 'name_byte_length': end-at,\n                           'name_bytes_sha256': hashlib.sha256(raw[at:end]).hexdigest(),\n                           'function_rva': '0x0', 'limits': 'Null EAT target; name bytes are not treated as a callable function or decoded as ASCII.'})\n    inventory = {'source': prefix['source'], 'nonzero_exports': len(exports),\n                 'file_backed_targets': sum(x['mapping']['file_backed'] for x in exports),\n                 'forwarded_exports': sum(x['forwarder'] is not None for x in exports),\n                 'target_sections': dict(Counter(x['mapping']['section'] for x in exports)),\n                 'directory_slots': image.DIRECTORY_ENTRY_EXPORT.struct.NumberOfFunctions,\n                 'directory_names': image.DIRECTORY_ENTRY_EXPORT.struct.NumberOfNames,\n                 'zero_eat_slots': zero_slots,\n                 'exports': exports, 'tls': tls_info(image, layout, raw),\n                 'limits': 'Main GameAssembly only. Other five core PEs have separate Phase15 records. Raw TLS callback pointer 0 is a file observation, not proof of runtime absence.'}\n    save(OUT / 'exports-tls.json', inventory)\n    prior_path = ROOT / 'artifacts/game-research/core-add32/summary.json'; prior = read(prior_path)\n    parents = [x for x in prior['cases'] if read(ROOT / x['path'])['S_mod16'] == 0]\n    contexts = []\n    for reason in (0, 1, 2, 3):\n        for meta in parents:\n            parent = read(ROOT / meta['path'])\n            if parent['boolean_value'] != int(reason != 1): continue\n            if sha(ROOT / meta['path']) != meta['sha256']: raise ValueError('Changed parent')\n            context = prepare_context(parent, reason, meta['path'], meta['sha256'])\n            path = OUT / 'contexts' / (context['id'] + '.json'); save(path, context); contexts.append(evidence(path))\n    summary = {'source': prefix['source'], 'phase': 29, 'prior_summary': evidence(prior_path),\n               'prior_validation': evidence(ROOT / 'artifacts/game-research/core-add32/validation.json'),\n               'contexts': contexts, 'prepared_contexts': len(contexts), 'new_trace_steps': 0,\n               'entry_evidence': evidence(OUT / 'entry-prefix.json'), 'exports_tls_evidence': evidence(OUT / 'exports-tls.json'),\n               'helper_hashes': [evidence(TOOLS / name) for name in ('entry_role_model.py', 'entry_role_probe.py', 'stack_logic_model.py', 'core_static_probe.py', 'pe_byte_map.py', 'context_transport_model.py')],\n               'dependencies': [evidence(Path(cs.__file__)), evidence(Path(pefile.__file__))],\n               'tools': {'capstone': cs.__version__, 'pefile': pefile.__version__},\n               'scope': 'Conditional role audit and context refinement only; loader entry is not a recovered combat method. Frozen48 general cases are retained.'}\n    if len(contexts) != 7: raise ValueError('Wrong context coverage')\n    save(OUT / 'summary.json', summary)\n    print(json.dumps({'prepared_contexts': len(contexts), 'new_trace_steps': 0, 'main_exports': len(exports), 'prefix_instructions': sum(len(x['instructions']) for x in groups)}))\n\n\nif __name__ == '__main__': main()\n"
+      },
+      {
+        "language": "python",
+        "label": "独立PE/保存区间/条件等价检查",
+        "sourceKind": "project_source",
+        "content": "\"\"\"Independent raw-PE, capture-liveness and conditional-state equivalence checks.\"\"\"\nfrom collections import Counter\nfrom copy import deepcopy\nfrom pathlib import Path\nimport hashlib\nimport json\nimport struct\nimport sys\n\nROOT = Path(__file__).resolve().parents[2]\nTOOLS = Path(__file__).parent\nOUT = ROOT / 'artifacts/game-research/core-entry-role'\nsys.path[:0] = [str(TOOLS), str(TOOLS / 'python')]\nimport capstone as cs\nfrom validate_core_static import manual_pe, independent_offset, safe_json\nfrom validate_flag_flow import evaluate, flatten, number, flag_word, random_word\nfrom validate_branch_streams import environment\nfrom validate_mixed_width import opaque_symbols, sub_flags\nfrom stack_logic_model import term\nfrom word_trace_memory import WordTraceMemory\nimport entry_role_model as model\n\nM32 = (1 << 32)-1\nM64 = (1 << 64)-1\n\n\ndef read(p): return json.loads(p.read_text(encoding='utf-8'))\ndef sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()\ndef rel(p): return str(p.relative_to(ROOT)).replace('\\\\', '/')\n\n\ndef load_environment(parent, reason, sample, definitions, counters):\n    \"\"\"Constrain ABI inputs before materializing any inherited flag/read definition.\"\"\"\n    env = environment(int(reason != 1), 0, sample)\n    high = random_word(model.RDX_FREE, env) & 0xffffffff00000000\n    env[model.RDX] = high | reason\n    env[model.RCX] = env['runtime_image_base']\n    reserved = [0, 1, M64, 0x8000000000000000][sample % 4]\n    env[model.RESERVED] = reserved; env[model.R8] = reserved\n    done, active = set(), set()\n    def resolve(symbol):\n        if symbol in done or symbol not in definitions: return\n        assert symbol not in active; active.add(symbol)\n        definition = definitions[symbol]; record = definition['record']; kind = definition['kind']\n        if kind == 'external_snapshot':\n            values = [1, 2, M64, M64-1, 1 << 63, M32, 1 << 32, 1 << 16]\n            offsets = [-600, -500, -88, -80, 68, 72, 79, 88]\n            env[symbol] = 0 if parent['condition']['predicate_bit'] == 1 else values[sample] if sample < 8 else env['S']+offsets[sample-8]-0x118\n        elif kind in ('logical_flags', 'logical_flags32'):\n            for dep in opaque_symbols(record['result_term']): resolve(dep)\n            flag_word(record, 'logical', 0, 0, evaluate(record['result_term'], env), 32 if kind.endswith('32') else 64, env)\n        elif kind == 'shift_flags':\n            projection = definition['projection']\n            for dep in opaque_symbols(projection['normalized_source']): resolve(dep)\n            a = evaluate(projection['normalized_source'], env); b = projection['effective_count']\n            flag_word(record, 'shr', a, b, a >> b, 64, env)\n        elif kind == 'arithmetic_flags':\n            d = record['arithmetic_definition']\n            for dep in opaque_symbols(d): resolve(dep)\n            sub_flags(record, evaluate(d['left_term'], env), evaluate(d['right_term'], env), env)\n        elif kind in ('addition_flags', 'addition_flags32'):\n            for dep in opaque_symbols(definition['operand_terms']): resolve(dep)\n            a, b = [evaluate(t, env) for t in definition['operand_terms']]; bits = definition['bits']\n            flag_word(record, 'add', a, b, (a+b) % (1 << bits), bits, env)\n        elif kind == 'conditional_dword_read':\n            for dep in opaque_symbols(term(record['address_value'])): resolve(dep)\n            for cell in record['known_stack_before_read'].values():\n                for dep in opaque_symbols(term(cell['value'])): resolve(dep)\n            snapshot = flatten(record['known_stack_before_read'], env)\n            pointer = number(record['address_value'], env)-env['S']\n            fallback = [0, 1, M32, M32-1, 1 << 31, 0x55555555, 0xaaaaaaaa, 0x12345678][sample] if sample < 8 else random_word(symbol, env) & M32\n            parts = [(snapshot[pointer+j] if pointer+j in snapshot else (fallback >> (8*j)) & 255) for j in range(4)]\n            env[symbol] = int.from_bytes(bytes(parts), 'little')\n            assert number(record['value'], env) == env[symbol]\n            counters['alias_known_byte_counts'][sum(pointer+j in snapshot for j in range(4))] += 1\n        else: raise AssertionError('Unreviewed definition ' + kind)\n        active.remove(symbol); done.add(symbol)\n    for symbol in definitions: resolve(symbol)\n    return env\n\n\ndef term_pairs(a, b):\n    \"\"\"Check value leaves plus all explicit nested expressions, including read snapshots.\"\"\"\n    if isinstance(a, dict):\n        if 'op' in a:\n            yield a, b\n        else:\n            if 'symbol' in a and 'source' in a: yield term(a), term(b)\n            for key, value in a.items():\n                if key != 'term' or not ('symbol' in a and 'source' in a):\n                    yield from term_pairs(value, b[key])\n    elif isinstance(a, list):\n        assert len(a) == len(b)\n        for x, y in zip(a, b): yield from term_pairs(x, y)\n\n\ndef main():\n    summary = read(OUT / 'summary.json')\n    for item in summary['helper_hashes']+summary['dependencies']+[summary['prior_summary'], summary['prior_validation']]:\n        assert sha(ROOT / item['path']) == item['sha256']\n    prior_validation = read(ROOT / summary['prior_validation']['path'])\n    assert prior_validation['passed'] and prior_validation['validator_sha256'] == sha(TOOLS / 'validate_add32.py')\n    for path, digest in prior_validation['outputs_sha256'].items(): assert sha(ROOT / path) == digest\n    raw = Path(summary['source']['path']).read_bytes(); assert hashlib.sha256(raw).hexdigest() == summary['source']['sha256']\n    layout, directories = manual_pe(raw); pe_at = struct.unpack_from('<I', raw, 0x3c)[0]\n    assert struct.unpack_from('<H', raw, pe_at+22)[0] == 0x2022\n    assert layout['entry_rva'] == 0x12409e61\n    prefix = read(OUT / 'entry-prefix.json'); assert prefix['layout'] == layout\n    decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64); decoder.detail = True\n    instructions = []\n    for group in prefix['prefixes']:\n        start = int(group['rva'], 16); offset = independent_offset(layout, start, group['bytes'])\n        data = raw[offset:offset+group['bytes']]; assert hashlib.sha256(data).hexdigest() == group['sha256']\n        decoded = list(decoder.disasm(data, start)); assert sum(i.size for i in decoded) == len(data)\n        assert len(decoded) == len(group['instructions'])\n        for ins, row in zip(decoded, group['instructions']):\n            assert (hex(ins.address), hex(offset+ins.address-start), ins.bytes.hex(), ins.mnemonic, ins.op_str) == (row['rva'], row['file_offset'], row['bytes'], row['mnemonic'], row['operands'])\n            assert row['writes'] == [ins.reg_name(x) for x in ins.regs_access()[1]]\n        instructions.extend(decoded)\n    assert instructions[0].bytes.hex() == '6843244955'\n    assert instructions[1].mnemonic == 'call' and instructions[1].operands[0].imm == 0x197c5493\n    prolog = instructions[2:]\n    # Fixed raw opcodes independently specify all pushes and saved argument identities.\n    expected = [(0x197c5493,'50'),(0x197c5494,'4151'),(0x197c5499,'56'),(0x197c549a,'52'),\n                (0x197c549e,'57'),(0x197c549f,'9c'),(0x197c54a1,'53'),(0x197c54a2,'4155'),\n                (0x197c54aa,'51'),(0x197c54ab,'4156'),(0x197c54b6,'4154'),(0x197c54b8,'4150'),\n                (0x197c54ba,'55'),(0x197c54c1,'4153'),(0x197c54c3,'4152'),(0x197c54d0,'4157'),(0x197c54ea,'53')]\n    pushes = [i for i in prolog if i.mnemonic in ('push','pushfq')]\n    assert [(i.address,i.bytes.hex()) for i in pushes] == expected\n    assert [(int(x['rva'],16),x['slot_offset_from_S']) for x in prefix['pushes']] == [(a,128-i*8) for i,(a,_) in enumerate(expected)]\n    families = {'rdx': {'rdx','edx','dx','dl','dh'}, 'rcx': {'rcx','ecx','cx','cl','ch'}, 'r8': {'r8','r8d','r8w','r8b'}}\n    liveness = 0\n    for reg, site in [('rdx',0x197c549a),('rcx',0x197c54aa),('r8',0x197c54b8)]:\n        before = [i for i in prolog if i.address < site]\n        for ins in before:\n            assert not families[reg].intersection(ins.reg_name(x) for x in ins.regs_access()[1]); liveness += 1\n    for ins in prolog:\n        assert ins.mnemonic not in ('call','ret','pop','popfq') and not ins.mnemonic.startswith('j')\n        writes = {ins.reg_name(x) for x in ins.regs_access()[1]}\n        if writes.intersection({'rsp','esp','sp','spl'}): assert ins in pushes\n    assert prolog[-1].bytes.hex() == '4c8bcc'\n    displacement = -(8+8+8*len(pushes)); assert displacement == prefix['S_offset_from_entry_RSP'] == -152\n    assert (8+displacement) % 16 == prefix['conditional_alignment']['S_mod16'] == 0\n    inventory = read(OUT / 'exports-tls.json'); export_rva, export_size = directories[0]\n    e = struct.unpack_from('<IIHHIIIIIII', raw, independent_offset(layout, export_rva, 40))\n    base,nfunctions,nnames,eat,names,ordinals = e[5:]\n    assert nfunctions == inventory['directory_slots'] == 503 and nnames == inventory['directory_names'] == 503\n    targets = struct.unpack_from('<'+'I'*nfunctions,raw,independent_offset(layout,eat,nfunctions*4))\n    name_ptrs = struct.unpack_from('<'+'I'*nnames,raw,independent_offset(layout,names,nnames*4))\n    indexes = struct.unpack_from('<'+'H'*nnames,raw,independent_offset(layout,ordinals,nnames*2))\n    names_by_slot = {}; zero_names = []\n    for table_index,(pointer,index) in enumerate(zip(name_ptrs,indexes)):\n        off = independent_offset(layout,pointer,1); end = raw.index(b'\\0',off,off+16384)\n        assert index < nfunctions\n        if targets[index]: names_by_slot[index] = raw[off:end].decode('ascii')\n        else: zero_names.append((index,base+index,table_index,hex(pointer),end-off,hashlib.sha256(raw[off:end]).hexdigest()))\n    assert zero_names == [(x['slot_index'],x['ordinal'],x['name_table_index'],x['name_rva'],x['name_byte_length'],x['name_bytes_sha256']) for x in inventory['zero_eat_slots']]\n    fresh = {(names_by_slot.get(i),base+i,hex(rva)) for i,rva in enumerate(targets) if rva}\n    assert fresh == {(x['name'],x['ordinal'],x['rva']) for x in inventory['exports']}\n    assert len(fresh) == inventory['nonzero_exports'] == 502 and sum(rva==0 for rva in targets) == 1\n    for row in inventory['exports']:\n        rva = int(row['rva'],16)\n        assert not (export_rva <= rva < export_rva+export_size)\n        assert independent_offset(layout,rva,1) is None and not row['mapping']['file_backed']\n    tls_rva, tls_size = directories[9]; tls_values = struct.unpack_from('<4Q2I',raw,independent_offset(layout,tls_rva,40))\n    assert tls_rva == int(inventory['tls']['directory_rva'],16) and tls_size == inventory['tls']['directory_size']\n    assert tls_values[3] == 0 and inventory['tls']['fields']['callbacks_va'] == '0x0'\n    cases = [read(ROOT / x['path']) for x in summary['contexts']]\n    expected_domain = {(1,None)} | {(r,b) for r in (0,2,3) for b in (0,1)}\n    assert {(c['reason'],c['condition']['predicate_bit']) for c in cases} == expected_domain and len(cases) == 7\n    counters = {'alias_known_byte_counts': Counter()}; byte_checks = expressions = definition_checks = 0\n    for context in cases:\n        assert sha(ROOT/context['parent_file']) == context['parent_sha256']\n        parent = read(ROOT/context['parent_file']); reason = context['reason']\n        assert context['state'] == parent['frontier']['state'] and context['S_mod16'] == 0 and not context['continuation_projected']\n        assert set(context['symbol_definitions']) == set(parent['symbol_definitions'])\n        assert {k:d['kind'] for k,d in context['symbol_definitions'].items()} == {k:d['kind'] for k,d in parent['symbol_definitions'].items()}\n        WordTraceMemory.from_dump('saved_stack_base',context['memory']).audit()\n        for sample in range(16):\n            original_env = load_environment(parent,reason,sample,parent['symbol_definitions'],counters)\n            refined_env = load_environment(parent,reason,sample,context['symbol_definitions'],counters)\n            for symbol in context['symbol_definitions']:\n                assert original_env[symbol] == refined_env[symbol]; definition_checks += 1\n            before,after = flatten(parent['final_memory'],original_env),flatten(context['memory'],refined_env)\n            assert before == after; byte_checks += len(before)\n            for original,refined in term_pairs(parent['symbol_definitions'],context['symbol_definitions']):\n                assert evaluate(original,original_env) == evaluate(refined,refined_env); expressions += 1\n            assert original_env[model.RDX] & M32 == reason\n            assert original_env[model.RDX] >> 32 == original_env[model.RDX_FREE] >> 32\n            assert evaluate(context['bindings'][model.RCX],refined_env) == original_env['runtime_image_base']\n            assert evaluate(context['bindings'][model.R8],refined_env) == original_env[model.R8]\n    rejected = []\n    parent = read(ROOT/cases[0]['parent_file'])\n    for reason in (-1,4,2**32,True,None,'1'):\n        try: model.bindings(reason)\n        except ValueError: rejected.append('reason-'+repr(reason))\n        else: raise AssertionError('Invalid reason accepted')\n    for field,value in [('S_mod16',1),('boolean_value',0)]:\n        changed=deepcopy(parent); changed[field]=value\n        try: model.prepare_context(changed,0,'fixture','fixture')\n        except ValueError: rejected.append('parent-'+field)\n        else: raise AssertionError('Invalid parent accepted')\n    outputs = [OUT/'summary.json',OUT/'entry-prefix.json',OUT/'exports-tls.json']+[ROOT/x['path'] for x in summary['contexts']]\n    result = {'passed': True, 'validator_sha256': sha(Path(__file__)), 'original_instruction_checks': len(instructions),\n              'argument_live_instruction_checks': liveness, 'push_checks': len(pushes), 'S_displacement_bytes': displacement,\n              'main_export_slots':nfunctions,'main_nonzero_export_targets':len(fresh),'main_zero_eat_slots':1,'main_file_backed_exports':0,\n              'conditional_contexts':7,'mathematical_environments':112,'memory_byte_equivalence_checks':byte_checks,\n              'definition_value_equivalence_checks':definition_checks,'nested_expression_equivalence_checks':expressions,\n              'conditional_read_alias_counts_both_models':dict(counters['alias_known_byte_counts']),\n              'synthetic_negative_fixtures':rejected,'new_trace_steps':0,\n              'independent_helpers':[{'path':rel(TOOLS/name),'sha256':sha(TOOLS/name)} for name in ('validate_core_static.py','validate_flag_flow.py','validate_branch_streams.py','validate_mixed_width.py','word_trace_memory.py')],\n              'outputs_sha256':{rel(p):sha(p) for p in outputs},\n              'limits':'Raw prefix/export/TLS checks plus conditional mathematical equivalence. No actual DLL load, new continuation, runtime read, recovered combat method or timing window.'}\n    safe_json(result); (OUT/'validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')\n    print(json.dumps({k:v for k,v in result.items() if k not in ('outputs_sha256','independent_helpers')},ensure_ascii=False))\n\n\nif __name__ == '__main__': main()\n"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\GameAssembly.dll",
+        "sha256": "09efcc712628f70636ac22fc23f84844a1ca2ca6a510d3344e39dd4c71b872c0",
+        "bytes": 132146168,
+        "detail": "固定原DLL只读字节。标准加载调用条件另列，未观测实际加载器或游戏进程。"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/summary.json",
+        "sha256": "9556d40350276890205b707c6a1354a1945f86e7f9dae76cea0df4ef879d44c8",
+        "detail": "7状态和全部工具/输出指纹"
+      },
+      {
+        "path": "artifacts/game-research/core-entry-role/validation.json",
+        "sha256": "a1552b1a98885a92bb12d034a8a3b5e32f4da52867229435dc0897c38df8c602",
+        "detail": "61原指令、112环境、8拒绝fixture；新增后继步数0"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原位身份与假设",
+        "target": "entry-role-scope"
+      },
+      {
+        "label": "父ADD32终态",
+        "target": "add32-next"
+      },
+      {
+        "label": "条件V读取与别名",
+        "target": "dword-read-opaque"
+      },
+      {
+        "label": "仍待恢复的战斗窗口",
+        "target": "combat-window-evidence-gap"
+      }
+    ],
+    "unknowns": [
+      "每个context明确continuation_projected=false。三个下一handler仍未按本批条件继续。",
+      "先沿加载/映像或metadata还原找方法注册/Reader，再连接已定位配置消费者；没有定位前不命名出刀/闪避/振刀函数。",
+      "Ghidra导入和REA原生反编译尚未运行。"
+    ]
+  }
+]

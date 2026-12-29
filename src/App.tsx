@@ -4,24 +4,20 @@ import ProcessScanner from './components/ProcessScanner';
 import CoreGrid from './components/CoreGrid';
 import ControlBar from './components/ControlBar';
 import SettingsPanel from './components/settings/SettingsPanel';
-import ManualOptimizer from './components/ManualOptimizer';
-import AdvancedPanel from './components/AdvancedPanel';
-import GameGraphicsPanel from './components/GameGraphicsPanel';
 import Toast, { ToastContainer } from './components/Toast';
-import ActivationDialog from './components/ActivationDialog';
-import OneClickOptimizer from './components/OneClickOptimizer';
-import { Activity, Settings, Zap, SlidersHorizontal, AlertOctagon, Monitor } from 'lucide-react';
+import NarakaWorkspace from './components/NarakaWorkspace';
+import { Activity, Settings, Gauge, X } from 'lucide-react';
 import { getCpuArchitecture } from './data/cpuDatabase';
 import { invoke } from '@tauri-apps/api/core';
+import { listen, UnlistenFn } from '@tauri-apps/api/event';
+import { errorText, Notice } from './components/performance/shared';
 import {
     CpuInfo,
     CpuArch,
     ProcessInfo,
     AppSettings,
     ToastInfo,
-    ProcessProfile,
-    LogicalCore,
-    TimeBombStatus
+    ProcessProfile
 } from './types';
 
 function App() {
@@ -41,15 +37,42 @@ function App() {
     const [cpuLimitPercent, setCpuLimitPercent] = useState<number | null>(null);
     const [toasts, setToasts] = useState<ToastInfo[]>([]);
     const [selectedPids, setSelectedPids] = useState<Set<number>>(new Set());
-    const [topology, setTopology] = useState<LogicalCore[]>([]);
     const hasTauri = typeof window !== 'undefined' && (window as any).__TAURI__;
+    const [workspaceBusy, setWorkspaceBusy] = useState(false);
+    const [activeTab, setActiveTab] = useState('naraka');
+    const [restoreError, setRestoreError] = useState<string | null>(null);
+    const [autoEnforcementError, setAutoEnforcementError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (workspaceBusy) setActiveTab('naraka');
+    }, [workspaceBusy]);
 
     useEffect(() => {
         if (!hasTauri) return;
-        invoke<LogicalCore[]>('get_cpu_topology').then(setTopology).catch(console.error);
-    }, []);
-    const [isActivated, setIsActivated] = useState(true);
-    const [expirationStatus, setExpirationStatus] = useState<TimeBombStatus | null>(null);
+        let disposed = false;
+        const listeners: UnlistenFn[] = [];
+        const register = async () => {
+            const subscriptions = await Promise.allSettled([
+                listen<string>('tn-restore-error', event => {
+                    setRestoreError(errorText(event.payload));
+                    setActiveTab('naraka');
+                }),
+                listen<{ enabled: boolean; ok: boolean; error: string | null }>('auto-enforcement-status', event => {
+                    setAutoEnforcementError(event.payload.ok ? null : event.payload.error || '自动调度还原未完成。');
+                }),
+            ]);
+            for (const subscription of subscriptions) {
+                if (subscription.status === 'fulfilled') {
+                    if (disposed) subscription.value();
+                    else listeners.push(subscription.value);
+                } else if (!disposed) {
+                    setAutoEnforcementError(`无法接收调度状态：${errorText(subscription.reason)}`);
+                }
+            }
+        };
+        void register();
+        return () => { disposed = true; listeners.forEach(unlisten => unlisten()); };
+    }, [hasTauri]);
 
     const showToast = (message: string, type: ToastInfo['type'] = 'success', duration = 3000) => {
         const id = Date.now() + Math.random();
@@ -94,26 +117,13 @@ function App() {
                     setMode(savedSettings.mode);
                 }
 
-                const licenseStatus = await invoke<{ activated: boolean }>('get_license_status');
-                setIsActivated(licenseStatus.activated);
-
-                // Run Time Bomb Check
-                if (licenseStatus.activated) {
-                    const bombStatus = await invoke<TimeBombStatus>('check_expiration');
-                    if (bombStatus.is_expired) {
-                        setExpirationStatus(bombStatus);
-                        setLoading(false);
-                        return; // Stop initialization
-                    }
-                }
-
                 const arch = getCpuArchitecture(info.model);
                 setCpuArch(arch);
 
                 setSelectedCores([]);
             } catch (err) {
                 console.error('初始化失败:', err);
-                setError((err as any).message || '初始化失败');
+                setError(errorText(err));
             } finally {
                 setLoading(false);
                 if (hasTauri) {
@@ -137,7 +147,6 @@ function App() {
         if (scanning) return;
         if (!hasTauri) return;
         setScanning(true);
-        setError(null);
 
         const timeoutId = setTimeout(() => {
             setScanning(false);
@@ -301,11 +310,7 @@ function App() {
                         ? (cpuLimitPercent != null ? `CPU上限: ${cpuLimitPercent}%` : 'CPU上限: 不限')
                         : 'CPU上限设置失败',
                 ].join(' | ');
-                showToast(`已应用到进程 ${selectedPid} | ${statusMsg}，必须点击清理内存`, 'success', 5000);
-
-                if (mode === 'dynamic') {
-                    await invoke('clear_memory').catch(() => { });
-                }
+                showToast(`已应用到进程 ${selectedPid} | ${statusMsg}`, prioritySuccess && cpuLimitSuccess ? 'success' : 'warning', 5000);
             } else {
                 showToast(result.error || '设置失败', 'error');
             }
@@ -348,7 +353,6 @@ function App() {
             if (result && result.profiles) {
                 setSettings(prev => ({ ...prev, profiles: result.profiles }));
             }
-            setStatus('active');
             showToast(`策略已保存: ${process.name} `, 'success');
         } catch (err) {
             console.error(err);
@@ -371,7 +375,6 @@ function App() {
 
     const coreCount = cpuInfo?.cores || 16;
     const cores = Array.from({ length: coreCount }, (_, i) => i);
-    const [activeTab, setActiveTab] = useState('dashboard');
 
     if (loading) {
         return (
@@ -396,72 +399,23 @@ function App() {
     }
 
     return (
-        <div className="flex flex-col h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50 overflow-hidden">
-            {expirationStatus?.is_expired && (
-                <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center animate-in zoom-in duration-300">
-                        <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <AlertOctagon size={40} className="text-red-600" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-slate-800 mb-2">内测版本已过期</h2>
-                        <p className="text-slate-500 mb-6">
-                            感谢您参与本次内测。该版本已于 <span className="font-bold text-slate-700">{expirationStatus.expiration_date}</span> 停止服务。
-                            <br />请下载最新的正式版以继续使用。
-                        </p>
-                        <div className="bg-slate-50 rounded-xl p-4 mb-8 text-left text-xs text-slate-400 font-mono space-y-1">
-                            <div className="flex justify-between">
-                                <span>当前时间:</span>
-                                <span>{expirationStatus.current_date}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span>截止日期:</span>
-                                <span>{expirationStatus.expiration_date}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span>校验来源:</span>
-                                <span>{expirationStatus.verification_source}</span>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => invoke('window_close')}
-                            className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-95"
-                        >
-                            退出程序
-                        </button>
-                    </div>
-                </div>
-            )}
-            {!isActivated && <ActivationDialog onActivated={() => setIsActivated(true)} />}
+        <div className="tn-app flex flex-col h-screen overflow-hidden">
             <Header cpuModel={cpuInfo?.model} />
-
-            <div className="flex justify-center mt-4 mb-2">
-                <div className="bg-white/50 backdrop-blur-md p-1 rounded-xl flex gap-3 shadow-sm border border-slate-200/50">
-                    <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'dashboard' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <Activity size={16} /><span>核心调度</span>
-                    </button>
-                    <button onClick={() => setActiveTab('settings')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'settings' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <Settings size={16} /><span>设置</span>
-                    </button>
-                    <button onClick={() => setActiveTab('one_click')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'one_click' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <Zap size={16} /><span>一键优化</span>
-                    </button>
-                    <button onClick={() => setActiveTab('graphics')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'graphics' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <Monitor size={16} /><span>游戏画面</span>
-                    </button>
-                    {/* <button onClick={() => setActiveTab('optimizer')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'optimizer' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <SlidersHorizontal size={16} /><span>自定义线程序列调试</span>
-                    </button> */}
-                    {/* 暂时隐藏高级选项============================================================================================================== */}
-                    {/* <button onClick={() => setActiveTab('advanced')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'advanced' ? 'bg-violet-500 text-white' : 'text-slate-500 hover:bg-slate-100'}`}>
-                        <SlidersHorizontal size={16} /><span>高级选项</span>
-                    </button> */}
-                </div>
-            </div>
+            <nav className="tn-nav" aria-label="主导航">
+                <button aria-current={activeTab === 'naraka' ? 'page' : undefined} onClick={() => setActiveTab('naraka')}><Gauge size={16} />性能工作台</button>
+                <button disabled={workspaceBusy} title={workspaceBusy ? '请先完成采集并停止还原会话' : undefined} aria-current={activeTab === 'dashboard' ? 'page' : undefined} onClick={() => setActiveTab('dashboard')}><Activity size={16} />通用调度</button>
+                <button disabled={workspaceBusy} title={workspaceBusy ? '请先完成采集并停止还原会话' : undefined} aria-current={activeTab === 'settings' ? 'page' : undefined} onClick={() => setActiveTab('settings')}><Settings size={16} />设置</button>
+            </nav>
 
             <ToastContainer toasts={toasts} removeToast={removeToast} />
+            {(restoreError || autoEnforcementError) && <div className="tn-global-errors">
+                {restoreError && <Notice tone="error"><div className="tn-global-error-content"><span>退出已阻止，还原未完成：{restoreError}</span><button onClick={() => setRestoreError(null)} aria-label="关闭退出错误提示"><X size={15} /></button></div></Notice>}
+                {autoEnforcementError && <Notice tone="error"><div className="tn-global-error-content"><span>自动调度：{autoEnforcementError}</span><button onClick={() => setAutoEnforcementError(null)} aria-label="关闭自动调度错误提示"><X size={15} /></button></div></Notice>}
+            </div>}
 
             <div className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto">
                 <div className="max-w-6xl mx-auto flex flex-col space-y-6">
+                    <div hidden={activeTab !== 'naraka'}><NarakaWorkspace onBusyChange={setWorkspaceBusy} /></div>
                     {activeTab === 'dashboard' && (
                         <>
                             <ProcessScanner
@@ -505,27 +459,6 @@ function App() {
                         />
                     )}
 
-                    {activeTab === 'one_click' && (
-                        <OneClickOptimizer showToast={showToast} />
-                    )}
-
-                    {activeTab === 'graphics' && (
-                        <GameGraphicsPanel
-                            settings={settings}
-                            onSettingChange={handleSettingChange}
-                        />
-                    )}
-
-                    {activeTab === 'optimizer' && (
-                        <ManualOptimizer
-                            processes={processes}
-                            topology={topology as any}
-                            showToast={showToast}
-                            onScan={handleScan}
-                        />
-                    )}
-
-                    {activeTab === 'advanced' && <AdvancedPanel />}
                 </div>
             </div>
 
@@ -535,7 +468,6 @@ function App() {
                         <ControlBar
                             status={status}
                             onApplyConfig={handleApply}
-                            onStop={() => { setStatus('standby'); setPriority('Normal'); }}
                             onSaveProfile={handleSaveProfile}
                             cpuInfo={cpuInfo}
                             priority={priority}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15242e">
+<title>云庆部件预览</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<main>
+ <section class="stage" aria-label="模型预览">
+  <canvas id="canvas" tabindex="0" aria-label="云庆部件，可拖动旋转，滚轮或双指缩放"></canvas>
+  <div id="loading" class="status" role="status">加载模型…</div>
+  <div id="error" class="status error" role="alert" hidden></div>
+  <button id="fullscreen" class="fullscreen" type="button" aria-label="切换全屏" title="全屏">⛶</button>
+ </section>
+ <aside>
+  <nav class="model-nav" aria-label="预览切换"><a href="./">链剑</a><a href="./yunqing.html" aria-current="page">云庆</a></nav>
+  <h1>云庆<span class="part-label">已恢复部件 · 非完整时装</span></h1>
+  <div class="field tight"><label for="model">部件</label><select id="model"><option value="all">组合预览</option><option value="hood">兜帽</option><option value="ghost">残影</option><option value="fx">特效</option></select></div>
+  <div class="field tight"><label for="displayMode">显示</label><select id="displayMode"><option value="material">材质</option><option value="clay">白模</option><option value="wire">线框</option></select></div>
+  <div class="field tight"><label for="pose">形态与切换</label><select id="pose"></select><input id="poseTime" type="range" min="0" max="4" step="0.001" value="0" aria-label="动作进度"><div class="row"><label class="check"><input type="checkbox" id="posePlay" checked>播放</label><output id="poseReadout"></output></div></div>
+  <div class="field tight"><label for="opacity">残影透明度</label><input id="opacity" type="range" min="0" max="1" step="0.01" value="0.55"><label class="check"><input type="checkbox" id="rotate">自动旋转</label><label for="zoom" class="zoom-label">缩放</label><input id="zoom" type="range" min="0.2" max="5" step="0.01" value="0.88"></div>
+  <div class="buttons"><button id="reset" type="button">重置视角</button><button id="save" type="button">保存图片</button></div>
+ </aside>
+</main>
+<script src="./yunqing.js" defer></script>
+</html>

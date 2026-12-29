@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Play, Square, Activity, Save, ChevronDown, Zap, RefreshCw } from 'lucide-react';
+import { Play, Activity, Save, ChevronDown, Zap, RefreshCw } from 'lucide-react';
 import { CpuInfo } from '../types';
 import { invoke } from '@tauri-apps/api/core';
 
 interface ControlBarProps {
     status: string;
     onApplyConfig: () => void;
-    onStop: () => void;
     onSaveProfile: () => void;
     cpuInfo: CpuInfo | null;
     priority?: string;
@@ -19,7 +18,6 @@ interface ControlBarProps {
 export default function ControlBar({
     status,
     onApplyConfig,
-    onStop,
     onSaveProfile,
     cpuInfo,
     priority = 'Normal',
@@ -66,7 +64,7 @@ export default function ControlBar({
             <div className="flex items-center gap-3">
                 <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${isRunning ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'}`}>
                     <div className={`w-2 h-2 rounded-full ${isRunning ? 'bg-green-500 animate-pulse' : 'bg-slate-400'}`}></div>
-                    <span className="text-sm font-medium">{isRunning ? '运行中' : '待机'}</span>
+                    <span className="text-sm font-medium">{isRunning ? '已应用配置' : '待应用'}</span>
                 </div>
                 {cpuInfo && (
                     <span className="text-xs text-slate-400 hidden sm:inline">
@@ -179,17 +177,11 @@ export default function ControlBar({
                     <Save size={14} /><span className="hidden sm:inline">保存策略</span>
                 </button>
 
-                {isRunning && (
-                    <button onClick={onStop} className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-red-500 transition-all font-medium flex items-center gap-2 text-sm">
-                        <Square size={14} fill="currentColor" /><span className="hidden sm:inline">停止</span>
-                    </button>
-                )}
-
                 <button
                     onClick={onApplyConfig}
                     className="px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all duration-200 bg-gradient-to-r from-violet-500 to-pink-500 text-white shadow-glow"
                 >
-                    {isRunning ? <><Activity size={16} /><span>更新配置</span></> : <><Play size={16} fill="currentColor" /><span>启动调度</span></>}
+                    {isRunning ? <><Activity size={16} /><span>更新配置</span></> : <><Play size={16} fill="currentColor" /><span>应用配置</span></>}
                 </button>
             </div>
         </div>

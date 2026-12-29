@@ -1,6 +1,6 @@
 //! Governor Engine - 进程管理核心
 //!
-//! 直接调用 Windows API 实现零开销的进程监控和调度
+//! Windows 进程控制。自动调度持有原进程句柄并校验创建时间。
 
 use crate::{AppError, AppResult, PriorityLevel, ProcessInfo};
 use once_cell::sync::Lazy;
@@ -8,17 +8,358 @@ use parking_lot::RwLock;
 use std::collections::HashMap;
 
 #[cfg(windows)]
-use windows::{Win32::Foundation::*, Win32::System::ProcessStatus::*, Win32::System::Threading::*};
-#[cfg(windows)]
 use windows::Win32::System::JobObjects::*;
+#[cfg(windows)]
+use windows::{Win32::Foundation::*, Win32::System::ProcessStatus::*, Win32::System::Threading::*};
 
 /// 上一次的 CPU 时间记录 (用于计算 CPU 增量)
 static LAST_CPU_TIMES: Lazy<RwLock<HashMap<u32, (u64, u64)>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ProcessIdentity {
+    pub pid: u32,
+    pub created_at: u64,
+}
+
 #[cfg(windows)]
-static CPU_LIMIT_JOBS: Lazy<RwLock<HashMap<u32, isize>>> =
+struct OwnedJob(isize);
+
+#[cfg(windows)]
+impl Drop for OwnedJob {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = CloseHandle(HANDLE(self.0 as *mut core::ffi::c_void));
+        }
+    }
+}
+
+#[cfg(windows)]
+static CPU_LIMIT_JOBS: Lazy<RwLock<HashMap<ProcessIdentity, OwnedJob>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
+
+#[derive(Debug, Clone)]
+pub struct ProcessControlState {
+    pub priority: u32,
+    pub affinity: u64,
+    pub system_affinity: u64,
+    pub cpu_sets: Vec<u32>,
+    /// 仅记录 Task NeXus 自己拥有的 Job 上限，绝不修改其他 Job。
+    pub cpu_limit: Option<u32>,
+}
+
+/// 自动调度期间持有同一个内核进程对象的句柄。
+/// 以整数保存句柄所有权，便于转移且不向调用方暴露原始 HANDLE。
+#[cfg(windows)]
+pub struct ProcessControl {
+    handle: isize,
+    pub identity: ProcessIdentity,
+}
+
+#[cfg(windows)]
+impl Drop for ProcessControl {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = CloseHandle(self.handle());
+        }
+    }
+}
+
+#[cfg(windows)]
+fn creation_time(handle: HANDLE) -> Result<u64, String> {
+    let mut creation = FILETIME::default();
+    let mut exit = FILETIME::default();
+    let mut kernel = FILETIME::default();
+    let mut user = FILETIME::default();
+    unsafe { GetProcessTimes(handle, &mut creation, &mut exit, &mut kernel, &mut user) }
+        .map_err(|e| format!("读取进程创建时间失败: {}", e))?;
+    Ok(((creation.dwHighDateTime as u64) << 32) | creation.dwLowDateTime as u64)
+}
+
+#[cfg(windows)]
+pub fn process_creation_time(pid: u32) -> Result<u64, String> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+            .map_err(|e| format!("读取进程身份失败: {}", e))?;
+        let result = creation_time(handle);
+        let _ = CloseHandle(handle);
+        result
+    }
+}
+
+#[cfg(windows)]
+impl ProcessControl {
+    pub fn open(pid: u32) -> Result<Self, String> {
+        unsafe {
+            let handle = OpenProcess(
+                PROCESS_QUERY_INFORMATION
+                    | PROCESS_SET_INFORMATION
+                    | PROCESS_SET_LIMITED_INFORMATION
+                    | PROCESS_SYNCHRONIZE,
+                false,
+                pid,
+            )
+            .map_err(|e| format!("无法打开进程 {}: {}", pid, e))?;
+            match creation_time(handle) {
+                Ok(created_at) => Ok(Self {
+                    handle: handle.0 as isize,
+                    identity: ProcessIdentity { pid, created_at },
+                }),
+                Err(error) => {
+                    let _ = CloseHandle(handle);
+                    Err(error)
+                }
+            }
+        }
+    }
+
+    fn handle(&self) -> HANDLE {
+        HANDLE(self.handle as *mut core::ffi::c_void)
+    }
+
+    pub fn is_alive(&self) -> Result<bool, String> {
+        unsafe {
+            match WaitForSingleObject(self.handle(), 0) {
+                WAIT_OBJECT_0 => Ok(false),
+                WAIT_TIMEOUT => Ok(true),
+                _ => Err(format!(
+                    "读取进程存活状态失败: {}",
+                    windows::core::Error::from_win32()
+                )),
+            }
+        }
+    }
+
+    fn validate(&self) -> Result<(), String> {
+        if !self.is_alive()? || creation_time(self.handle())? != self.identity.created_at {
+            return Err("原进程已结束或创建时间不一致，未修改其他进程".into());
+        }
+        Ok(())
+    }
+
+    pub fn read(&self) -> Result<ProcessControlState, String> {
+        self.validate()?;
+        unsafe {
+            let priority = GetPriorityClass(self.handle());
+            if priority == 0 {
+                return Err(format!(
+                    "读取优先级失败: {}",
+                    windows::core::Error::from_win32()
+                ));
+            }
+            let mut affinity = 0;
+            let mut system_affinity = 0;
+            GetProcessAffinityMask(self.handle(), &mut affinity, &mut system_affinity)
+                .map_err(|e| format!("读取硬亲和性失败: {}", e))?;
+            Ok(ProcessControlState {
+                priority,
+                affinity: affinity as u64,
+                system_affinity: system_affinity as u64,
+                cpu_sets: crate::cpu_sets::get_raw_cpu_sets(self.handle())?,
+                cpu_limit: read_owned_cpu_limit(self.identity)?,
+            })
+        }
+    }
+
+    pub fn set_priority_raw(&self, priority: u32) -> Result<(), String> {
+        self.validate()?;
+        unsafe {
+            SetPriorityClass(self.handle(), PROCESS_CREATION_FLAGS(priority))
+                .map_err(|e| format!("设置优先级失败: {}", e))?;
+            if GetPriorityClass(self.handle()) != priority {
+                return Err("优先级读回不一致".into());
+            }
+        }
+        Ok(())
+    }
+
+    pub fn set_hard_affinity(&self, mask: u64) -> Result<(), String> {
+        self.validate()?;
+        unsafe {
+            if GetActiveProcessorGroupCount() != 1 {
+                return Err("旧硬亲和性接口不支持多处理器组，未修改".into());
+            }
+            let mut current = 0;
+            let mut system = 0;
+            GetProcessAffinityMask(self.handle(), &mut current, &mut system)
+                .map_err(|e| e.to_string())?;
+            if mask == 0 || mask & !(system as u64) != 0 {
+                return Err("核心掩码为空或包含不存在的核心".into());
+            }
+            SetProcessAffinityMask(self.handle(), mask as usize)
+                .map_err(|e| format!("设置硬亲和性失败: {}", e))?;
+            GetProcessAffinityMask(self.handle(), &mut current, &mut system)
+                .map_err(|e| e.to_string())?;
+            if current as u64 != mask {
+                return Err("硬亲和性读回不一致".into());
+            }
+        }
+        Ok(())
+    }
+
+    pub fn set_cpu_sets(&self, ids: &[u32]) -> Result<(), String> {
+        self.validate()?;
+        crate::cpu_sets::set_raw_cpu_sets(self.handle(), ids)
+    }
+
+    /// 手动应用保存的软亲和性时，仍使用同一个进程句柄。
+    pub fn set_logical_cpu_sets(&self, core_ids: &[u32]) -> Result<(), String> {
+        let ids = crate::cpu_sets::logical_to_cpu_set_ids(core_ids)?;
+        self.set_cpu_sets(&ids)
+    }
+
+    /// 从已持有的进程对象读取路径，避免枚举后 PID 重用导致误改其他程序。
+    pub fn executable_path(&self) -> Result<String, String> {
+        self.validate()?;
+        let mut buffer = vec![0u16; 32768];
+        let mut length = buffer.len() as u32;
+        unsafe {
+            QueryFullProcessImageNameW(
+                self.handle(),
+                PROCESS_NAME_WIN32,
+                windows::core::PWSTR(buffer.as_mut_ptr()),
+                &mut length,
+            )
+        }
+        .map_err(|e| format!("读取进程路径失败: {}", e))?;
+        Ok(String::from_utf16_lossy(&buffer[..length as usize]))
+    }
+
+    pub fn set_cpu_limit(&self, percent: Option<u32>) -> Result<(), String> {
+        self.validate()?;
+        update_owned_cpu_limit(self.identity, percent)
+    }
+
+    pub fn read_cpu_limit(&self) -> Result<Option<u32>, String> {
+        read_owned_cpu_limit(self.identity)
+    }
+
+    /// Job 可能因子进程而存续；原进程结束后仍通过已拥有的句柄
+    /// 恢复其 CPU 上限，避免限制残留在子进程上。
+    pub fn restore_exited_cpu_limit(&self, percent: Option<u32>) -> Result<(), String> {
+        let mut jobs = CPU_LIMIT_JOBS.write();
+        if let Some(job) = jobs.get(&self.identity) {
+            write_job_limit(HANDLE(job.0 as *mut core::ffi::c_void), percent)?;
+            if percent.is_none() {
+                jobs.remove(&self.identity);
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(windows)]
+pub fn priority_value(name: &str) -> Result<u32, String> {
+    let value = match PriorityLevel::from_str(name) {
+        Some(PriorityLevel::Idle) => IDLE_PRIORITY_CLASS,
+        Some(PriorityLevel::BelowNormal) => BELOW_NORMAL_PRIORITY_CLASS,
+        Some(PriorityLevel::Normal) => NORMAL_PRIORITY_CLASS,
+        Some(PriorityLevel::AboveNormal) => ABOVE_NORMAL_PRIORITY_CLASS,
+        Some(PriorityLevel::High) => HIGH_PRIORITY_CLASS,
+        Some(PriorityLevel::RealTime) => REALTIME_PRIORITY_CLASS,
+        None => return Err(format!("未知优先级: {}", name)),
+    };
+    Ok(value.0)
+}
+
+#[cfg(windows)]
+fn read_owned_cpu_limit(identity: ProcessIdentity) -> Result<Option<u32>, String> {
+    let jobs = CPU_LIMIT_JOBS.read();
+    match jobs.get(&identity) {
+        None => Ok(None),
+        Some(job) => read_job_limit(HANDLE(job.0 as *mut core::ffi::c_void)),
+    }
+}
+
+#[cfg(windows)]
+fn read_job_limit(job: HANDLE) -> Result<Option<u32>, String> {
+    let mut info = JOBOBJECT_CPU_RATE_CONTROL_INFORMATION::default();
+    unsafe {
+        QueryInformationJobObject(
+            job,
+            JobObjectCpuRateControlInformation,
+            &mut info as *mut _ as *mut core::ffi::c_void,
+            std::mem::size_of_val(&info) as u32,
+            None,
+        )
+    }
+    .map_err(|e| format!("读取 CPU 上限失败: {}", e))?;
+    if info.ControlFlags.0 == 0 {
+        return Ok(None);
+    }
+    if info.ControlFlags
+        != (JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP)
+    {
+        return Err("应用 Job 的 CPU 控制策略已被其他操作修改".into());
+    }
+    Ok(Some(unsafe { info.Anonymous.CpuRate } / 100))
+}
+
+#[cfg(windows)]
+fn write_job_limit(job: HANDLE, percent: Option<u32>) -> Result<(), String> {
+    let mut info = JOBOBJECT_CPU_RATE_CONTROL_INFORMATION::default();
+    if let Some(value) = percent {
+        info.ControlFlags =
+            JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP;
+        info.Anonymous.CpuRate = value * 100;
+    }
+    unsafe {
+        SetInformationJobObject(
+            job,
+            JobObjectCpuRateControlInformation,
+            &info as *const _ as *const core::ffi::c_void,
+            std::mem::size_of_val(&info) as u32,
+        )
+    }
+    .map_err(|e| format!("写入 CPU 上限失败: {}", e))?;
+    if read_job_limit(job)? != percent {
+        return Err("CPU 上限读回不一致".into());
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn update_owned_cpu_limit(identity: ProcessIdentity, percent: Option<u32>) -> Result<(), String> {
+    if percent.is_some_and(|p| !(1..=100).contains(&p)) {
+        return Err("CPU 上限必须为 1-100".into());
+    }
+    unsafe {
+        let process = OpenProcess(
+            PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA | PROCESS_TERMINATE,
+            false,
+            identity.pid,
+        )
+        .map_err(|e| format!("打开 CPU 上限目标失败: {}", e))?;
+        let _process_guard = scopeguard::guard(process, |h| {
+            let _ = CloseHandle(h);
+        });
+        if creation_time(process)? != identity.created_at {
+            return Err("CPU 上限目标的 PID 已被重用".into());
+        }
+        let mut jobs = CPU_LIMIT_JOBS.write();
+        if !jobs.contains_key(&identity) {
+            if percent.is_none() {
+                return Ok(());
+            }
+            // 不在继承限制未知的第三方 Job 上继续叠加配额。
+            let mut in_job = BOOL::default();
+            IsProcessInJob(process, HANDLE::default(), &mut in_job).map_err(|e| e.to_string())?;
+            if in_job.as_bool() {
+                return Err("目标已属于其他 Job，未添加 CPU 上限".into());
+            }
+            let job = CreateJobObjectW(None, None).map_err(|e| e.to_string())?;
+            let owned = OwnedJob(job.0 as isize);
+            AssignProcessToJobObject(job, process)
+                .map_err(|e| format!("分配 CPU 上限 Job 失败: {}", e))?;
+            jobs.insert(identity, owned);
+        }
+        let job = HANDLE(jobs[&identity].0 as *mut core::ffi::c_void);
+        write_job_limit(job, percent)?;
+        // Windows 不能将运行中的进程从 Job 分离，保留已经清空上限的自有 Job。
+        // 后续复用它，避免每次策略变化都再加入嵌套 Job。
+        Ok(())
+    }
+}
 
 /// 启用进程的调试权限 (SeDebugPrivilege)
 /// 这允许管理员账户下的进程访问任何其他进程的句柄
@@ -29,7 +370,13 @@ pub fn enable_debug_privilege() -> AppResult<()> {
 
     unsafe {
         let mut token_handle = HANDLE::default();
-        if OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token_handle).is_err() {
+        if OpenProcessToken(
+            GetCurrentProcess(),
+            TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY,
+            &mut token_handle,
+        )
+        .is_err()
+        {
             return Err(AppError::SystemError("OpenProcessToken failed".to_string()));
         }
 
@@ -37,7 +384,9 @@ pub fn enable_debug_privilege() -> AppResult<()> {
         let privilege_name = windows::core::w!("SeDebugPrivilege");
         if LookupPrivilegeValueW(None, privilege_name, &mut luid).is_err() {
             let _ = CloseHandle(token_handle);
-            return Err(AppError::SystemError("LookupPrivilegeValue failed".to_string()));
+            return Err(AppError::SystemError(
+                "LookupPrivilegeValue failed".to_string(),
+            ));
         }
 
         let mut tp = TOKEN_PRIVILEGES {
@@ -50,7 +399,9 @@ pub fn enable_debug_privilege() -> AppResult<()> {
 
         if AdjustTokenPrivileges(token_handle, false, Some(&mut tp), 0, None, None).is_err() {
             let _ = CloseHandle(token_handle);
-            return Err(AppError::SystemError("AdjustTokenPrivileges failed".to_string()));
+            return Err(AppError::SystemError(
+                "AdjustTokenPrivileges failed".to_string(),
+            ));
         }
 
         let _ = CloseHandle(token_handle);
@@ -205,6 +556,9 @@ pub async fn set_priority(pid: u32, level: PriorityLevel) -> AppResult<()> {
     tokio::task::spawn_blocking(move || unsafe {
         let handle = OpenProcess(PROCESS_SET_INFORMATION, false, pid)
             .map_err(|_| AppError::ProcessNotFound(pid))?;
+        let _handle_guard = scopeguard::guard(handle, |h| {
+            let _ = CloseHandle(h);
+        });
 
         let priority_class = match level {
             PriorityLevel::Idle => IDLE_PRIORITY_CLASS,
@@ -218,7 +572,6 @@ pub async fn set_priority(pid: u32, level: PriorityLevel) -> AppResult<()> {
         SetPriorityClass(handle, priority_class)
             .map_err(|e| AppError::SystemError(format!("SetPriorityClass failed: {}", e)))?;
 
-        let _ = CloseHandle(handle);
         Ok(())
     })
     .await
@@ -227,53 +580,12 @@ pub async fn set_priority(pid: u32, level: PriorityLevel) -> AppResult<()> {
 
 #[cfg(windows)]
 pub async fn set_cpu_rate_limit(pid: u32, percent: u32) -> AppResult<()> {
-    if !(1..=100).contains(&percent) {
-        return Err(AppError::SystemError("CPU 上限百分比必须在 1-100 之间".to_string()));
-    }
-
-    tokio::task::spawn_blocking(move || unsafe {
-        let cpu_rate: u32 = (percent * 100).min(10000).max(1);
-
-        let mut jobs = CPU_LIMIT_JOBS.write();
-        let job_handle = match jobs.get(&pid).copied() {
-            Some(raw) if raw != 0 => HANDLE(raw as *mut core::ffi::c_void),
-            _ => {
-                let h = CreateJobObjectW(None, None).map_err(|e| {
-                    AppError::SystemError(format!("CreateJobObject 失败: {}", e))
-                })?;
-                jobs.insert(pid, h.0 as isize);
-                h
-            }
+    tokio::task::spawn_blocking(move || {
+        let identity = ProcessIdentity {
+            pid,
+            created_at: process_creation_time(pid).map_err(AppError::SystemError)?,
         };
-
-        let process_handle =
-            OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, false, pid).map_err(|_| {
-                AppError::ProcessNotFound(pid)
-            })?;
-
-        if let Err(e) = AssignProcessToJobObject(job_handle, process_handle) {
-            let _ = CloseHandle(process_handle);
-            return Err(AppError::SystemError(format!(
-                "AssignProcessToJobObject 失败（进程可能已在其他 Job 中）: {}",
-                e
-            )));
-        }
-
-        let mut info = JOBOBJECT_CPU_RATE_CONTROL_INFORMATION::default();
-        info.ControlFlags = JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP;
-        info.Anonymous.CpuRate = cpu_rate;
-
-        let res = SetInformationJobObject(
-            job_handle,
-            JobObjectCpuRateControlInformation,
-            &info as *const _ as *const core::ffi::c_void,
-            std::mem::size_of::<JOBOBJECT_CPU_RATE_CONTROL_INFORMATION>() as u32,
-        );
-
-        let _ = CloseHandle(process_handle);
-
-        res.map_err(|e| AppError::SystemError(format!("SetInformationJobObject 失败: {}", e)))?;
-        Ok(())
+        update_owned_cpu_limit(identity, Some(percent)).map_err(AppError::SystemError)
     })
     .await
     .map_err(|e| AppError::SystemError(e.to_string()))?
@@ -281,36 +593,16 @@ pub async fn set_cpu_rate_limit(pid: u32, percent: u32) -> AppResult<()> {
 
 #[cfg(windows)]
 pub async fn clear_cpu_rate_limit(pid: u32) -> AppResult<()> {
-    tokio::task::spawn_blocking(move || unsafe {
-        let mut jobs = CPU_LIMIT_JOBS.write();
-        let job_handle = match jobs.remove(&pid) {
-            Some(raw) if raw != 0 => HANDLE(raw as *mut core::ffi::c_void),
-            Some(_) => return Ok(()),
-            None => return Ok(()),
+    tokio::task::spawn_blocking(move || {
+        let identity = ProcessIdentity {
+            pid,
+            created_at: process_creation_time(pid).map_err(AppError::SystemError)?,
         };
-
-        if job_handle.is_invalid() {
-            return Ok(());
-        }
-
-        let mut info = JOBOBJECT_CPU_RATE_CONTROL_INFORMATION::default();
-        info.ControlFlags = JOB_OBJECT_CPU_RATE_CONTROL(0);
-        info.Anonymous.CpuRate = 0;
-
-        let _ = SetInformationJobObject(
-            job_handle,
-            JobObjectCpuRateControlInformation,
-            &info as *const _ as *const core::ffi::c_void,
-            std::mem::size_of::<JOBOBJECT_CPU_RATE_CONTROL_INFORMATION>() as u32,
-        );
-
-        let _ = CloseHandle(job_handle);
-        Ok(())
+        update_owned_cpu_limit(identity, None).map_err(AppError::SystemError)
     })
     .await
     .map_err(|e| AppError::SystemError(e.to_string()))?
 }
-
 #[cfg(not(windows))]
 pub async fn set_priority(_pid: u32, _level: PriorityLevel) -> AppResult<()> {
     Err(AppError::SystemError("仅支持 Mindows".to_string()))
@@ -341,7 +633,7 @@ pub async fn kill_process(_pid: u32) -> AppResult<()> {
     Err(AppError::SystemError("仅支持 Windows".to_string()))
 }
 
-/// 设置进程亲和性
+/// 仅设置进程亲和性；CPU 活跃度不能确定游戏主线程身份。
 #[cfg(windows)]
 pub async fn set_affinity(
     pid: u32,
@@ -350,119 +642,69 @@ pub async fn set_affinity(
     primary_core: Option<u32>,
 ) -> AppResult<()> {
     let mode = mode.to_string();
-
-    tokio::task::spawn_blocking(move || -> AppResult<()> {
-        unsafe {
-            let handle = OpenProcess(
-                PROCESS_SET_INFORMATION | PROCESS_QUERY_INFORMATION,
-                false,
-                pid,
-            )
-            .map_err(|_| AppError::ProcessNotFound(pid))?;
-
-            let mut final_mask = mask;
-            let mut priority_class = NORMAL_PRIORITY_CLASS;
-
-            // 根据模式调整掩码和优先级
-            match mode.as_str() {
-                "static" => {
-                    // 固定绑核模式：锁定到第一个核心，高优先级
-                    priority_class = HIGH_PRIORITY_CLASS;
-                    if let Some(core) = primary_core {
-                        // 验证核心在掩码中
-                        if (mask & (1u64 << core)) != 0 {
-                            final_mask = 1u64 << core;
-                        }
-                    } else {
-                        // 使用掩码中的第一个核心
-                        for i in 0..64 {
-                            if (mask & (1u64 << i)) != 0 {
-                                final_mask = 1u64 << i;
-                                break;
-                            }
-                        }
-                    }
-                }
-                "d2" => {
-                    priority_class = HIGH_PRIORITY_CLASS;
-                    let core_count = mask.count_ones();
-                    if core_count > 4 {
-                        let mut smt_off_mask = 0u64;
-                        if let Ok(topo) = crate::hardware_topology::get_cpu_topology() {
-                            let mut physical_map: HashMap<usize, Vec<usize>> = HashMap::new();
-                            for c in topo {
-                                if c.id < 64 && (mask & (1u64 << c.id)) != 0 {
-                                    physical_map.entry(c.physical_id).or_default().push(c.id);
-                                }
-                            }
-                            for cores in physical_map.values() {
-                                if let Some(min_id) = cores.iter().min() {
-                                    smt_off_mask |= 1u64 << min_id;
-                                }
-                            }
-                        } else {
-                            for i in (0..64).step_by(2) {
-                                if (mask & (1u64 << i)) != 0 {
-                                    smt_off_mask |= 1u64 << i;
-                                }
-                            }
-                        }
-                        if smt_off_mask > 0 {
-                            final_mask = smt_off_mask;
-                        }
-                    }
-                }
-                "d3" => {
-                    priority_class = HIGH_PRIORITY_CLASS;
-                    tracing::warn!("d3 mode avoids RealTime priority to reduce system risk");
-                    if (mask & 1) != 0 && (mask ^ 1) != 0 {
-                        final_mask = mask & !1u64;
-                    }
-                }
-                _ => {
-                    // dynamic 模式：使用原始掩码
-                }
-            }
-
-            // 设置亲和性
-            SetProcessAffinityMask(handle, final_mask as usize).map_err(|e| {
-                AppError::SystemError(format!("SetProcessAffinityMask failed: {}", e))
-            })?;
-
-            // 设置优先级
-            if mode != "dynamic" {
-                let _ = SetPriorityClass(handle, priority_class);
-            }
-
-            let _ = CloseHandle(handle);
-
-            tracing::info!(
-                "Set affinity for PID {}: mask={:#x}, mode={}, priority={:?}",
-                pid,
-                final_mask,
-                mode,
-                priority_class
-            );
-
-            Ok(())
+    tokio::task::spawn_blocking(move || {
+        if !["dynamic", "static", "d2", "d3"].contains(&mode.as_str()) {
+            return Err(AppError::SystemError(format!("未知亲和性模式: {}", mode)));
         }
+        if mask == 0 {
+            return Err(AppError::SystemError("核心掩码不能为空".into()));
+        }
+        if let Some(core) = primary_core {
+            if core >= 64 || mask & (1u64 << core) == 0 {
+                return Err(AppError::SystemError("指定核心不在进程掩码内".into()));
+            }
+            if mode != "static" {
+                return Err(AppError::SystemError(
+                    "不能凭 CPU 负载推断主线程；请使用显式线程 ID".into(),
+                ));
+            }
+        }
+        let process = ProcessControl::open(pid).map_err(AppError::SystemError)?;
+        let original = process.read().map_err(AppError::SystemError)?;
+        let mut final_mask = mask;
+        match mode.as_str() {
+            "static" => final_mask = 1u64 << primary_core.unwrap_or(mask.trailing_zeros()),
+            "d2" if mask.count_ones() > 4 => {
+                let topology =
+                    crate::hardware_topology::get_cpu_topology().map_err(AppError::SystemError)?;
+                let mut physical = HashMap::<usize, usize>::new();
+                let mut seen = 0u64;
+                for core in topology {
+                    if core.id < 64 && mask & (1u64 << core.id) != 0 {
+                        seen |= 1u64 << core.id;
+                        physical
+                            .entry(core.physical_id)
+                            .and_modify(|id| *id = (*id).min(core.id))
+                            .or_insert(core.id);
+                    }
+                }
+                if seen != mask {
+                    return Err(AppError::SystemError(
+                        "拓扑未覆盖全部所选核心，未执行 SMT 过滤".into(),
+                    ));
+                }
+                final_mask = physical.values().fold(0, |acc, core| acc | (1u64 << core));
+            }
+            "d3" if mask & 1 != 0 && mask & !1 != 0 => final_mask = mask & !1,
+            _ => {}
+        }
+        process
+            .set_hard_affinity(final_mask)
+            .map_err(AppError::SystemError)?;
+        if mode != "dynamic" {
+            if let Err(error) = process.set_priority_raw(HIGH_PRIORITY_CLASS.0) {
+                let rollback = process.set_hard_affinity(original.affinity);
+                return Err(AppError::SystemError(format!(
+                    "{}; 亲和性恢复结果: {:?}",
+                    error, rollback
+                )));
+            }
+        }
+        Ok(())
     })
     .await
-    .map_err(|e| AppError::SystemError(e.to_string()))??;
-
-    // 在 spawn_blocking 外部执行智能线程绑定
-    if let Some(core) = primary_core {
-        // 简单的掩码检查 (这里只能检查原始 mask，或者我们需要重构一下返回值知道 final_mask)
-        // 为简化，我们假设用户配置是合理的，或者在 smart_bind_thread 里也会失败如果无法设置。
-        match crate::thread::smart_bind_thread(pid, core).await {
-            Ok(tid) => tracing::info!("Smart bind success: PID {} MainThread {} -> Core {}", pid, tid, core),
-            Err(e) => tracing::warn!("Smart bind failed for PID {}: {}", pid, e),
-        }
-    }
-
-    Ok(())
+    .map_err(|e| AppError::SystemError(e.to_string()))?
 }
-
 #[cfg(not(windows))]
 pub async fn set_affinity(
     _pid: u32,
@@ -640,7 +882,10 @@ fn purge_standby_list() -> Result<(), String> {
         );
 
         if status != 0 {
-            return Err(format!("NtSetSystemInformation failed with status: 0x{:X}", status));
+            return Err(format!(
+                "NtSetSystemInformation failed with status: 0x{:X}",
+                status
+            ));
         }
 
         Ok(())
@@ -699,29 +944,18 @@ pub fn get_foreground_window_pid() -> Option<u32> {
 /// 设置进程亲和性 (Hex Mask String)
 #[cfg(windows)]
 pub async fn set_process_affinity(pid: u32, affinity_mask: String) -> AppResult<()> {
-    tokio::task::spawn_blocking(move || -> AppResult<()> {
-        let mask = u64::from_str_radix(&affinity_mask, 16)
-            .map_err(|e| AppError::SystemError(format!("无效的掩码格式 '{}': {}", affinity_mask, e)))?
-            as usize;
-
-        unsafe {
-            let handle = OpenProcess(PROCESS_SET_INFORMATION, false, pid)
-                .map_err(|e| {
-                    tracing::error!("无法打开进程 {} 进行亲和性设置: {}", pid, e);
-                    AppError::ProcessNotFound(pid)
-                })?;
-
-            let res = SetProcessAffinityMask(handle, mask);
-            let _ = CloseHandle(handle);
-
-            if let Err(e) = res {
-                tracing::error!("对 PID {} 设置亲和性掩码 {:#x} 失败: {}", pid, mask, e);
-                return Err(AppError::SystemError(format!("设置亲和性失败: {}", e)));
-            }
-            
-            tracing::info!("已成功对 PID {} 设置亲和性掩码: {:#x}", pid, mask);
-            Ok(())
-        }
+    tokio::task::spawn_blocking(move || {
+        let text = affinity_mask.trim();
+        let text = text
+            .strip_prefix("0x")
+            .or_else(|| text.strip_prefix("0X"))
+            .unwrap_or(text);
+        let mask = u64::from_str_radix(text, 16)
+            .map_err(|e| AppError::SystemError(format!("无效的掩码: {}", e)))?;
+        ProcessControl::open(pid)
+            .map_err(AppError::SystemError)?
+            .set_hard_affinity(mask)
+            .map_err(AppError::SystemError)
     })
     .await
     .map_err(|e| AppError::SystemError(e.to_string()))?

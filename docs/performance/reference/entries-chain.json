@@ -1,0 +1,137 @@
+[
+  {
+    "id": "chain-overview",
+    "title": "全链路研究地图与证据边界",
+    "kind": "research_map",
+    "module": "研究总览",
+    "status": "inferred",
+    "summary": "以下是组织研究的链路框架，不是已恢复的完整函数调用栈。已确认的数据引用与尚未连接的执行边分别记录。",
+    "code": [
+      {
+        "language": "text",
+        "label": "研究路线；箭头表示待验证的链路目标",
+        "sourceKind": "example",
+        "content": "输入设备 / 采样\n  → InputConfig / DeviceInputConfig（已有序列化字段与绑定）\n  → CrossStateInputCacheConfig（已有缓存配置，消费者与单位待核）\n  → ActionBreakQueueConfig / ComboGraph（动作切换与输入门槛研究）\n  → 攻击 / 闪避 / 振刀（状态、取消、前摇/有效段/后摇待连接）\n  → 碰撞 / 命中 / DynamicServerHit（类型已定位，规则未恢复）\n  → RPC / 同步 / 确认（客户端类型已定位，网络与服务器链未证实）\n  → 动画 / 音效 / 渲染反馈（样本与配置分别取证）"
+      }
+    ],
+    "relations": [
+      {
+        "label": "输入配置",
+        "target": "combat-input-config",
+        "note": "直接结构化证据。"
+      },
+      {
+        "label": "原生输入调查",
+        "target": "input-native-scope",
+        "note": "Unity 导入与 SDL 局部函数；尚未连接实际游戏采样者。"
+      },
+      {
+        "label": "动作打断队列",
+        "target": "combat-action-break-queue",
+        "note": "配置值已确认；执行分支另核。"
+      },
+      {
+        "label": "跨状态缓存",
+        "target": "combat-cross-state-input-cache",
+        "note": "配置值与运行单位区分。"
+      },
+      {
+        "label": "DDBL 动作记录",
+        "target": "xls-action-records",
+        "note": "已解出的真实行 ID、文本与原字节；不是执行函数。"
+      },
+      {
+        "label": "字段定义调查",
+        "target": "schema-search-scope",
+        "note": "wire 结构与 schema 定义区分。"
+      },
+      {
+        "label": "网络/命中类型",
+        "target": "network-server-hit-types",
+        "note": "类型定位，不是方法调用证明。"
+      },
+      {
+        "label": "RPC 类型",
+        "target": "network-rpc-types",
+        "note": "无运行流量证据。"
+      },
+      {
+        "label": "动画样本",
+        "target": "combat-animation-samples",
+        "note": "动画时长不等于战斗窗口。"
+      },
+      {
+        "label": "状态音效数据关联",
+        "target": "audio-state-sounds",
+        "note": "配置 StateSet 与归档编号等值；运行时消费者待恢复。"
+      },
+      {
+        "label": "音效 PostEvent 局部链",
+        "target": "audio-postevent-chain",
+        "note": "实际反汇编；尚未贯通玩法调用者和最终音频设备。"
+      },
+      {
+        "label": "Reflex 原生接口",
+        "target": "reflex-set-sleep-mode",
+        "note": "实际反汇编证据，属于渲染/延迟接口。"
+      }
+    ],
+    "unknowns": [
+      "主保护 DLL 的游戏方法体及非标准 IL2CPP metadata 映射尚未完整恢复。",
+      "序列化字段的实际消费者、运行时覆盖与武器/姿态/环境分支需要继续连接。",
+      "任何单个数值都不足以证明有效振刀窗口、无敌窗口或服务器最终判定。"
+    ],
+    "researchNotes": [
+      "优先用同一版本 hash 固定输入，按 AppRes → 容器 → CAB → 对象 → 字段 → 引用 → 消费者推进。",
+      "来源标记 disassembly=实际指令，pseudocode=根据证据重建，raw_excerpt=原始数据摘录，project_source=我们的可复现分析代码。"
+    ],
+    "sources": [
+      {
+        "title": "当前研究目标与进度",
+        "url": "../research-goal.md"
+      },
+      {
+        "title": "扩展表、命中与碰撞数据链",
+        "url": "../battle-catalog.md"
+      },
+      {
+        "title": "动作 ID 跨归档定位结果",
+        "url": "../action-links.md"
+      },
+      {
+        "title": "初始离线反汇编报告",
+        "url": "../reverse-engineering-report.html"
+      }
+    ]
+  },
+  {
+    "id": "chain-timing-contract",
+    "title": "判定窗口：时间单位与运行条件核验约定",
+    "kind": "methodology",
+    "module": "研究总览",
+    "status": "unknown",
+    "summary": "实际窗口必须同时确定时间来源、单位、开始/结束条件、状态、倍率与覆盖优先级。配置里出现 60、0.2 或 0.6 不能直接换算为游戏判定窗口。",
+    "code": [
+      {
+        "language": "text",
+        "label": "后续每个窗口条目的必要证据字段",
+        "sourceKind": "example",
+        "content": "window_kind: 攻击有效段 / 无敌 / 振刀 / 缓存 / 取消 / ...\nclock_source: 实际更新器 / delta / tick / normalizedTime\nunit: 由消费者或序列化定义证明的单位\nstart_condition: 进入状态 / 输入边沿 / 动画事件 / 其他条件\nend_condition: 比较符与边界是否包含\ncontext: 武器、姿态、蓄力等级、空地、客户端或服务器\noverrides: 技能 / 状态 / 网络校正 / 运行时倍率\nevidence: 代码位置 + 数据引用 + 版本 hash\nverification: 静态证实 / 动态验证 / 未核验"
+      }
+    ],
+    "relations": [
+      {
+        "label": "当前窗口证据缺口",
+        "target": "combat-window-evidence-gap",
+        "note": "汇总已确认字段与尚未恢复的消费者。"
+      }
+    ],
+    "unknowns": [
+      "当前尚未完整恢复任一通用攻击/闪避/振刀有效窗口的代码链；不把动画播放范围、输入缓存寿命和命中有效段混为同一概念。"
+    ],
+    "researchNotes": [
+      "即便 Unity TimeManager 给出项目 fixedDeltaTime，也需证明目标战斗代码使用该更新循环；渲染帧率不能自动替代逻辑 tick。",
+      "后续若获得函数体，保留原始比较符、浮点类型、边界、异常路径和调用上下文。"
+    ]
+  }
+]

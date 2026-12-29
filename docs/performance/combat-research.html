@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>永劫无间动作链离线研究</title><style>
+:root{--ink:#152633;--muted:#526471;--line:#d5dfe5;--accent:#076c78;--paper:#fff;--back:#edf2f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--back);color:var(--ink);font:15px/1.85 "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.shell{max-width:1480px;margin:auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:28px;padding:32px 26px}
+nav{position:sticky;top:28px;align-self:start;padding:20px 0}nav .label{font:700 12px/1.4 monospace;letter-spacing:2px;color:var(--accent);margin-bottom:20px}nav a{display:block;padding:8px 12px;border-left:2px solid #cbd7dc;color:var(--muted);text-decoration:none;font-size:13px;line-height:1.65}nav a:hover{border-color:var(--accent);color:var(--accent);background:#e1ecef}
+main{background:var(--paper);padding:48px 54px;border:1px solid var(--line);box-shadow:0 8px 30px #1732410a;min-width:0}h1{font-size:35px;line-height:1.3;letter-spacing:-.8px;margin:0 0 25px;max-width:850px}h2{font-size:25px;line-height:1.4;margin:52px 0 18px;padding-top:18px;border-top:3px solid var(--accent);scroll-margin-top:24px}h3{font-size:19px;margin:30px 0 12px;scroll-margin-top:24px}p{margin:14px 0}strong{font-weight:650}a{color:var(--accent);text-underline-offset:3px}code{font-family:Consolas,"Cascadia Code",monospace;font-size:.88em;overflow-wrap:anywhere;background:#eef4f6;padding:1px 4px;border-radius:3px}pre{background:#101f2b;color:#dce8ed;padding:22px 20px;border-radius:5px;overflow-x:auto;font:12px/1.7 Consolas,"Cascadia Code",monospace;margin:20px 0}pre code{font-size:inherit;background:none;padding:0;color:inherit;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.65;table-layout:auto}th{background:#e9f2f4;text-align:left;color:#164c57;font-weight:650}td,th{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}tr:nth-child(even) td{background:#f8fafb}td code{font-size:11px;padding:0;background:none;word-break:break-all}.table-wrap{overflow-x:auto;margin:20px 0}ul{padding-left:24px}li{margin:10px 0}hr{border:0;border-top:1px solid var(--line);margin:35px 0}main>p:first-of-type{font-size:12px;letter-spacing:.3px;color:var(--muted)}.footer{color:var(--muted);font-size:12px;margin-top:28px}h2,h3{break-after:avoid}p{orphans:3;widows:3}
+@media(max-width:1000px){.shell{display:block;padding:14px}nav{position:static;padding:6px 0 18px}nav a{display:inline-block;width:49%;font-size:12px}main{padding:28px 22px}h1{font-size:29px}pre{font-size:10px;padding:15px}h2{font-size:23px}}
+@media print{@page{size:A4;margin:15mm 14mm 16mm}html{scroll-behavior:auto}body{background:#fff;font-size:10.5pt;line-height:1.65}.shell{display:block;padding:0;max-width:none}nav{display:none}main{padding:0;border:0;box-shadow:none}h1{font-size:24pt;margin:0 0 16pt}h2{font-size:17pt;margin-top:28pt;padding-top:8pt;border-top-width:2px}h3{font-size:13pt}pre{font-size:7pt;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;color:#132d3c;border:1px solid #bbcbd1;padding:10pt;break-inside:avoid}table{font-size:8pt;line-height:1.5}td,th{padding:6pt}td code{font-size:6.8pt}tr{break-inside:avoid}thead{display:table-header-group}.table-wrap{overflow:visible}a{color:#164c57;text-decoration:none}code{background:#f1f4f5}ul{padding-left:18pt}.footer{font-size:8pt}}
+</style></head><body><div class="shell"><nav aria-label="研究目录"><div class="label">TN / COMBAT RESEARCH</div><a href="#1-扫描范围与定向深入">1. 扫描范围与定向深入</a>
+<a href="#2-已恢复的输入与缓存字段">2. 已恢复的输入与缓存字段</a>
+<a href="#3-动画样本与判定窗口的区别">3. 动画样本与判定窗口的区别</a>
+<a href="#4-动作归档与尚缺的schema">4. 动作归档与尚缺的schema</a>
+<a href="#4-1-普通辅助-dll-与-reader-的补查结论">4.1 普通辅助 DLL 与 reader 的补查结论</a>
+<a href="#5-已确认-关联推断与缺口">5. 已确认、关联推断与缺口</a>
+<a href="#6-复现与证据文件">6. 复现与证据文件</a>
+<a href="#7-公开格式依据">7. 公开格式依据</a></nav><main><h1 id="永劫无间动作链离线研究记录">永劫无间动作链离线研究记录</h1>
+<p>更新：2026-10-23。版本标记：2026-10-20-21-00。安装目录只读，未启动游戏、加载游戏DLL、注入进程或修改原件。</p>
+<p>后续进展：本页保留首轮资源定位与 Danlu 排查过程。三份 XLS 的周期 XOR、DDBL 容器及行结构现已恢复，并在两份独立对照上校验，共27,048行；最新证据见<a href="reference/index.html#entry=xls-row-grammar">动作表行语法</a>，研究过程见<a href="xls-format.md">XLS恢复记录</a>。</p>
+<p>已建立从AppRes资源目录到普通包、CAB对象和真实配置字段的证据链；尚未恢复完整战斗执行代码，也未证实攻击、闪避、振刀的通用判定窗口。后续检索请使用<a href="reference/index.html">本地API式参考库</a>。</p>
+<h2 id="1-扫描范围与定向深入">1. 扫描范围与定向深入</h2>
+<p>最初只枚举Data中52,736个文件的路径和大小（排除Plugins、DownloadCache、il2cpp_data及super），对14个显式选择的普通配置／根级Unity资源做目标字符串扫描。没有把约96GB目录全部读取、反汇编或反编译。</p>
+<p>随后解压AppRes.info中的data目录，只沿资源名关联深入5个包：输入玩法配置、少量普通配置、一个动画分片、动作proto归档和XLS表。大包先核验目录总量，再流式逐块解压。未研究反作弊模块，未再次粗扫主保护DLL或metadata。</p>
+<div class="table-wrap"><table><thead><tr><th>包相对StreamingAssets路径</th><th>原文件字节</th><th>已核验块数</th><th>解压字节</th><th>原件SHA-256</th></tr></thead><tbody><tr><td><code>a/8/a89c86ec6df2a5d1</code></td><td>1,421,312</td><td>71</td><td>5,540,028</td><td><code>fdf9415cc5acbfe62057ec4c4df5646633a8d47e47c293443117d2b6943281bc</code></td></tr><tr><td><code>8/7/878e0777f8c80044</code></td><td>208,896</td><td>8</td><td>332,248</td><td><code>7ae723e777ebff39c9cbb5cb8ae0d34114fe26bf7cd662091c1aa155b63fc9d5</code></td></tr><tr><td><code>0/2/024c31a42ea70a3f</code></td><td>17,145,856</td><td>220</td><td>21,786,944</td><td><code>e9bbde2ece0a0cf3395f0f3c56e2c4643b2369b768bd137414cf9ec258a3059a</code></td></tr><tr><td><code>e/5/e50ef81ba77ae51a</code></td><td>179,773,440</td><td>2240</td><td>284,560,060</td><td><code>e9db4a1f9b80c49f916fff12c7bd8decb04cb55403478ecbc16c60da2d66e9a4</code></td></tr><tr><td><code>f/a/fab72152d7112058</code></td><td>69,201,920</td><td>789</td><td>101,193,260</td><td><code>06adbbe7740a65529d3c97549f2cb433b70a459c6c042928da5aeee0752f001f</code></td></tr></tbody></table></div>
+<p>目录ZIP原件SHA-256：<code>4dcfa82586c2d0348d3e8fc82d7533f84bdca33344ade6113bdec575195d1471</code>；解压data SHA-256：<code>c514892ddfd4324febcfed11e86f87d8844295ffbc7e7e6efc1264f6c7273dd2</code>。所有AppRes偏移均属于解压后的data，不是压缩ZIP的原始偏移。</p>
+<h2 id="2-已恢复的输入与缓存字段">2. 已恢复的输入与缓存字段</h2>
+<p>字段由CAB内嵌类型树确认；下面JSON是配置原文的结构化摘录，不是反编译出的游戏方法。</p>
+<h3 id="inputconfig">InputConfig</h3>
+<pre class="code-json"><code>{
+  &quot;Dodge&quot;: {
+    &quot;Name&quot;: &quot;Guard&quot;,
+    &quot;PositiveButton&quot;: &quot;left shift&quot;,
+    &quot;Gravity&quot;: 1000.0,
+    &quot;Dead&quot;: 0.0010000000474974513,
+    &quot;Sensitivity&quot;: 1000.0
+  },
+  &quot;LightAttack&quot;: {
+    &quot;Name&quot;: &quot;NormalAttack&quot;,
+    &quot;PositiveButton&quot;: &quot;mouse 0&quot;,
+    &quot;Gravity&quot;: 1000.0,
+    &quot;Dead&quot;: 0.0010000000474974513,
+    &quot;Sensitivity&quot;: 1000.0
+  },
+  &quot;HeavyAttack&quot;: {
+    &quot;Name&quot;: &quot;HeavyAttack&quot;,
+    &quot;PositiveButton&quot;: &quot;mouse 1&quot;,
+    &quot;Gravity&quot;: 1000.0,
+    &quot;Dead&quot;: 0.0010000000474974513,
+    &quot;Sensitivity&quot;: 1000.0
+  }
+}</code></pre>
+<p>对象：<code>CAB-51bb9f485c2ef7121c1548b6fc4e670b</code>，pathID <code>-4900778118229796970</code>，CAB偏移 <code>0x10B040</code>，长度1172字节。Gravity、Dead、Sensitivity是输入轴参数，不能当判定时长。</p>
+<h3 id="actionbreakqueueconfig">ActionBreakQueueConfig</h3>
+<pre class="code-json"><code>{
+  &quot;DiffAttackShockEnable&quot;: 1,
+  &quot;NewQuickShockKeyInterval&quot;: 60.0,
+  &quot;JumpQuickShockInterval&quot;: 0.7631999850273132,
+  &quot;InputQueueItemList&quot;: [
+    {
+      &quot;motionInput&quot;: 33026,
+      &quot;motionInterval&quot;: 5.0,
+      &quot;comboInputQueue&quot;: [
+        64
+      ],
+      &quot;comboInterval&quot;: 0.0,
+      &quot;shockBreaktype&quot;: 0
+    },
+    {
+      &quot;motionInput&quot;: 33026,
+      &quot;motionInterval&quot;: 5.0,
+      &quot;comboInputQueue&quot;: [
+        1
+      ],
+      &quot;comboInterval&quot;: 0.0,
+      &quot;shockBreaktype&quot;: 0
+    },
+    {
+      &quot;motionInput&quot;: 33024,
+      &quot;motionInterval&quot;: 5.0,
+      &quot;comboInputQueue&quot;: [
+        1,
+        64
+      ],
+      &quot;comboInterval&quot;: 0.20000000298023224,
+      &quot;shockBreaktype&quot;: 0
+    },
+    {
+      &quot;motionInput&quot;: 0,
+      &quot;motionInterval&quot;: 5.0,
+      &quot;comboInputQueue&quot;: [
+        1,
+        64
+      ],
+      &quot;comboInterval&quot;: 0.20000000298023224,
+      &quot;shockBreaktype&quot;: 16384
+    }
+  ],
+  &quot;checkStateInfo&quot;: {
+    &quot;setHash&quot;: -1179861089
+  },
+  &quot;comboInputInterval&quot;: 0.20000000298023224,
+  &quot;QuickShockConfig&quot;: {
+    &quot;EnableShockHeroStatus&quot;: [
+      3,
+      2
+    ]
+  }
+}</code></pre>
+<p>对象pathID <code>8322858256506176295</code>，CAB偏移 <code>0x90320</code>，252字节。Interval项由类型树明确为float；motionInput、comboInputQueue元素和shockBreaktype为SInt64。60、0.7632、0.2的单位、消费者和枚举映射没有恢复；QuickShock与中文振刀的完整链路尚未证实。</p>
+<h3 id="crossstateinputcacheconfig">CrossStateInputCacheConfig</h3>
+<pre class="code-json"><code>[
+  {
+    &quot;StateFrom&quot;: 0,
+    &quot;TagFrom&quot;: 878108615,
+    &quot;StateTo&quot;: 0,
+    &quot;TagTo&quot;: 878108615,
+    &quot;KeepCacheType&quot;: 33026,
+    &quot;KeepCacheMaxTime&quot;: 0.6000000238418579
+  },
+  {
+    &quot;StateFrom&quot;: 0,
+    &quot;TagFrom&quot;: -635822784,
+    &quot;StateTo&quot;: 0,
+    &quot;TagTo&quot;: 1223430848,
+    &quot;KeepCacheType&quot;: 268468482,
+    &quot;KeepCacheMaxTime&quot;: 0.6000000238418579
+  }
+]</code></pre>
+<p>对象pathID <code>901337601927478837</code>，CAB偏移 <code>0x183590</code>，768字节。8条AllItems、19条AllCacheItems。KeepCacheMaxTime类型是float，但无单位元数据。</p>
+<p>0.6两条Tag数值与animation_info名字CRC32相同：878108615↔dinner_hurt，-635822784↔dinner_hurt_lie，1223430848↔dinner_getup。这是关联推断；没有恢复哈希调用方法，不能将0.6称为闪避无敌时间或振刀窗口。完整数值对应及偏移保存在state-hash-links.json。</p>
+<h2 id="3-动画样本与判定窗口的区别">3. 动画样本与判定窗口的区别</h2>
+<div class="table-wrap"><table><thead><tr><th>AnimationClip</th><th>CAB偏移</th><th>pathID</th><th>m_SampleRate</th><th>m_StartTime / m_StopTime</th><th>m_Events</th></tr></thead><tbody><tr><td><code>female_saber_attack_heavy_02_recover</code></td><td><code>0x51f7d8</code></td><td><code>-4599233872496162108</code></td><td>30.0</td><td>0.0 / 1.000000238418579</td><td>空数组</td></tr><tr><td><code>male_ka_parry_02</code></td><td><code>0xb55f50</code></td><td><code>2668180580683942473</code></td><td>30.0</td><td>0.0 / 1.5000001192092896</td><td>空数组</td></tr><tr><td><code>male_bow_dodge_back_double_soul_01</code></td><td><code>0x601368</code></td><td><code>4576268084447190315</code></td><td>30.0</td><td>0.0 / 1.0</td><td>空数组</td></tr></tbody></table></div>
+<p>源CAB：<code>CAB-941288add7ce8a5772a70ca8e701ed6b</code>；SHA-256：<code>b238b90b372fe358cd11096a334c74d9426576c761bb0c6dc2da3ad343633607</code>。</p>
+<p>Unity官方API把frameRate定义为关键帧采样率、length定义为动画长度（秒）；本地读取的是序列化m_SampleRate与肌肉片段时间字段，适用动画时间轴。播放速度、混合、运行时变速和动作状态选择仍未知。因此1.5不能称为1.5秒振刀有效期，30也不能称为游戏逻辑tick率。3个样本m_Events为空，不代表其他动画或独立动作事件表也为空。</p>
+<h2 id="4-动作归档与尚缺的schema">4. 动作归档与尚缺的schema</h2>
+<p>下表仅是点名提取的TextAsset；每项都有资源路径、pathID、CAB载荷偏移、长度和指纹。没有把wire结构解析冒充.proto字段名或执行逻辑。</p>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>载荷字节</th><th>CAB载荷偏移</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>anim_state_set_archive</code></td><td>8,103,962</td><td><code>0x9947068</code></td><td><code>8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b</code></td></tr><tr><td><code>character_stereo_dodge_config_archive</code></td><td>492</td><td><code>0xb0b3a30</code></td><td><code>ed757fd244240ecbb9dc74c9428c77e02b93be2f9867b96d620c8b7c2990f5a9</code></td></tr><tr><td><code>charge_action_trans_param_archive</code></td><td>38,586</td><td><code>0xb0c1b94</code></td><td><code>08a0ac692bb57abd8575ceaf29eeb96ba239f1aebf5491589cf9df59f444ff21</code></td></tr><tr><td><code>combo_graph_archive</code></td><td>3,539,585</td><td><code>0xb0d525c</code></td><td><code>d761a4cf2d857201539597de1d679934f40c9de342020452089206ba5bdcd7af</code></td></tr><tr><td><code>global_battle_action_event_archive</code></td><td>385,101</td><td><code>0xc661af4</code></td><td><code>b48ed685eaaeef269a1bc4d4a27cb2a98be286d0cd4ce980b859edc6b69a8914</code></td></tr><tr><td><code>hero_skill_state_set_config_archive</code></td><td>44,543</td><td><code>0xc7aa87c</code></td><td><code>7aa9a7b0a59e52fee4363647a1cd942fc1c80a17499bd731a9584e309a02a180</code></td></tr><tr><td><code>state_set_effect_archive</code></td><td>3,168</td><td><code>0x1024e900</code></td><td><code>781a5e2561671fc65ab59d40d7aed868a19df36df75a2c7c78940dd7d795e316</code></td></tr><tr><td><code>all_flat_playable_animators_archive</code></td><td>3,466,931</td><td><code>0x95f8994</code></td><td><code>dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3</code></td></tr><tr><td><code>animation_info_archive</code></td><td>10,270,566</td><td><code>0xa1018a8</code></td><td><code>2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e</code></td></tr><tr><td><code>animator_transition_archive</code></td><td>576,178</td><td><code>0xaacd034</code></td><td><code>d619639658c9452e2a6b8f27242b9550215f35c5173dabf855166dd148512b9b</code></td></tr><tr><td><code>animator_transition_ex_archive</code></td><td>3,130,455</td><td><code>0xab59b10</code></td><td><code>d7aacda86d022132c225a5eab62fe59b1cca303073dec3c83fc3ff1af75a93a0</code></td></tr></tbody></table></div>
+<p>anim_state_set、转换、连招、全局事件等载荷可以按protobuf wire完整消费，但缺少schema。wire type5可能是float/fixed32/sfixed32，wire type2可能是字符串/bytes/消息/packed数组；不得因数字看起来像时间就赋予秒或帧的含义。</p>
+<p>首轮将 BattleAction、HitAction、ComboConfig 从 XLS 包原样取出，当时编码尚未恢复；随后已完成<a href="xls-format.md">DDBL 格式恢复</a>，5份样本共27,048行通过校验。表和行标签仍不能单独证明某条攻击或命中规则。</p>
+<h2 id="4-1-普通辅助-dll-与-reader-的补查结论">4.1 普通辅助 DLL 与 reader 的补查结论</h2>
+<p>本轮只点名检查DanluDecrypt.dll、LhyhPlugin.dll、lib_burst_generated.dll、FuxiEndInference.dll的普通PE节与导出，四者CLR目录均为0；没有加载或执行这些模块。LhyhPlugin的可见导出是D3D纹理/设备/同步辅助，Burst符号多数无语义名称，Fuxi导出是推理API。没有从这些符号取得动作表schema或战斗执行方法。</p>
+<p>DanluDecrypt.dll SHA-256：<code>2812f353c839312405bd69520218c4bb0c33dedf0a2650c1dc2f3531043688a0</code>，文件19,176字节。导出<code>decrypt_from_buffer_to_buffer</code>位于RVA<code>0x1000</code>/文件<code>0x400</code>，magic常量位于RVA<code>0x3170</code>/文件<code>0x1970</code>，内容为<code>encrypt_rc4_file</code>加NUL。</p>
+<pre class="code-asm"><code>RVA 0x106d / file 0x46d  4c 8b 0d 94 2f 00 00  mov r9, qword ptr [rip + 0x2f94]
+RVA 0x1090 / file 0x490  0f b6 10  movzx edx, byte ptr [rax]
+RVA 0x10e7 / file 0x4e7  46 8b 74 20 01  mov r14d, dword ptr [rax + r12 + 1]
+RVA 0x10ec / file 0x4ec  48 8d 58 05  lea rbx, [rax + 5]
+RVA 0x1113 / file 0x513  41 b8 80 00 00 00  mov r8d, 0x80
+RVA 0x1122 / file 0x522  e8 59 01 00 00  call 0x1280
+RVA 0x1127 / file 0x527  49 8d 14 34  lea rdx, [r12 + rsi]
+RVA 0x1136 / file 0x536  e8 a5 00 00 00  call 0x11e0
+RVA 0x1261 / file 0x661  42 32 14 1f  xor dl, byte ptr [rdi + r11]
+RVA 0x1310 / file 0x710  41 0f be 04 11  movsx eax, byte ptr [r9 + rdx]</code></pre>
+<p>以下是静态重建伪代码，不是恢复出的原始源码或已验证的XLS读取器：</p>
+<pre class="code-c"><code>// 静态重建的主体流程；省略错误输出/栈保护，不是游戏源代码。
+// 原始 C/C++ 完整签名未恢复，变量名由研究者命名。
+*out_length = 0;
+if (input == null || c_string(input) != &quot;encrypt_rc4_file&quot;) return null;
+length = read_u32_le(input + 0x10);
+key = input + 0x14;       // 后续状态初始化收到 key_length = 0x80
+cipher = input + 0x94;
+output = allocate(length);
+state_init_at_RVA_1280(state, key, 0x80);
+stream_xor_at_RVA_11E0(state, cipher, length, output);
+*out_length = length;
+return output;
+// 256字节状态、交换与XOR呈RC4形态；0x1310使用movsx读取key字节，
+// 因此没有把完整算法偷换成未经边界核验的通用RC4库调用。</code></pre>
+<div class="table-wrap"><table><thead><tr><th>原样目标载荷</th><th>原始字节数</th><th>开头magic匹配</th><th>全文magic位置</th></tr></thead><tbody><tr><td><code>BattleAction</code></td><td>1,092,118</td><td>否</td><td>未找到</td></tr><tr><td><code>ComboConfig</code></td><td>50,456</td><td>否</td><td>未找到</td></tr><tr><td><code>HitAction</code></td><td>11,158</td><td>否</td><td>未找到</td></tr></tbody></table></div>
+<p>因此在 Danlu 排查阶段未用该导出解码三份载荷。该排除结果只针对三份原样载荷与此导出要求的格式，不能证明 Danlu 与游戏其他资源无关。后续已通过另一周期 XOR 规则恢复容器和行结构；逐列业务 schema 与消费者仍未确认。</p>
+<p>MonoScript里的Gen_ComboConfig_BinaryReader与XlsCode.dll证明类型身份存在，不等于reader方法体已经恢复。当前更直接的下一步是寻找对应的字段描述符或方法映射，验证编码后的完整边界和引用关系；在此之前，核心攻击/闪避/振刀消费方法、时间单位与执行条件仍为空缺。</p>
+<p>复现：<code>python tools/game-research/danlu_probe.py D:\Games\yjwj\Naraka\program</code>。探针先固定DLL及目标载荷指纹，再进行只读反汇编/头部匹配；DLL指纹改变会停止使用固定RVA。完整指令与工具版本在<code>artifacts/game-research/combat/danlu-static.json</code>，四个普通DLL清单在<code>auxiliary-pe.json</code>。</p>
+<h2 id="5-已确认-关联推断与缺口">5. 已确认、关联推断与缺口</h2>
+<div class="table-wrap"><table><thead><tr><th>环节</th><th>当前证据</th><th>缺口</th></tr></thead><tbody><tr><td>输入采样</td><td>InputConfig真实对象及默认绑定</td><td>采样方法、线程、时点、运行时改键覆盖</td></tr><tr><td>输入队列/缓存</td><td>类型树字段、列表、原始数值</td><td>读取方法、时间单位、队列消费/清空边界</td></tr><tr><td>动作状态/转换</td><td>动作proto载荷、部分名字与整数关系</td><td>schema、动作ID/枚举、具体选择与转换方法</td></tr><tr><td>出刀/闪避/振刀判定</td><td>相关配置与样本动画存在</td><td>有效区间开始/结束、优先级、取消与无敌条件</td></tr><tr><td>碰撞/命中/网络</td><td>同包已定位hit/collider归档，交由相应研究模块</td><td>对象schema与真实执行链，客户端/服务器确认边界</td></tr><tr><td>可见反馈</td><td>3个AnimationClip完整字段；另有全局动作事件archive</td><td>事件消费、渲染反馈与判定时点间的关系</td></tr></tbody></table></div>
+<p>当前没有可以可信公布的通用攻击、闪避或振刀窗口帧数。需要补齐具体武器/角色/状态分支、时间字段单位、消费者以及命中/无敌条件。教程视频、音效名、菜单文案、类名和动画长度都不能单独替代这些证据。</p>
+<h2 id="6-复现与证据文件">6. 复现与证据文件</h2>
+<pre class="code-powershell"><code>python tools/game-research/action_probe.py D:\Games\yjwj\Naraka\program --index-only --bundle a/8/a89c86ec6df2a5d1
+python tools/game-research/action_probe.py D:\Games\yjwj\Naraka\program --index-only --max-bundle-mib 256 --directory-only --bundle e/5/e50ef81ba77ae51a</code></pre>
+<p>工具：Python3.12.10、UnityPy1.25.2，lz4版本见本地依赖元数据。自编只读解析器是研究工具源码，不是恢复出的游戏源码。原始派生文件全部留在ignored artifacts/game-research/combat和combat-structured；仓库只保存报告、参考条目与解析脚本。</p>
+<ul><li><code>index-audit.json</code>：ZIP/解压目录指纹与CRC。</li><li><code>&lt;bundle&gt;/block-audit.json</code>：索引记录、源文件SHA-256、块位置/长度/哈希、CAB指纹。</li><li><code>target-archives.json</code> / <code>target-xls.json</code>：点名TextAsset身份及载荷偏移。</li><li><code>animation-samples.json</code>：3个AnimationClip字段与对象位置。</li><li><code>combat-structured/*.MonoBehaviour.json</code>和<code>.typetree.txt</code>：真实配置字段和类型来源。</li><li><code>reference/entries-combat.json</code> / <code>entries-reflex.json</code>：面向后续研究的API式条目。</li></ul>
+<h2 id="7-公开格式依据">7. 公开格式依据</h2>
+<ul><li><a href="https://github.com/K0lb3/UnityPy">UnityPy官方资源解析器</a>：Unity序列化对象与内嵌类型树解析；并不自动知道游戏自定义逻辑。</li><li><a href="https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md">LZ4官方块格式</a>：只用于压缩块结构校验。</li><li><a href="https://protobuf.dev/programming-guides/encoding/">Protocol Buffers wire编码</a>：字段号、wire类型及边界；schema缺失时的语义限制。</li><li><a href="https://docs.unity3d.com/2019.4/Documentation/ScriptReference/AnimationClip-frameRate.html">Unity AnimationClip.frameRate</a>及<a href="https://docs.unity3d.com/2019.4/Documentation/ScriptReference/AnimationClip-length.html">length</a>：采样率和动画长度的公开定义。</li></ul></main></div></body></html>

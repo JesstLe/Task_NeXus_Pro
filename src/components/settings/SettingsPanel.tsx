@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Scale, Trash2, Download, Upload, Settings, AlertOctagon } from 'lucide-react';
+import { Zap, Scale, Trash2, Download, Upload, Settings } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { save, open } from '@tauri-apps/plugin-dialog';
@@ -11,7 +11,7 @@ import { TimerResolutionControl } from './TimerResolution';
 import { SmartTrimControl } from './SmartTrimControl';
 import { ThrottleListEditor } from './ThrottleListEditor';
 import { GameListEditor } from './GameListEditor';
-import { AppSettings, CpuArch, LogicalCore, ProcessProfile, TimeBombStatus } from '../../types';
+import { AppSettings, CpuArch, LogicalCore, ProcessProfile } from '../../types';
 
 interface SettingsPanelProps {
     mode: string;
@@ -32,7 +32,6 @@ export default function SettingsPanel({
     onRemoveProfile,
     processes = []
 }: SettingsPanelProps) {
-    const [bombStatus, setBombStatus] = React.useState<TimeBombStatus | null>(null);
     const [autoEnforceEnabled, setAutoEnforceEnabled] = React.useState(false);
     const [topology, setTopology] = React.useState<LogicalCore[]>([]);
     const [autostartStatus, setAutostartStatus] = React.useState<any>(null);
@@ -41,7 +40,6 @@ export default function SettingsPanel({
     const [backingUp, setBackingUp] = React.useState(false);
 
     React.useEffect(() => {
-        invoke<TimeBombStatus>('check_expiration').then(setBombStatus).catch(console.error);
         invoke<boolean>('get_auto_enforce_enabled').then(setAutoEnforceEnabled).catch(console.error);
         invoke<LogicalCore[]>('get_cpu_topology').then(setTopology).catch(console.error);
         invoke<any>('get_autostart_status').then(setAutostartStatus).catch(console.error);
@@ -213,27 +211,6 @@ export default function SettingsPanel({
                     {autoEnforceEnabled ? '停止自动调度' : '开始自动调度'}
                 </button>
             </div>
-
-            {/* Beta Expiration Info */}
-            {bombStatus && (
-                <div className="glass rounded-2xl p-4 shadow-soft border border-orange-100 bg-orange-50/30 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-                            <AlertOctagon size={20} />
-                        </div>
-                        <div>
-                            <h4 className="font-medium text-slate-700 text-sm">内测版有效期</h4>
-                            <p className="text-xs text-slate-500">
-                                截止日期: <span className="font-mono font-bold text-orange-600">{bombStatus.expiration_date}</span>
-                            </p>
-                        </div>
-                    </div>
-                    <div className="text-right">
-                        <div className="text-2xl font-bold text-slate-700 font-mono">{bombStatus.days_remaining}</div>
-                        <p className="text-[10px] text-slate-400">剩余天数</p>
-                    </div>
-                </div>
-            )}
 
             {/* 自动化策略 */}
             <div className="glass rounded-2xl p-5 shadow-soft">

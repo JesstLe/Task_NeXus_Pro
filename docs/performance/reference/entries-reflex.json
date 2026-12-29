@@ -1,0 +1,191 @@
+[
+  {
+    "id": "reflex-set-sleep-mode",
+    "title": "NvReflex_Plugin_SetSleepMode：参数搬运",
+    "kind": "function",
+    "module": "Reflex与渲染",
+    "status": "observed",
+    "summary": "153字节导出函数把4个参数写入44字节结构，头为0x1002C，之后调用RVA0x2980。返回/参数名的C类型是指令解读，不是游戏源码。",
+    "signature": "导出名已确认；原始C/C++完整签名未恢复",
+    "code": [
+      {
+        "language": "asm",
+        "label": "原始bytes与Capstone反汇编，保留RVA/文件偏移",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x1cb0 | file 0x10b0 | 40 53                         push rbx\nRVA 0x1cb2 | file 0x10b2 | 55                            push rbp\nRVA 0x1cb3 | file 0x10b3 | 56                            push rsi\nRVA 0x1cb4 | file 0x10b4 | 57                            push rdi\nRVA 0x1cb5 | file 0x10b5 | 48 83 ec 68                   sub rsp, 0x68\nRVA 0x1cb9 | file 0x10b9 | 48 8b 05 b0 93 00 00          mov rax, qword ptr [rip + 0x93b0]\nRVA 0x1cc0 | file 0x10c0 | 48 33 c4                      xor rax, rsp\nRVA 0x1cc3 | file 0x10c3 | 48 89 44 24 50                mov qword ptr [rsp + 0x50], rax\nRVA 0x1cc8 | file 0x10c8 | 41 0f b6 e9                   movzx ebp, r9b\nRVA 0x1ccc | file 0x10cc | 41 0f b6 f0                   movzx esi, r8b\nRVA 0x1cd0 | file 0x10d0 | 8b fa                         mov edi, edx\nRVA 0x1cd2 | file 0x10d2 | 0f b6 d9                      movzx ebx, cl\nRVA 0x1cd5 | file 0x10d5 | e8 46 f5 ff ff                call 0x1220\nRVA 0x1cda | file 0x10da | 48 85 c0                      test rax, rax\nRVA 0x1cdd | file 0x10dd | 74 51                         je 0x1d30\nRVA 0x1cdf | file 0x10df | 80 3d 44 94 00 00 00          cmp byte ptr [rip + 0x9444], 0\nRVA 0x1ce6 | file 0x10e6 | 74 48                         je 0x1d30\nRVA 0x1ce8 | file 0x10e8 | 33 c9                         xor ecx, ecx\nRVA 0x1cea | file 0x10ea | 48 8d 54 24 20                lea rdx, [rsp + 0x20]\nRVA 0x1cef | file 0x10ef | 48 89 4c 24 20                mov qword ptr [rsp + 0x20], rcx\nRVA 0x1cf4 | file 0x10f4 | 48 89 4c 24 28                mov qword ptr [rsp + 0x28], rcx\nRVA 0x1cf9 | file 0x10f9 | 48 89 4c 24 30                mov qword ptr [rsp + 0x30], rcx\nRVA 0x1cfe | file 0x10fe | 48 89 4c 24 38                mov qword ptr [rsp + 0x38], rcx\nRVA 0x1d03 | file 0x1103 | 48 89 4c 24 40                mov qword ptr [rsp + 0x40], rcx\nRVA 0x1d08 | file 0x1108 | 89 4c 24 48                   mov dword ptr [rsp + 0x48], ecx\nRVA 0x1d0c | file 0x110c | 48 8b c8                      mov rcx, rax\nRVA 0x1d0f | file 0x110f | c7 44 24 20 2c 00 01 00       mov dword ptr [rsp + 0x20], 0x1002c\nRVA 0x1d17 | file 0x1117 | 88 5c 24 24                   mov byte ptr [rsp + 0x24], bl\nRVA 0x1d1b | file 0x111b | 40 88 74 24 25                mov byte ptr [rsp + 0x25], sil\nRVA 0x1d20 | file 0x1120 | 89 7c 24 28                   mov dword ptr [rsp + 0x28], edi\nRVA 0x1d24 | file 0x1124 | 40 88 6c 24 2c                mov byte ptr [rsp + 0x2c], bpl\nRVA 0x1d29 | file 0x1129 | e8 52 0c 00 00                call 0x2980\nRVA 0x1d2e | file 0x112e | eb 03                         jmp 0x1d33\nRVA 0x1d30 | file 0x1130 | 83 c8 ff                      or eax, 0xffffffff\nRVA 0x1d33 | file 0x1133 | 48 8b 4c 24 50                mov rcx, qword ptr [rsp + 0x50]\nRVA 0x1d38 | file 0x1138 | 48 33 cc                      xor rcx, rsp\nRVA 0x1d3b | file 0x113b | e8 b0 44 00 00                call 0x61f0\nRVA 0x1d40 | file 0x1140 | 48 83 c4 68                   add rsp, 0x68\nRVA 0x1d44 | file 0x1144 | 5f                            pop rdi\nRVA 0x1d45 | file 0x1145 | 5e                            pop rsi\nRVA 0x1d46 | file 0x1146 | 5d                            pop rbp\nRVA 0x1d47 | file 0x1147 | 5b                            pop rbx\nRVA 0x1d48 | file 0x1148 | c3                            ret "
+      },
+      {
+        "language": "c",
+        "label": "由指令重建的说明性伪代码；不是原游戏代码",
+        "sourceKind": "pseudocode",
+        "content": "int32_t reconstructed_SetSleepMode(uint8_t low, uint32_t interval_us, uint8_t boost, uint8_t markers) {\n  void* context = helper_at_0x1220(); // 内部过程未恢复\n  if (!context || !global_flag_at_0xB12A) return -1;\n  byte params[44] = {0};\n  write_u32(params, 0x0001002C);\n  params[4] = low; params[5] = boost;\n  write_u32(params + 8, interval_us); params[12] = markers;\n  return adapter_at_0x2980(context, params);\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/Plugins/x86_64/GfxPluginNVIDIAReflex.dll",
+        "sha256": "4fa395f4e0ed9af9354d43eed8e50d6aefb2a48df45a4c6b5749383f49e58764",
+        "offset": "0x10b0",
+        "detail": "153B，片段SHA256=9c5045970d3129b5ce1087d44fffcee8589a05e923f1ec92f9ec32bfc2931133；来源report-evidence.json",
+        "rva": "0x1cb0"
+      }
+    ],
+    "unknowns": [
+      "helper@0x1220获取上下文的内部过程。",
+      "游戏JSON reflexMode到4参数的转换和调用位置。"
+    ],
+    "researchNotes": [
+      "沿用上轮已固定的静态证据；没有执行或加载DLL。"
+    ],
+    "sources": [
+      {
+        "title": "原离线反汇编报告",
+        "url": "../reverse-engineering-report.html"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "reflex-nvapi-adapter",
+        "note": "call RVA0x2980由指令直接支持"
+      },
+      {
+        "label": "相关证据",
+        "target": "reflex-game-mode-gap",
+        "note": "游戏JSON上游链仍未恢复"
+      }
+    ]
+  },
+  {
+    "id": "reflex-wrapper",
+    "title": "Reflex Wrapper：可用性门控与间接转发",
+    "kind": "function",
+    "module": "Reflex与渲染",
+    "status": "observed",
+    "summary": "22字节导出检查全局标志；零返回-1，非零尾调用函数指针。初始化和装载条件尚未恢复。",
+    "signature": "导出名已确认；原始C/C++完整签名未恢复",
+    "code": [
+      {
+        "language": "asm",
+        "label": "原始bytes与Capstone反汇编，保留RVA/文件偏移",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x16f0 | file 0xaf0 | 80 3d 41 40 00 00 00          cmp byte ptr [rip + 0x4041], 0\nRVA 0x16f7 | file 0xaf7 | 75 06                         jne 0x16ff\nRVA 0x16f9 | file 0xaf9 | b8 ff ff ff ff                mov eax, 0xffffffff\nRVA 0x16fe | file 0xafe | c3                            ret \nRVA 0x16ff | file 0xaff | 48 ff 25 e2 3f 00 00          jmp qword ptr [rip + 0x3fe2]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/Plugins/x86_64/GfxReflexPluginWrapper.dll",
+        "sha256": "2ee74f7676867684ac783f6c9a86b6edff4f6eca6aa55ff1668ba85d6525d537",
+        "offset": "0xaf0",
+        "detail": "22B，片段SHA256=1e925aa4c827bc7a0f6c2ad071dab73cf8955ca660db88cca3415b412926388b；来源report-evidence.json",
+        "rva": "0x16f0"
+      }
+    ],
+    "unknowns": [
+      "标志/函数指针的初始化与当前渲染路径。"
+    ],
+    "researchNotes": [
+      "沿用上轮已固定的静态证据；没有执行或加载DLL。"
+    ],
+    "sources": [
+      {
+        "title": "原离线反汇编报告",
+        "url": "../reverse-engineering-report.html"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "reflex-set-sleep-mode",
+        "note": "同名导出对应关系；间接指针初始化尚未恢复，不能宣称实际已绑定"
+      }
+    ]
+  },
+  {
+    "id": "reflex-nvapi-adapter",
+    "title": "RVA 0x2980：NvAPI_D3D_SetSleepMode适配层",
+    "kind": "function",
+    "module": "Reflex与渲染",
+    "status": "observed",
+    "summary": "指令以0xAC1CA9E0查询函数地址并缓存，再转发RCX/RDX。该编号与NVIDIA公开接口表中的NvAPI_D3D_SetSleepMode对应。",
+    "signature": "内部函数无导出符号；按RVA标识，不编造原始名称",
+    "code": [
+      {
+        "language": "asm",
+        "label": "原始bytes与Capstone反汇编，保留RVA/文件偏移",
+        "sourceKind": "disassembly",
+        "content": "RVA 0x2980 | file 0x1d80 | 48 89 74 24 10                mov qword ptr [rsp + 0x10], rsi\nRVA 0x2985 | file 0x1d85 | 57                            push rdi\nRVA 0x2986 | file 0x1d86 | 48 83 ec 20                   sub rsp, 0x20\nRVA 0x298a | file 0x1d8a | 48 8b fa                      mov rdi, rdx\nRVA 0x298d | file 0x1d8d | 48 8b f1                      mov rsi, rcx\nRVA 0x2990 | file 0x1d90 | f0 ff 05 cd 87 00 00          lock inc dword ptr [rip + 0x87cd]\nRVA 0x2997 | file 0x1d97 | 33 d2                         xor edx, edx\nRVA 0x2999 | file 0x1d99 | 33 c9                         xor ecx, ecx\nRVA 0x299b | file 0x1d9b | e8 e0 fc ff ff                call 0x2680\nRVA 0x29a0 | file 0x1da0 | 85 c0                         test eax, eax\nRVA 0x29a2 | file 0x1da2 | 0f 85 87 00 00 00             jne 0x2a2f\nRVA 0x29a8 | file 0x1da8 | 48 89 5c 24 30                mov qword ptr [rsp + 0x30], rbx\nRVA 0x29ad | file 0x1dad | 48 8b 1d 74 ba 00 00          mov rbx, qword ptr [rip + 0xba74]\nRVA 0x29b4 | file 0x1db4 | 48 85 db                      test rbx, rbx\nRVA 0x29b7 | file 0x1db7 | 75 29                         jne 0x29e2\nRVA 0x29b9 | file 0x1db9 | 48 8b 05 c8 87 00 00          mov rax, qword ptr [rip + 0x87c8]\nRVA 0x29c0 | file 0x1dc0 | 48 85 c0                      test rax, rax\nRVA 0x29c3 | file 0x1dc3 | 74 16                         je 0x29db\nRVA 0x29c5 | file 0x1dc5 | b9 e0 a9 1c ac                mov ecx, 0xac1ca9e0\nRVA 0x29ca | file 0x1dca | ff d0                         call rax\nRVA 0x29cc | file 0x1dcc | 48 89 05 55 ba 00 00          mov qword ptr [rip + 0xba55], rax\nRVA 0x29d3 | file 0x1dd3 | 48 8b d8                      mov rbx, rax\nRVA 0x29d6 | file 0x1dd6 | 48 85 c0                      test rax, rax\nRVA 0x29d9 | file 0x1dd9 | 75 07                         jne 0x29e2\nRVA 0x29db | file 0x1ddb | b8 fd ff ff ff                mov eax, 0xfffffffd\nRVA 0x29e0 | file 0x1de0 | eb 48                         jmp 0x2a2a\nRVA 0x29e2 | file 0x1de2 | 48 8b 05 af 87 00 00          mov rax, qword ptr [rip + 0x87af]\nRVA 0x29e9 | file 0x1de9 | 48 c7 44 24 40 00 00 00 00    mov qword ptr [rsp + 0x40], 0\nRVA 0x29f2 | file 0x1df2 | 48 85 c0                      test rax, rax\nRVA 0x29f5 | file 0x1df5 | 74 0c                         je 0x2a03\nRVA 0x29f7 | file 0x1df7 | 48 8d 54 24 40                lea rdx, [rsp + 0x40]\nRVA 0x29fc | file 0x1dfc | b9 e0 a9 1c ac                mov ecx, 0xac1ca9e0\nRVA 0x2a01 | file 0x1e01 | ff d0                         call rax\nRVA 0x2a03 | file 0x1e03 | 48 8b d7                      mov rdx, rdi\nRVA 0x2a06 | file 0x1e06 | 48 8b ce                      mov rcx, rsi\nRVA 0x2a09 | file 0x1e09 | ff d3                         call rbx\nRVA 0x2a0b | file 0x1e0b | 8b d8                         mov ebx, eax\nRVA 0x2a0d | file 0x1e0d | 48 8b 05 8c 87 00 00          mov rax, qword ptr [rip + 0x878c]\nRVA 0x2a14 | file 0x1e14 | 48 85 c0                      test rax, rax\nRVA 0x2a17 | file 0x1e17 | 74 0f                         je 0x2a28\nRVA 0x2a19 | file 0x1e19 | 48 8b 54 24 40                mov rdx, qword ptr [rsp + 0x40]\nRVA 0x2a1e | file 0x1e1e | 44 8b c3                      mov r8d, ebx\nRVA 0x2a21 | file 0x1e21 | b9 e0 a9 1c ac                mov ecx, 0xac1ca9e0\nRVA 0x2a26 | file 0x1e26 | ff d0                         call rax\nRVA 0x2a28 | file 0x1e28 | 8b c3                         mov eax, ebx\nRVA 0x2a2a | file 0x1e2a | 48 8b 5c 24 30                mov rbx, qword ptr [rsp + 0x30]\nRVA 0x2a2f | file 0x1e2f | f0 ff 0d 2e 87 00 00          lock dec dword ptr [rip + 0x872e]\nRVA 0x2a36 | file 0x1e36 | 48 8b 74 24 38                mov rsi, qword ptr [rsp + 0x38]\nRVA 0x2a3b | file 0x1e3b | 48 83 c4 20                   add rsp, 0x20\nRVA 0x2a3f | file 0x1e3f | 5f                            pop rdi\nRVA 0x2a40 | file 0x1e40 | c3                            ret "
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/Plugins/x86_64/GfxPluginNVIDIAReflex.dll",
+        "sha256": "4fa395f4e0ed9af9354d43eed8e50d6aefb2a48df45a4c6b5749383f49e58764",
+        "offset": "0x1d80",
+        "detail": "193B，片段SHA256=13bc562cde612c4ec9ec79abd4d7052702f7465e4d53347896b670881132c274；来源report-evidence.json",
+        "rva": "0x2980"
+      }
+    ],
+    "unknowns": [
+      "驱动内部执行与当前会话是否经过该路径。"
+    ],
+    "researchNotes": [
+      "沿用上轮已固定的静态证据；没有执行或加载DLL。"
+    ],
+    "sources": [
+      {
+        "title": "原离线反汇编报告",
+        "url": "../reverse-engineering-report.html"
+      },
+      {
+        "title": "NVIDIA nvapi_interface.h",
+        "url": "https://github.com/NVIDIA/nvapi/blob/main/nvapi_interface.h"
+      },
+      {
+        "title": "NVIDIA NV_SET_SLEEP_MODE_PARAMS",
+        "url": "https://docs.nvidia.com/nvapi/struct___n_v___s_e_t___s_l_e_e_p___m_o_d_e___p_a_r_a_m_s.html"
+      }
+    ]
+  },
+  {
+    "id": "reflex-game-mode-gap",
+    "title": "reflexMode：游戏层到SDK的缺口",
+    "kind": "research-gap",
+    "module": "Reflex与渲染",
+    "status": "unknown",
+    "summary": "游戏JSON现值1已确认；Streamline v2.7.2公共枚举为0/1/2，不能据此证明游戏JSON完全同义。插件接受独立low/boost/interval/markers参数，上游转换尚未恢复。",
+    "code": [
+      {
+        "language": "json",
+        "label": "游戏配置原值",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"json_pointer\": \"/l22SystemQualitySetting/reflexMode\",\n  \"observed\": 1\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/QualitySettingsData.txt",
+        "sha256": "e7587f97945b41cb9a9f3236190eb89dafcfb615bbee747fea4a6cbd484f5650",
+        "offset": "0x391",
+        "detail": "键起始文件字节偏移"
+      }
+    ],
+    "relations": [
+      {
+        "label": "相关证据",
+        "target": "reflex-set-sleep-mode",
+        "note": "独立插件参数不包含游戏reflexMode枚举"
+      }
+    ],
+    "unknowns": [
+      "JSON读取方法、0/1/2分支、Streamline/旧插件的路由选择。",
+      "运行时覆盖与当前场景最终生效值。"
+    ],
+    "sources": [
+      {
+        "title": "Streamline v2.7.2 Reflex定义",
+        "url": "https://github.com/NVIDIA-RTX/Streamline/blob/v2.7.2/include/sl_reflex.h"
+      }
+    ]
+  }
+]

@@ -1,0 +1,267 @@
+"""Fork-aware projection of named, statically reviewed data effects.
+
+Copied fixed Phase24 engine SHA256 73586ab8e2ca6f038ebf2a507ec5719e17cb4f872aef1cc64dfae49869d0aa36; only the
+prepared-case input, unique conditional identity and R10 mode are extended.
+
+This dispatches project recipe contracts, not arbitrary native instructions.
+All addresses in the memory model are S-relative dictionary coordinates.
+"""
+from collections import Counter
+from copy import deepcopy
+from pathlib import Path
+import hashlib
+import json
+
+from core_static_probe import candidate_graph
+from pe_byte_map import map_rva
+from word_trace_memory import WordTraceMemory
+from stack_logic_model import term
+from flag_flow_model import scoped_binary,symbolic_shr64
+from geometry_probe import runtime_target
+from geometry_memory import frame_condition,copy_forward_256
+from branch_constraints import preferred_from_loaded,narrow_value
+from conditional_follow_model import external_snapshot
+
+ROOT=Path(__file__).resolve().parents[2]
+TOOLS=Path(__file__).parent
+
+
+def read(p):return json.loads(p.read_text(encoding='utf-8'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
+
+def inherited_definitions(parent):
+    """Carry conditional sources and logical flags even after byte splitting."""
+    result=deepcopy(parent.get('symbol_definitions',parent['initial'].get('symbol_definitions',{})))
+    def add(symbol,definition):
+        if symbol in result and result[symbol]!=definition:raise ValueError('Conflicting symbolic definition')
+        result[symbol]=deepcopy(definition)
+    for row in parent['steps']:
+        if row.get('conditional_external_read'):
+            record=row['conditional_external_read']
+            add(record['value']['symbol'],{'kind':'external_snapshot','record':record})
+        for e in row['effects']:
+            value=e['value']
+            if value.get('source') in ('pushfq_after_nor64','pushfq_after_nand64','pushfq_after_nand32') and 'result_term' in value:
+                add(value['symbol'],{'kind':'logical_flags','record':value})
+            elif value.get('source')=='pushfq_after_shr64' and row.get('data_projection'):
+                add(value['symbol'],{'kind':'shift_flags','record':value,'projection':row['data_projection']})
+            elif value.get('source')=='repair_pushfq_snapshot' and value.get('arithmetic_definition'):
+                add(value['symbol'],{'kind':'arithmetic_flags','record':value})
+    return result
+
+
+def zero_flag_predicate(value,definitions):
+    """Attach a proved meaning to a retained ZF extraction; keep the term."""
+    t=term(value)
+    if t.get('op')!='extract' or (t.get('lsb'),t.get('bits'))!=(6,1) or t['arg'].get('op')!='opaque':return None
+    definition=definitions.get(t['arg']['symbol'])
+    if not definition or definition.get('kind')!='logical_flags':return None
+    result=definition['record'].get('result_term')
+    if result is None:return None
+    return {'kind':'zero_test_u64','input_term':deepcopy(result),'value_domain':[0,1],
+            'flags_symbol':t['arg']['symbol'],'bit':6,'projection_term':deepcopy(t),
+            'basis':'ZF of the retained logical operation equals one iff its full64bit result is zero; source definition retained.'}
+
+
+def run_stage(stage,prior_name,out_name,recognize,specs,helper_names,max_steps,prepare_cases):
+    if not 1<=max_steps<=2048:raise ValueError('Per-case bound must be1..2048')
+    prior_dir=ROOT/'artifacts/game-research'/prior_name
+    out=ROOT/'artifacts/game-research'/out_name
+    (out/'cases').mkdir(parents=True,exist_ok=True);(out/'handlers').mkdir(exist_ok=True)
+    prior,validation=read(prior_dir/'summary.json'),read(prior_dir/'validation.json')
+    if not validation['passed']:raise ValueError('Prior validation not successful')
+    for path,expected in validation['outputs_sha256'].items():
+        if sha(ROOT/path)!=expected:raise ValueError('Frozen prior evidence changed: '+path)
+    for item in prior['helper_hashes']+prior['dependencies']+validation['independent_helpers']:
+        if sha(ROOT/item['path'])!=item['sha256']:raise ValueError('Frozen helper changed: '+item['path'])
+    source=Path(prior['source']['path'])
+    if sha(source)!=prior['source']['sha256']:raise ValueError('Original DLL changed')
+    raw=source.read_bytes()
+    pe_path=ROOT/'artifacts/game-research/core-static/GameAssembly.dll.json'
+    pe=read(pe_path)['layout']
+    cases,handlers=[],{}
+    for seed in prepare_cases(prior,raw,pe,out):
+        meta={'path':seed['parent_file'],'sha256':seed['parent_sha256']}
+        parent=read(ROOT/meta['path'])
+        bv,residue,mode=parent['boolean_value'],parent['S_mod16'],seed['mode']
+        if mode not in ('rdi_reverse','forward','r10_forward'):raise ValueError('Unreviewed register layout')
+        state=deepcopy(seed['state'])
+        memory=WordTraceMemory.from_dump('saved_stack_base',seed['memory'])
+        definitions=deepcopy(seed['symbol_definitions'])
+        initial={'parent_file':meta['path'],'parent_sha256':meta['sha256'],'mode':mode,'state':deepcopy(state),
+                 'memory':deepcopy(memory.dump()),'symbol_definitions':deepcopy(definitions),
+                 'source_switch':deepcopy(seed['source_switch']),'condition':deepcopy(seed['condition']),'refinement_audit':deepcopy(seed['refinement_audit'])}
+        steps,external,seen=[],[],set()
+        for j in range(max_steps):
+            identity=json.dumps([state,memory.dump()],sort_keys=True)
+            if identity in seen:frontier={'reason':'repeated_projected_state','state':state};break
+            seen.add(identity)
+            target=int(state['handler_rva'],16);root_key=mode,target
+            if root_key not in handlers:
+                graph=candidate_graph(raw,pe,[target],{},48,3072)
+                proof=recognize(graph,mode)
+                path=out/'handlers'/f'{mode}-{target:x}.json'
+                report={'source':prior['source'],'mode':mode,'root_rva':hex(target),'graph':graph,'recognition':proof}
+                save(path,report);handlers[root_key]=path,report
+            path,report=handlers[root_key];proof=report['recognition']
+            if not proof['supported']:
+                frontier={'reason':'no_reviewed_stage_recipe','state':state,'handler_file':str(path.relative_to(ROOT)),'recognition':proof};break
+            kind=proof['recipe']
+            if kind not in specs:raise ValueError('Reviewed recipe lacks a named effect contract')
+            spec=specs[kind];op=spec['operation'];width=spec['operand_bytes'];value_size=spec.get('value_bytes',8)
+            cursor,saved,F=int(state['source_cursor_rva'],16),state['saved_cursor_offset_from_S'],state['frame_offset_from_S']
+            positions=(([(cursor-width,width)] if width else [])+[(cursor-width-4,4)]) if mode=='rdi_reverse' else (([(cursor,width)] if width else [])+[(cursor+width,4)])
+            reads=[];unavailable=None
+            for rva,size in positions:
+                mapping=map_rva(pe,rva,size)
+                if not mapping['file_backed']:
+                    unavailable={'rva':hex(rva),'bytes':size,'mapping':mapping};break
+                at=mapping['file_offset']
+                reads.append({'rva':hex(rva),'file_offset':hex(at),'bytes':size,'raw_hex':raw[at:at+size].hex()})
+            if unavailable:
+                frontier={'reason':'encoded_source_unavailable','state':state,'handler_file':str(path.relative_to(ROOT)),'unavailable_read':unavailable};break
+            key=int(state['rolling_key_hex'],16);word=int.from_bytes(bytes.fromhex(reads[-1]['raw_hex']),'little')
+            operand=int.from_bytes(bytes.fromhex(reads[0]['raw_hex']),'little') if width else None
+            result=spec['decode'](key,operand,word,target) if width else spec['decode'](key,word,target)
+            push_size=value_size if op=='constant' else 8
+            if op=='cursor_reset':
+                reset_pointer=memory.get(saved)
+                reset_address=term(reset_pointer) if reset_pointer else None
+                if not reset_address or reset_address.get('op')!='address' or reset_address.get('base')!='saved_stack_base':
+                    frontier={'reason':'reset_address_not_proved','state':state,'handler_file':str(path.relative_to(ROOT)),'pointer_value':reset_pointer};break
+                proposed_saved=reset_address['offset_bytes']
+            else:proposed_saved=saved+spec['saved_adjust_bytes'] if op=='shr64_bytecount' else saved-push_size
+            condition=frame_condition(proposed_saved,F,residue) if proof['conditional_candidates'] else None
+            can_repair=spec.get('allows_literal_repair') and proof.get('repair_profile',{}).get('supported')
+            if condition and not condition['JA_taken'] and not can_repair:
+                frontier={'reason':'stage_frame_repair_not_reviewed','state':state,'handler_file':str(path.relative_to(ROOT)),
+                          'uncommitted_candidate':{'source_reads':reads,'result':result,'condition':condition}};break
+            value_reads=[];opaque=None;projection=None;predicate=None;repair=None;copy_event=None;new_frame=F
+            if op=='constant':
+                n=int(result['decoded_value_hex'],16) if value_size==8 else result['decoded_value_u16']
+                value={'symbol':hex(n),'value_u64_hex':hex(n),'source':'decoded_file_literal','stored_width_bits':value_size*8}
+                new=saved-value_size;stores=[(new,value_size,value,'constant_push')]
+            elif op=='cursor_reset':
+                value_reads=[{'offset_from_S':saved,'bytes':8,'value':deepcopy(reset_pointer),'purpose':'cursor_reset_pointer'}]
+                new=proposed_saved;stores=[]
+            elif op=='cursor':
+                value={'symbol':f'S{saved:+#x}','source':'symbolic_stack_address','base':'saved_stack_base','offset_bytes':saved}
+                new=saved-8;stores=[(new,8,value,'saved_cursor_push')]
+            elif op in ('add','nor','nand'):
+                left,right=memory.get(saved),memory.get(saved+8)
+                if left is None or right is None:
+                    frontier={'reason':'binary_saved_bytes_unknown','state':state,'handler_file':str(path.relative_to(ROOT))};break
+                label=f'{stage}_{seed["id"]}_step{j}'
+                operation={'add':'stack_add64_flags_v1','nor':'stack_nor64_flags_v1','nand':'stack_nand64_flags_v1'}[op]
+                value,flags=scoped_binary(operation,left,right,label)
+                for v in (value,flags):v['symbol']=v['symbol'].replace(f'phase19_step{label}',label)
+                value_reads=[{'offset_from_S':saved,'bytes':8,'value':deepcopy(left),'purpose':'binary_left'},
+                             {'offset_from_S':saved+8,'bytes':8,'value':deepcopy(right),'purpose':'binary_right'}]
+                new=saved;stores=[(saved+8,8,value,op+'64_result'),(saved,8,flags,op+'64_flags')]
+                if op in ('nor','nand') and 'result_term' in flags:definitions[flags['symbol']]={'kind':'logical_flags','record':deepcopy(flags)}
+            elif op=='shr64_bytecount':
+                value,count_value=memory.get(saved),memory.get(saved+8,1)
+                if value is None or count_value is None or term(count_value).get('op')!='const':
+                    frontier={'reason':'shift_source_or_count_not_known','state':state,'handler_file':str(path.relative_to(ROOT)),'count_value':count_value};break
+                count=int(term(count_value)['hex'],16)
+                if count&63==0:
+                    frontier={'reason':'zero_shift_flags_not_reviewed','state':state,'handler_file':str(path.relative_to(ROOT)),'raw_count_byte':count};break
+                label=f'{stage}_{seed["id"]}_step{j}'
+                shifted,flags,projection=symbolic_shr64(value,count,label)
+                for v in (shifted,flags):v['symbol']=v['symbol'].replace(f'phase19_step{label}',label)
+                predicate=zero_flag_predicate(shifted,definitions)
+                definitions[flags['symbol']]={'kind':'shift_flags','record':deepcopy(flags),'projection':deepcopy(projection)}
+                value_reads=[{'offset_from_S':saved,'bytes':8,'value':deepcopy(value),'purpose':'shift_value'},
+                             {'offset_from_S':saved+8,'bytes':1,'value':deepcopy(count_value),'purpose':'shift_count_byte'}]
+                new=proposed_saved;stores=[(new+8,8,shifted,'shr64_result'),(new,8,flags,'shr64_flags')]
+            elif op in ('external_read','saved_read'):
+                pointer=memory.get(saved)
+                if pointer is None:
+                    frontier={'reason':'indirect_pointer_bytes_unknown','state':state,'handler_file':str(path.relative_to(ROOT))};break
+                if op=='saved_read':
+                    address=term(pointer)
+                    if address.get('op')!='address' or address.get('base')!='saved_stack_base':
+                        frontier={'reason':'saved_indirect_address_not_proved','state':state,'handler_file':str(path.relative_to(ROOT)),'address_value':pointer};break
+                    at=address['offset_bytes'];value=memory.get(at)
+                    if value is None:
+                        frontier={'reason':'saved_indirect_bytes_unknown','state':state,'handler_file':str(path.relative_to(ROOT)),'source_offset_from_S':at};break
+                    value_reads=[{'offset_from_S':saved,'bytes':8,'value':deepcopy(pointer),'purpose':'indirect_address'},
+                                 {'offset_from_S':at,'bytes':8,'value':deepcopy(value),'purpose':'saved_indirect_value'}]
+                else:
+                    try:
+                        preferred=preferred_from_loaded(pointer);data_rva=preferred-int(pe['image_base'],16)
+                        mapping=map_rva(pe,data_rva,8)
+                    except (ValueError,TypeError):
+                        frontier={'reason':'indirect_address_provenance_unknown','state':state,'handler_file':str(path.relative_to(ROOT)),'address_value':pointer};break
+                    if mapping['file_backed'] or mapping.get('reason')!='virtual_only_no_raw_bytes':
+                        frontier={'reason':'indirect_domain_not_reviewed','state':state,'handler_file':str(path.relative_to(ROOT)),'mapping':mapping};break
+                    label=f'{stage}_{seed["id"]}_step{j}'
+                    value=external_snapshot(label,pointer,proof['checkpoints']['indirect_load']['instruction']['rva'])
+                    opaque={'id':label,'value':value,'address_source_offset_from_S':saved,'preferred_va':hex(preferred),'rva':hex(data_rva),
+                            'bytes':8,'mapping':mapping,'actual_data_read':False,'assumption':'Normal completion; arbitrary fresh value per read; image and stack storage separate.'}
+                    value_reads=[{'offset_from_S':saved,'bytes':8,'value':deepcopy(pointer),'purpose':'indirect_address'}]
+                    definitions[value['symbol']]={'kind':'external_snapshot','record':deepcopy(opaque)}
+                new=saved;stores=[(saved,8,value,'conditional_indirect_qword' if opaque else 'saved_indirect_qword')]
+            elif op in ('transport','frame'):
+                at=F+result['frame_offset_bytes'] if op=='frame' else saved;value=memory.get(at)
+                if value is None:
+                    frontier={'reason':'saved_or_frame_bytes_unknown','state':state,'handler_file':str(path.relative_to(ROOT)),'source_offset_from_S':at};break
+                value_reads=[{'offset_from_S':at,'bytes':8,'value':deepcopy(value),'purpose':'frame_value' if op=='frame' else 'saved_value'}]
+                new=saved-8 if op=='frame' else saved+8
+                stores=[(new if op=='frame' else F+result['frame_offset_bytes'],8,value,'frame_qword_push' if op=='frame' else 'qword_frame_transport')]
+            else:raise ValueError('Unreviewed named operation '+op)
+            is_ret=proof['dispatch_form'].endswith('_ret')
+            residual=narrow_value(runtime_target(int(result['next_target_rva'],16)),bv) if is_ret else {'symbol':result['rolling_key_hex'],'value_u64_hex':result['rolling_key_hex'],'source':'key_save_residual'}
+            residual_store=(F-8,8,residual,'native_dispatch_residual' if is_ret else 'native_key_residual')
+            stores.append(residual_store)
+            if condition and not condition['JA_taken']:
+                new_frame=condition['new_frame_offset_from_S']
+                label=f'{stage}_{seed["id"]}_step{j}'
+                flags_name=f'repair_flags_snapshot({label})'
+                flags={'symbol':flags_name,'term':{'op':'opaque','symbol':flags_name},'source':'repair_pushfq_snapshot',
+                       'arithmetic_definition':{'operation':'sub64','left_term':{'op':'address','base':'saved_stack_base','offset_bytes':new_frame+256},
+                           'right_term':{'op':'const','hex':'0x100'},'result_term':{'op':'address','base':'saved_stack_base','offset_bytes':new_frame},
+                           'instruction_rva':proof['repair_profile']['flags_arithmetic_instruction_rva']},
+                       'known_arithmetic_bits':{},'limits':'Saved arithmetic flags constrained by the original SUB; other RFLAGS bits remain unknown.'}
+                source_cursor=cursor-width-4
+                source_value=narrow_value(runtime_target(source_cursor),bv);source_value['source']='repair_saved_source_cursor'
+                stores.extend([(new_frame-8,8,source_value,'repair_source_save'),(new_frame-16,8,flags,'repair_flags_save')])
+                definitions[flags_name]={'kind':'arithmetic_flags','record':deepcopy(flags)}
+                repair={'profile':proof['repair_profile'],'old_frame_offset_from_S':F,'new_frame_offset_from_S':new_frame,
+                        'saved_source_cursor_rva':hex(source_cursor),'copy_bytes':256,
+                        'limits':'Only byte-copy effects and saved slots/role contract are projected, not a complete CPU snapshot.'}
+            effects=[]
+            for at,size,value,purpose in stores:
+                before=memory.get(at,size);memory.store(at,size,value)
+                effects.append({'offset_from_S':at,'bytes':size,'value':deepcopy(value),'overwritten':deepcopy(before),'purpose':purpose})
+            if repair:copy_event=copy_forward_256(memory,F,new_frame)
+            next_state={'handler_rva':result['next_target_rva'],'source_cursor_rva':hex(cursor+(-width-4 if mode=='rdi_reverse' else width+4)),
+                        'rolling_key_hex':result['rolling_key_hex'],'saved_cursor_offset_from_S':new,'frame_offset_from_S':new_frame}
+            steps.append({'step':j,'recipe':kind,'named_operation':op,'operand_bytes':width,'value_bytes':value_size,'input_state':state,
+                          'handler_file':str(path.relative_to(ROOT)),'handler_sha256':sha(path),'source_reads':reads,'value_reads':value_reads,
+                          'conditional_external_read':opaque,'branch_condition':condition,'result':result,'effects':effects,'output_state':next_state})
+            steps[-1].update(data_projection=projection,derived_predicate=predicate,frame_repair=repair,memory_copy=copy_event)
+            if opaque:external.append(opaque['id'])
+            state=next_state
+        else:frontier={'reason':'projection_step_bound','state':state}
+        case={'id':seed['id'],'condition':seed['condition'],'boolean_value':bv,'S_mod16':residue,'mode':mode,'constraints':parent['constraints'],'initial':initial,'steps':steps,
+              'conditional_external_reads':external,'symbol_definitions':definitions,'final_memory':memory.dump(),'frontier':frontier}
+        path=out/'cases'/f"{seed['id']}.json";save(path,case)
+        cases.append({'id':seed['id'],'condition':seed['condition'],'boolean_value':bv,'S_mod16':residue,'mode':mode,'path':str(path.relative_to(ROOT)),'sha256':sha(path),
+                      'projected_steps':len(steps),'conditional_external_reads':len(external),'frontier':frontier})
+    helpers={item['path']:item for item in prior['helper_hashes']}
+    for name in helper_names:
+        p=TOOLS/name;path=str(p.relative_to(ROOT));helpers[path]={'path':path,'sha256':sha(p)}
+    summary={'source':prior['source'],'stage':stage,'cases':cases,'max_steps_per_case':max_steps,
+             'total_conditional_step_instances':sum(c['projected_steps'] for c in cases),'different_reached_layout_roots':len(handlers),
+             'different_native_instruction_addresses':len({r['rva'] for _,h in handlers.values() for b in h['graph']['blocks'] for r in b['instructions']}),
+             'conditional_external_read_instances':sum(c['conditional_external_reads'] for c in cases),'helper_hashes':list(helpers.values()),
+             'dependencies':[{'path':str(p.relative_to(ROOT)),'sha256':sha(p)} for p in (prior_dir/'summary.json',prior_dir/'validation.json',pe_path)],
+             'limits':['Named fixed-rule/data-effect projections only, not a general native interpreter. No DLL execution or process/host memory access.',
+                       'Inherited unknown reads/logical flag definitions persist across mixed-width stores; synthetic values are not acquired game data.',
+                       'Normal completion, unchanged source bytes, flat64/no address wrap and separate image/stack domains remain conditions.']}
+    save(out/'summary.json',summary)
+    print(json.dumps({'cases':len(cases),'step_counts':dict(Counter(c['mode']+':'+str(c['projected_steps']) for c in cases)),
+                      'frontiers':dict(Counter(c['frontier']['reason'] for c in cases)),'roots':len(handlers),'new_external_instances':summary['conditional_external_read_instances']},ensure_ascii=False))

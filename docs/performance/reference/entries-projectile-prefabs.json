@@ -1,0 +1,432 @@
+[
+  {
+    "module": "投射物与消费者定位",
+    "sources": [
+      {
+        "title": "投射物与命中消费者研究报告",
+        "url": "../projectile-prefabs.md"
+      }
+    ],
+    "id": "projectile-coverage",
+    "title": "381个投射物预制体补齐：固定碰撞归档对象集合闭合",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "读取381个显式目标包9,592,832字节，逐块解出14,833,014字节（381个CAB及3个resS）；381个Cell新增816个碰撞引用。两批共8641个不同prefabName与固定归档名称集合严格相等，共25996个碰撞组件；不外推为全游戏全部碰撞体或完整代码恢复。",
+    "code": [
+      {
+        "language": "json",
+        "label": "固定归档、实际对象与具名形状的准确范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"analyzer_sha256\": \"d92ec0a092300cd1538cab896abdfaa4fa38c8f69da75307c0aa35cf86b151c3\",\n  \"archive_sha256\": \"5ab4266a79526780bb32d535d416a3bbbf458798882f08e88fc23f39e9af012e\",\n  \"archive_configs\": 8641,\n  \"native_cells\": 8641,\n  \"fx_cells\": 8260,\n  \"projectile_cells\": 381,\n  \"collider_references\": 25996,\n  \"shape_counts\": {\n    \"CapsuleCollider\": 25524,\n    \"SphereCollider\": 472\n  },\n  \"set_equality\": true,\n  \"field_counts\": {\n    \"f3_matches_crc32_f2_low32\": 8641,\n    \"f4_hit_group_name_match\": 8641,\n    \"f5_empty\": 8636,\n    \"f5_nonempty\": 5,\n    \"f5_nonempty_hit_group_match\": 5,\n    \"sweep_present_but_f5_empty\": 1\n  },\n  \"limits\": \"The exact saved archive is covered; not every hitbox in the game. Field equality is not a recovered reader or activation algorithm.\"\n}"
+      },
+      {
+        "language": "json",
+        "label": "新增目标包和根脚本范围",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"source_bundles\": 381,\n  \"source_bytes\": 9592832,\n  \"root_component_classes\": {\n    \"WeaponTag\": 380,\n    \"PlayerColliderCell\": 381,\n    \"ActorWeaponVisualCell\": 380,\n    \"RangeAttackAgent\": 380,\n    \"ParticleRibbon\": 7,\n    \"RandomMaterialVisual\": 2,\n    \"ChainAgent\": 1,\n    \"ActorEnvironmentColliderCell\": 1\n  },\n  \"zero_parse_errors\": true\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/projectile-prefabs/summary.json",
+        "sha256": "ea57e6089d55bba9b3c644680c6d2c8aaece6e72b3bd3fa698a73a2feea06df5",
+        "detail": "381个源包/CAB的完整SHA256及对象读取范围。"
+      },
+      {
+        "path": "artifacts/game-research/projectile-prefabs/coverage.json",
+        "sha256": "3d104d13255a83a885bc99a58f76ca7ce92c8080907656a42194cff7bbe9daff",
+        "detail": "两批实际Cell与固定8641条归档配置集合严格相等；不是全游戏碰撞体清单。"
+      },
+      {
+        "path": "artifacts/game-research/projectile-prefabs/validation.json",
+        "sha256": "6691fefc9c54eb0ec7e4a13f4b02ecfdbd0777a99ed9ba24ec57456b83e3aa06",
+        "detail": "集中复读源指纹、schema、4个独立对象样本与阴性定位范围。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\3\\535f9a0c927edee9",
+        "sha256": "c167ae4b0fa689ed5ff2c69407c68c19c9898fa48675fd42c51b73065578c2ce",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\535f9a0c927edee9\\CAB-7961987e6b672f9ddb39d2eee1353eca",
+        "sha256": "a561f4109397ac8f221b5629abd657ee0b4904f0c822c25673497de17897acf3",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\2\\4\\2400607b5f11f6c8",
+        "sha256": "7dc0d8a5578fda03c55ece27918ad46213782ebb7db66eebbd96acb504136dc8",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\2400607b5f11f6c8\\CAB-8b84a70a5a3698e9f51b0c84a93c5891",
+        "sha256": "d181c2feb19d94eece854df3c49b994f29eed7e06c7138e5fb39bd7ccddc80a5",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\7\\a\\7a3b55a9954fcf33",
+        "sha256": "0b44eabe35898b82e479a7583b73825956c1836a27f7bf04b45a71800ba12e7c",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\7a3b55a9954fcf33\\CAB-d8fefd8d8d464029b1c68d21935b0fb2",
+        "sha256": "8cb88d6d1b84906169ec11ef0e13c973f6eae00080e821fcb53186c0c5f144fc",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "前阶段FX对象",
+        "target": "collider-prefab-scope"
+      },
+      {
+        "label": "新增几何复核",
+        "target": "projectile-geometry-extension"
+      },
+      {
+        "label": "实际脚本类型",
+        "target": "projectile-agent-types"
+      }
+    ],
+    "unknowns": [
+      "路径中大小写不同的弩箭候选，已由真实Cell.prefabName与归档名字节一致确认；不是只凭casefold作最终认定。",
+      "8641只覆盖这一份已保存碰撞归档；角色身体、环境或其他生成资源不自动包含在此计数。",
+      "命中归档名字、碰撞对象和业务函数属于不同证据层，集合闭合没有恢复启用/失效代码。"
+    ]
+  },
+  {
+    "module": "投射物与消费者定位",
+    "sources": [
+      {
+        "title": "投射物与命中消费者研究报告",
+        "url": "../projectile-prefabs.md"
+      }
+    ],
+    "id": "projectile-agent-types",
+    "title": "RangeAttackAgent / ChainAgent：真实字段与对象引用",
+    "kind": "type_reference",
+    "status": "observed",
+    "signature": "RangeAttackAgent / ChainAgent / ActorEnvironmentColliderCell — Assembly-CSharp.dll的MonoScript类型；方法体与方法签名未知",
+    "summary": "380个投射物根含RangeAttackAgent，另1个链箭根含ChainAgent及ActorEnvironmentColliderCell。实际字段提供绳索、表现和碰撞引用；380个RangeAttackAgent的animDatas与rangeAgentFxGroups均为空。没有将类名当作射击、反弹或命中执行函数。",
+    "code": [
+      {
+        "language": "text",
+        "label": "RangeAttackAgent真实内嵌类型树；不是完整C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    RangeStatusAnimData animDatas // ByteSize{-1}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      Array Array // ByteSize{-1}, Index{13},                 Version{1}, TypeFlags{1}, MetaFlag{32768}\n        int size // ByteSize{4}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        RangeStatusAnimData data // ByteSize{-1}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n          int status // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          string animName // ByteSize{-1}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n            Array Array // ByteSize{-1}, Index{18},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n              int size // ByteSize{4}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n              char data // ByteSize{1}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    UInt8 EnableRopeEffect // ByteSize{1}, Index{21},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    string RopeEffectPath // ByteSize{-1}, Index{22},                 Version{1}, TypeFlags{0}, MetaFlag{32769}\n      Array Array // ByteSize{-1}, Index{23},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n        int size // ByteSize{4}, Index{24},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        char data // ByteSize{1}, Index{25},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    PPtr<$Transform> RopeLinkNode // ByteSize{C}, Index{26},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{27},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{28},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string ropeAttachActorNode // ByteSize{-1}, Index{29},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n      Array Array // ByteSize{-1}, Index{30},                 Version{1}, TypeFlags{1}, MetaFlag{16385}\n        int size // ByteSize{4}, Index{31},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        char data // ByteSize{1}, Index{32},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n    PPtr<$Transform> AttachTransform // ByteSize{C}, Index{33},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{34},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{35},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    vector rangeAgentFxGroups // ByteSize{-1}, Index{36},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      Array Array // ByteSize{-1}, Index{37},                 Version{1}, TypeFlags{1}, MetaFlag{0}\n        int size // ByteSize{4}, Index{38},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        PPtr<$RangeAgentFxGroup> data // ByteSize{C}, Index{39},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          int m_FileID // ByteSize{4}, Index{40},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          SInt64 m_PathID // ByteSize{8}, Index{41},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}"
+      },
+      {
+        "language": "text",
+        "label": "ChainAgent真实内嵌类型树；不是完整C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    PPtr<$GameObject> meshNode // ByteSize{C}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    UInt8 HasShootInAnim // ByteSize{1}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{16640}\n    int ChainEffectId // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    float ShootInDistance // ByteSize{4}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n    PPtr<$Transform> FastTransform // ByteSize{C}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{19},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{20},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    int HitDataLayer // ByteSize{4}, Index{21},                 Version{1}, TypeFlags{0}, MetaFlag{0}"
+      },
+      {
+        "language": "text",
+        "label": "ActorEnvironmentColliderCell真实内嵌类型树；不是完整C#源码",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    SInt16 partValue // ByteSize{2}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{16385}\n    vector colliders // ByteSize{-1}, Index{13},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      Array Array // ByteSize{-1}, Index{14},                 Version{1}, TypeFlags{1}, MetaFlag{0}\n        int size // ByteSize{4}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n        PPtr<$Collider> data // ByteSize{C}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n          int m_FileID // ByteSize{4}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          SInt64 m_PathID // ByteSize{8}, Index{18},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}"
+      },
+      {
+        "language": "json",
+        "label": "链箭与狙击弹原对象字段、pathID、CAB偏移及对象hash",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"chain_arrow_base\",\n    \"components\": [\n      {\n        \"class\": \"ChainAgent\",\n        \"script\": {\n          \"m_Name\": \"ChainAgent\",\n          \"m_ExecutionOrder\": 0,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 51,\n            \"bytes[1]\": 95,\n            \"bytes[2]\": 59,\n            \"bytes[3]\": 173,\n            \"bytes[4]\": 203,\n            \"bytes[5]\": 210,\n            \"bytes[6]\": 126,\n            \"bytes[7]\": 148,\n            \"bytes[8]\": 249,\n            \"bytes[9]\": 81,\n            \"bytes[10]\": 69,\n            \"bytes[11]\": 174,\n            \"bytes[12]\": 235,\n            \"bytes[13]\": 210,\n            \"bytes[14]\": 44,\n            \"bytes[15]\": 57\n          },\n          \"m_ClassName\": \"ChainAgent\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"1342136322918932343\",\n        \"cab_offset\": 14928,\n        \"bytes\": 72,\n        \"sha256\": \"8c61dba902115ebf7506bbcf82ab978110034c996a19a8cd77af44822bae1e3a\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2552617213397535555\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 4408243790088986397\n          },\n          \"m_Name\": \"\",\n          \"meshNode\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"HasShootInAnim\": 0,\n          \"ChainEffectId\": 0,\n          \"ShootInDistance\": 0.05000000074505806,\n          \"FastTransform\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"HitDataLayer\": 0\n        }\n      },\n      {\n        \"class\": \"ActorEnvironmentColliderCell\",\n        \"script\": {\n          \"m_Name\": \"ActorEnvironmentColliderCell\",\n          \"m_ExecutionOrder\": -100,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 87,\n            \"bytes[1]\": 224,\n            \"bytes[2]\": 140,\n            \"bytes[3]\": 165,\n            \"bytes[4]\": 123,\n            \"bytes[5]\": 20,\n            \"bytes[6]\": 54,\n            \"bytes[7]\": 183,\n            \"bytes[8]\": 134,\n            \"bytes[9]\": 96,\n            \"bytes[10]\": 102,\n            \"bytes[11]\": 243,\n            \"bytes[12]\": 153,\n            \"bytes[13]\": 28,\n            \"bytes[14]\": 76,\n            \"bytes[15]\": 192\n          },\n          \"m_ClassName\": \"ActorEnvironmentColliderCell\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"-6454551437137850401\",\n        \"cab_offset\": 14528,\n        \"bytes\": 88,\n        \"sha256\": \"e3a2f48473e0cdd69a371bf7b510f2208c2249e20bff5866ee638226d881f109\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2552617213397535555\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 3782676938901371896\n          },\n          \"m_Name\": \"\",\n          \"partValue\": 9,\n          \"colliders\": [\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": -7918394340162417958\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 3303172868048367565\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2603018615921691786\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2246118524706540349\n            }\n          ]\n        }\n      }\n    ]\n  },\n  {\n    \"name\": \"device_sniper_bullet_01\",\n    \"components\": [\n      {\n        \"class\": \"RangeAttackAgent\",\n        \"script\": {\n          \"m_Name\": \"RangeAttackAgent\",\n          \"m_ExecutionOrder\": 0,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 118,\n            \"bytes[1]\": 247,\n            \"bytes[2]\": 77,\n            \"bytes[3]\": 124,\n            \"bytes[4]\": 143,\n            \"bytes[5]\": 2,\n            \"bytes[6]\": 126,\n            \"bytes[7]\": 131,\n            \"bytes[8]\": 116,\n            \"bytes[9]\": 1,\n            \"bytes[10]\": 211,\n            \"bytes[11]\": 20,\n            \"bytes[12]\": 75,\n            \"bytes[13]\": 89,\n            \"bytes[14]\": 222,\n            \"bytes[15]\": 247\n          },\n          \"m_ClassName\": \"RangeAttackAgent\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"2666635587317504091\",\n        \"cab_offset\": 26864,\n        \"bytes\": 76,\n        \"sha256\": \"4ee854d2399584d5451f24d681e92c3e6ab01c33d271276e7fe001667807f021\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": -699691056997865984\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 8921367069959476545\n          },\n          \"m_Name\": \"\",\n          \"animDatas\": [],\n          \"EnableRopeEffect\": 0,\n          \"RopeEffectPath\": \"\",\n          \"RopeLinkNode\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"ropeAttachActorNode\": \"\",\n          \"AttachTransform\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"rangeAgentFxGroups\": []\n        }\n      }\n    ]\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/projectile-prefabs/summary.json",
+        "sha256": "ea57e6089d55bba9b3c644680c6d2c8aaece6e72b3bd3fa698a73a2feea06df5",
+        "detail": "381个源包/CAB的完整SHA256及对象读取范围。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\3\\535f9a0c927edee9",
+        "sha256": "c167ae4b0fa689ed5ff2c69407c68c19c9898fa48675fd42c51b73065578c2ce",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\535f9a0c927edee9\\CAB-7961987e6b672f9ddb39d2eee1353eca",
+        "sha256": "a561f4109397ac8f221b5629abd657ee0b4904f0c822c25673497de17897acf3",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\2\\4\\2400607b5f11f6c8",
+        "sha256": "7dc0d8a5578fda03c55ece27918ad46213782ebb7db66eebbd96acb504136dc8",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\2400607b5f11f6c8\\CAB-8b84a70a5a3698e9f51b0c84a93c5891",
+        "sha256": "d181c2feb19d94eece854df3c49b994f29eed7e06c7138e5fb39bd7ccddc80a5",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "实际Cell字段",
+        "target": "collider-cell-schema"
+      },
+      {
+        "label": "Sweep对象",
+        "target": "projectile-sweep-gap"
+      },
+      {
+        "label": "消费者查找范围",
+        "target": "hitgroup-consumer-search"
+      }
+    ],
+    "unknowns": [
+      "ChainAgent.ShootInDistance=0.05000000074505806是具名序列化值，单位和运行时用途未取得；不能称为50毫秒。",
+      "HitDataLayer=0、partValue=9没有取得枚举定义，不能直接映射攻击、无敌或振刀层。",
+      "Root上的ActorWeaponVisualCell与RangeAttackAgent不是已恢复的完整类声明、继承关系或方法集。"
+    ]
+  },
+  {
+    "module": "投射物与消费者定位",
+    "sources": [
+      {
+        "title": "投射物与命中消费者研究报告",
+        "url": "../projectile-prefabs.md"
+      }
+    ],
+    "id": "projectile-geometry-extension",
+    "title": "新增816组几何对应与5条额外命中名",
+    "kind": "field_map",
+    "status": "inferred",
+    "summary": "新增813个CapsuleCollider与3个SphereCollider，中心、半径、局部位置、层位掩码、对象名和子对象标记在归档中全部对应；胶囊高度/方向全量相等。固定归档f5有5个非空命中名且全部存在于HitGroup名表；仍未取得生成Reader字段定义。",
+    "code": [
+      {
+        "language": "json",
+        "label": "新增816组字段逐位/值比较；未将默认常量等同业务定义",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"collider.m_Center.x\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"collider.m_Center.y\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"collider.m_Center.z\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"collider.m_Radius\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"collider.m_Height\": {\n    \"float_value_equal\": 813,\n    \"equal_bits_or_value\": 813\n  },\n  \"collider.m_Direction\": {\n    \"equal_bits_or_value\": 813\n  },\n  \"collider.layer_mask_candidate\": {\n    \"equal_bits_or_value\": 816\n  },\n  \"collider.game_object_name\": {\n    \"equal_bits_or_value\": 816\n  },\n  \"candidate.collider.different_game_object_to_f11\": {\n    \"equal_bits_or_value\": 816\n  },\n  \"transform.m_LocalPosition.x\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"transform.m_LocalPosition.y\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  },\n  \"transform.m_LocalPosition.z\": {\n    \"float_value_equal\": 816,\n    \"equal_bits_or_value\": 816\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "新增实际形状编号核对",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"native_class\": \"CapsuleCollider\",\n    \"wire_value\": 0,\n    \"count\": 813\n  },\n  {\n    \"native_class\": \"SphereCollider\",\n    \"wire_value\": 1,\n    \"count\": 3\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "f5非空的5个真实字符串与HitGroup载荷偏移；它们不是Cell.HitEventID",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"fxattack_male_ka_attack_heavy_01_quanzhi\",\n    \"field5_text\": \"hit_male_ka_attack_heavy_01_quanzhi_mihun\",\n    \"field5_value_offset\": 2186430,\n    \"hit_group_name_offset\": 273373,\n    \"native_HitEventID\": \"\",\n    \"native_FriendHitEventID\": \"\",\n    \"native_sweep_pointer\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    }\n  },\n  {\n    \"name\": \"fxattack_male_ka_attack_heavy_02_yuren\",\n    \"field5_text\": \"hit_male_ka_attack_heavy_02_yuren_mihun\",\n    \"field5_value_offset\": 2188054,\n    \"hit_group_name_offset\": 273548,\n    \"native_HitEventID\": \"\",\n    \"native_FriendHitEventID\": \"\",\n    \"native_sweep_pointer\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    }\n  },\n  {\n    \"name\": \"fxattack_male_ka_attack_light_01_yuren\",\n    \"field5_text\": \"hit_male_ka_attack_light_01_yuren_mihun\",\n    \"field5_value_offset\": 2190838,\n    \"hit_group_name_offset\": 274014,\n    \"native_HitEventID\": \"\",\n    \"native_FriendHitEventID\": \"\",\n    \"native_sweep_pointer\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    }\n  },\n  {\n    \"name\": \"fxattack_male_ka_run_attack_light_01_yuren\",\n    \"field5_text\": \"hit_male_ka_run_attack_light_01_yuren_mihun\",\n    \"field5_value_offset\": 2195360,\n    \"hit_group_name_offset\": 274609,\n    \"native_HitEventID\": \"\",\n    \"native_FriendHitEventID\": \"\",\n    \"native_sweep_pointer\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    }\n  },\n  {\n    \"name\": \"fxattack_male_ka_sprint_attack_light_01_yuren\",\n    \"field5_text\": \"hit_male_ka_sprint_attack_light_01_yuren_mihun\",\n    \"field5_value_offset\": 2203164,\n    \"hit_group_name_offset\": 275193,\n    \"native_HitEventID\": \"\",\n    \"native_FriendHitEventID\": \"\",\n    \"native_sweep_pointer\": {\n      \"m_FileID\": 0,\n      \"m_PathID\": 0\n    }\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "本批没有多轴旋转，六种顺序均等价；不能用于独立辨别乘法顺序",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"xyz\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  },\n  \"xzy\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  },\n  \"yxz\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  },\n  \"yzx\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  },\n  \"zxy\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  },\n  \"zyx\": {\n    \"comparisons\": 816,\n    \"within_1e_5_components\": 816,\n    \"multi_axis_comparisons\": 0,\n    \"multi_axis_within_1e_5_components\": 0,\n    \"max_component_error\": 2.9802322387695312e-08\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/projectile-prefabs/summary.json",
+        "sha256": "ea57e6089d55bba9b3c644680c6d2c8aaece6e72b3bd3fa698a73a2feea06df5",
+        "detail": "381个源包/CAB的完整SHA256及对象读取范围。"
+      },
+      {
+        "path": "artifacts/game-research/projectile-prefabs/coverage.json",
+        "sha256": "3d104d13255a83a885bc99a58f76ca7ce92c8080907656a42194cff7bbe9daff",
+        "detail": "两批实际Cell与固定8641条归档配置集合严格相等；不是全游戏碰撞体清单。"
+      },
+      {
+        "path": "artifacts/game-research/projectile-prefabs/comparisons.json",
+        "sha256": "1e7208aedbb0c7d4f5aadd81c18baa2b6816cf336b194d8c69a64dfcf33708b1",
+        "detail": "映射推断来自具名字段与wire值比较；wire offset属于归档载荷。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原有全量字段映射",
+        "target": "collider-wire-geometry"
+      },
+      {
+        "label": "多轴顺序区分证据",
+        "target": "collider-wire-pose"
+      },
+      {
+        "label": "命中名表关联",
+        "target": "catalog-hit-collider-join"
+      }
+    ],
+    "researchNotes": [
+      "f3低32位与f2 UTF-8 CRC32的8641次相等是对已有数据关联的复核，不宣称恢复了运行时hash函数。",
+      "f10在8641条中恒为1；即使与某些初始m_Enabled同值，也无法据常量确认语义。",
+      "新增381个根没有CollideCellAgent；不能用它们的默认0反过来证明FX分支f6/f9字段来源。"
+    ],
+    "unknowns": [
+      "f5看起来是另一组命中名引用，但选择条件、合并方式、执行先后及用途未知。",
+      "局部尺寸、静态序列化enabled和Layer值不提供世界空间攻击范围或准确有效时窗。"
+    ]
+  },
+  {
+    "module": "投射物与消费者定位",
+    "sources": [
+      {
+        "title": "投射物与命中消费者研究报告",
+        "url": "../projectile-prefabs.md"
+      }
+    ],
+    "id": "projectile-sweep-gap",
+    "title": "SweepVolumeCollider.frameColliders与链箭局部引用",
+    "kind": "type_reference",
+    "status": "observed",
+    "summary": "链箭Cell.sweepVolumeCollider唯一指向真实SweepVolumeCollider；frameColliders的3个本地CapsuleCollider依序是hit_colliders中的[1,2,3]。该配置的归档f5为空，直接否定将f5解释为这组frameColliders的候选映射。没有从frame字样推导刷新周期或窗口。",
+    "code": [
+      {
+        "language": "text",
+        "label": "SweepVolumeCollider真实类型树：frameColliders是PPtr<$CapsuleCollider>数组",
+        "sourceKind": "raw_excerpt",
+        "content": "  MonoBehaviour Base // ByteSize{-1}, Index{0},                 Version{1}, TypeFlags{0}, MetaFlag{32768}\n    PPtr<GameObject> m_GameObject // ByteSize{C}, Index{1},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      int m_FileID // ByteSize{4}, Index{2},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n      SInt64 m_PathID // ByteSize{8}, Index{3},                 Version{1}, TypeFlags{0}, MetaFlag{65}\n    UInt8 m_Enabled // ByteSize{1}, Index{4},                 Version{1}, TypeFlags{0}, MetaFlag{16641}\n    PPtr<MonoScript> m_Script // ByteSize{C}, Index{5},                 Version{1}, TypeFlags{0}, MetaFlag{0}\n      int m_FileID // ByteSize{4}, Index{6},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n      SInt64 m_PathID // ByteSize{8}, Index{7},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n    string m_Name // ByteSize{-1}, Index{8},                 Version{1}, TypeFlags{0}, MetaFlag{557057}\n      Array Array // ByteSize{-1}, Index{9},                 Version{1}, TypeFlags{1}, MetaFlag{540673}\n        int size // ByteSize{4}, Index{10},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n        char data // ByteSize{1}, Index{11},                 Version{1}, TypeFlags{0}, MetaFlag{524289}\n    vector frameColliders // ByteSize{-1}, Index{12},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n      Array Array // ByteSize{-1}, Index{13},                 Version{1}, TypeFlags{1}, MetaFlag{1}\n        int size // ByteSize{4}, Index{14},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n        PPtr<$CapsuleCollider> data // ByteSize{C}, Index{15},                 Version{1}, TypeFlags{0}, MetaFlag{1}\n          int m_FileID // ByteSize{4}, Index{16},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}\n          SInt64 m_PathID // ByteSize{8}, Index{17},                 Version{1}, TypeFlags{0}, MetaFlag{8388609}"
+      },
+      {
+        "language": "json",
+        "label": "真实对象offset、PPtr顺序与空f5反例",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"name\": \"chain_arrow_base\",\n    \"path\": \"assets/res/prefab/weapon_prefab/chain_arrow/chain_arrow_base.prefab\",\n    \"cab\": \"artifacts\\\\game-research\\\\combat\\\\535f9a0c927edee9\\\\CAB-7961987e6b672f9ddb39d2eee1353eca\",\n    \"root_components\": [\n      {\n        \"class\": \"ChainAgent\",\n        \"script\": {\n          \"m_Name\": \"ChainAgent\",\n          \"m_ExecutionOrder\": 0,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 51,\n            \"bytes[1]\": 95,\n            \"bytes[2]\": 59,\n            \"bytes[3]\": 173,\n            \"bytes[4]\": 203,\n            \"bytes[5]\": 210,\n            \"bytes[6]\": 126,\n            \"bytes[7]\": 148,\n            \"bytes[8]\": 249,\n            \"bytes[9]\": 81,\n            \"bytes[10]\": 69,\n            \"bytes[11]\": 174,\n            \"bytes[12]\": 235,\n            \"bytes[13]\": 210,\n            \"bytes[14]\": 44,\n            \"bytes[15]\": 57\n          },\n          \"m_ClassName\": \"ChainAgent\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"1342136322918932343\",\n        \"cab_offset\": 14928,\n        \"bytes\": 72,\n        \"sha256\": \"8c61dba902115ebf7506bbcf82ab978110034c996a19a8cd77af44822bae1e3a\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2552617213397535555\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 4408243790088986397\n          },\n          \"m_Name\": \"\",\n          \"meshNode\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"HasShootInAnim\": 0,\n          \"ChainEffectId\": 0,\n          \"ShootInDistance\": 0.05000000074505806,\n          \"FastTransform\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 0\n          },\n          \"HitDataLayer\": 0\n        }\n      },\n      {\n        \"class\": \"ActorEnvironmentColliderCell\",\n        \"script\": {\n          \"m_Name\": \"ActorEnvironmentColliderCell\",\n          \"m_ExecutionOrder\": -100,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 87,\n            \"bytes[1]\": 224,\n            \"bytes[2]\": 140,\n            \"bytes[3]\": 165,\n            \"bytes[4]\": 123,\n            \"bytes[5]\": 20,\n            \"bytes[6]\": 54,\n            \"bytes[7]\": 183,\n            \"bytes[8]\": 134,\n            \"bytes[9]\": 96,\n            \"bytes[10]\": 102,\n            \"bytes[11]\": 243,\n            \"bytes[12]\": 153,\n            \"bytes[13]\": 28,\n            \"bytes[14]\": 76,\n            \"bytes[15]\": 192\n          },\n          \"m_ClassName\": \"ActorEnvironmentColliderCell\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"-6454551437137850401\",\n        \"cab_offset\": 14528,\n        \"bytes\": 88,\n        \"sha256\": \"e3a2f48473e0cdd69a371bf7b510f2208c2249e20bff5866ee638226d881f109\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2552617213397535555\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 3782676938901371896\n          },\n          \"m_Name\": \"\",\n          \"partValue\": 9,\n          \"colliders\": [\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": -7918394340162417958\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 3303172868048367565\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2603018615921691786\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2246118524706540349\n            }\n          ]\n        }\n      },\n      {\n        \"class\": \"PlayerColliderCell\",\n        \"script\": {\n          \"m_Name\": \"PlayerColliderCell\",\n          \"m_ExecutionOrder\": 0,\n          \"m_PropertiesHash\": {\n            \"bytes[0]\": 60,\n            \"bytes[1]\": 119,\n            \"bytes[2]\": 22,\n            \"bytes[3]\": 233,\n            \"bytes[4]\": 145,\n            \"bytes[5]\": 9,\n            \"bytes[6]\": 220,\n            \"bytes[7]\": 35,\n            \"bytes[8]\": 173,\n            \"bytes[9]\": 58,\n            \"bytes[10]\": 127,\n            \"bytes[11]\": 139,\n            \"bytes[12]\": 129,\n            \"bytes[13]\": 22,\n            \"bytes[14]\": 183,\n            \"bytes[15]\": 10\n          },\n          \"m_ClassName\": \"PlayerColliderCell\",\n          \"m_Namespace\": \"\",\n          \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n        },\n        \"path_id\": \"4280704221777900476\",\n        \"cab_offset\": 15440,\n        \"bytes\": 176,\n        \"sha256\": \"57c73c353d0d5e15d6b0712f36e4f6d24605af6882d78737096ec6d8a8b68533\",\n        \"tree\": {\n          \"m_GameObject\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2552617213397535555\n          },\n          \"m_Enabled\": 1,\n          \"m_Script\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": 765362652180392478\n          },\n          \"m_Name\": \"\",\n          \"refsAdditiveHurtConfig\": 0,\n          \"prefabName\": \"chain_arrow_base\",\n          \"bodyPartGroup\": 3,\n          \"bodyBeAttackType\": 0,\n          \"JustUseInActivity\": 0,\n          \"moveAnchorOffset\": {\n            \"x\": 0.0,\n            \"y\": 0.0,\n            \"z\": 0.0\n          },\n          \"HitEventID\": \"\",\n          \"FriendHitEventID\": \"\",\n          \"hit_colliders\": [\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": -7918394340162417958\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 3303172868048367565\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2603018615921691786\n            },\n            {\n              \"m_FileID\": 0,\n              \"m_PathID\": 2246118524706540349\n            }\n          ],\n          \"sweepVolumeCollider\": {\n            \"m_FileID\": 0,\n            \"m_PathID\": -3179878807451444047\n          },\n          \"interactiveCollisionOverride\": {\n            \"customInteractiveCollision\": 0,\n            \"interactiveFlag\": 0,\n            \"waterVelocityPower\": 0.0,\n            \"waterRadialPower\": 0.0,\n            \"windVelocityPower\": 0.0,\n            \"windRadialPower\": 0.0\n          }\n        }\n      }\n    ],\n    \"sweep\": {\n      \"path_id\": \"-3179878807451444047\",\n      \"cab_offset\": 14672,\n      \"sha256\": \"4044cea9e209e7c59e7066cfa9718dd62290159af13a033fc200c9ff81b3286b\",\n      \"tree\": {\n        \"m_GameObject\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": -3275608600319492932\n        },\n        \"m_Enabled\": 1,\n        \"m_Script\": {\n          \"m_FileID\": 0,\n          \"m_PathID\": 8040296137618063793\n        },\n        \"m_Name\": \"\",\n        \"frameColliders\": [\n          {\n            \"m_FileID\": 0,\n            \"m_PathID\": 3303172868048367565\n          },\n          {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2603018615921691786\n          },\n          {\n            \"m_FileID\": 0,\n            \"m_PathID\": 2246118524706540349\n          }\n        ]\n      },\n      \"frame_collider_indices_in_hit_colliders\": [\n        1,\n        2,\n        3\n      ]\n    },\n    \"archive_field5\": {\n      \"value_offset\": 4748166,\n      \"bytes\": 0,\n      \"raw_hex\": \"\"\n    }\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\StreamingAssets\\5\\3\\535f9a0c927edee9",
+        "sha256": "c167ae4b0fa689ed5ff2c69407c68c19c9898fa48675fd42c51b73065578c2ce",
+        "detail": "原始安装资源只读；完整源包hash。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\535f9a0c927edee9\\CAB-7961987e6b672f9ddb39d2eee1353eca",
+        "sha256": "a561f4109397ac8f221b5629abd657ee0b4904f0c822c25673497de17897acf3",
+        "detail": "以下对象offset属于这个派生CAB；pathID以CAB身份为作用域。"
+      },
+      {
+        "path": "artifacts\\game-research\\projectile-prefabs\\schemas\\SweepVolumeCollider.typetree.txt",
+        "sha256": "54af315bc9f2d56a2fba09b2041fa29534b8c4c80f4919b66d02d8b1ecb26462",
+        "detail": "保存文件hash独立于CAB对象raw hash；文本换行按通用换行读取。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "ChainAgent字段",
+        "target": "projectile-agent-types"
+      },
+      {
+        "label": "激活与窗口缺口",
+        "target": "anim-activation-gap"
+      }
+    ],
+    "unknowns": [
+      "该类型的更新方法、采样位置、是否以及如何扫描体积、启用/失效与排除条件都没有方法体证据。",
+      "数组下标不是毫秒、帧编号或帧数；不能从3个引用推导3帧判定。",
+      "本批381个配置中仅1个非空sweep引用；其他批次或运行时生成对象的范围另计。"
+    ]
+  },
+  {
+    "module": "投射物与消费者定位",
+    "sources": [
+      {
+        "title": "投射物与命中消费者研究报告",
+        "url": "../projectile-prefabs.md"
+      }
+    ],
+    "id": "hitgroup-consumer-search",
+    "title": "HitGroup与BlockParry消费者：定位结果及未恢复边界",
+    "kind": "research_map",
+    "status": "unknown",
+    "summary": "9272个实际命中名与549450条资源路径的basename逐一核对，无精确/仅casefold对应；5种显式目录段也无匹配。新增381个CAB的4186个MonoBehaviour均严格读取，15个实际类中没有所查HitGroup/BlockParry类实例。全局资源可定位9个目标MonoScript对象，但仍没有对应方法体或具名业务schema。",
+    "code": [
+      {
+        "language": "json",
+        "label": "查找方式、实际范围、正负结果分别保留",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"index_paths_checked\": 549450,\n  \"hit_names_checked\": 9272,\n  \"exact_hit_basename_paths\": [],\n  \"casefold_only_hit_basename_paths\": [],\n  \"literal_folder_token_paths\": {\n    \"/hitgroup/\": [],\n    \"/hit_group/\": [],\n    \"/hitdata/\": [],\n    \"/hit_data/\": [],\n    \"/hitconfig/\": []\n  },\n  \"projectile_bundle_mono_behaviours\": 4186,\n  \"projectile_bundle_class_counts\": {\n    \"PlayerColliderCell\": 381,\n    \"RangeAgentFxGroup\": 523,\n    \"PrefabLoader\": 864,\n    \"ActorWeaponVisualCell\": 380,\n    \"RangeAttackAgent\": 380,\n    \"ActorPrefabInstance\": 858,\n    \"WeaponTag\": 380,\n    \"LXRendererAssistant\": 406,\n    \"ParticleRibbon\": 7,\n    \"LX22AudioTrigger\": 1,\n    \"RandomMaterialVisual\": 2,\n    \"ActorEnvironmentColliderCell\": 1,\n    \"SweepVolumeCollider\": 1,\n    \"ChainAgent\": 1,\n    \"ObiParticleHandle\": 1\n  },\n  \"projectile_exact_consumer_class_hits\": {},\n  \"saved_standard_header_links_checked\": 1301,\n  \"saved_standard_header_links_matching_target_types\": []\n}"
+      },
+      {
+        "language": "json",
+        "label": "真实类身份和原文件字节范围；Reader名称不等于Reader实现",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"2930\",\n    \"object_offset\": 798728,\n    \"object_bytes\": 136,\n    \"object_sha256\": \"b872c2d7abf8c3ddfbf67c15a2432dfe2bc2b6b9b361e5216a5c1d24f01c5191\",\n    \"script\": {\n      \"m_Name\": \"GenBindingHitGroupDataArchive\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"GenBindingHitGroupDataArchive\",\n      \"m_Namespace\": \"ProtoBufUtils\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"8873\",\n    \"object_offset\": 1493392,\n    \"object_bytes\": 88,\n    \"object_sha256\": \"85cc1f155f273aed09c23d8c35f7191614f5d3fe6482271b4dde65ffdd2e44b5\",\n    \"script\": {\n      \"m_Name\": \"BlockParryAgent\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"BlockParryAgent\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"10028\",\n    \"object_offset\": 1628384,\n    \"object_bytes\": 112,\n    \"object_sha256\": \"2f2acc96572d8d9b364ffd1e7d17efd8b917e9d325e29341f687ebea9e26305a\",\n    \"script\": {\n      \"m_Name\": \"HitDataGroupScriptableObject\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 130,\n        \"bytes[1]\": 182,\n        \"bytes[2]\": 102,\n        \"bytes[3]\": 255,\n        \"bytes[4]\": 154,\n        \"bytes[5]\": 242,\n        \"bytes[6]\": 59,\n        \"bytes[7]\": 189,\n        \"bytes[8]\": 209,\n        \"bytes[9]\": 154,\n        \"bytes[10]\": 201,\n        \"bytes[11]\": 72,\n        \"bytes[12]\": 66,\n        \"bytes[13]\": 236,\n        \"bytes[14]\": 72,\n        \"bytes[15]\": 222\n      },\n      \"m_ClassName\": \"HitDataGroupScriptableObject\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"10637\",\n    \"object_offset\": 1699872,\n    \"object_bytes\": 104,\n    \"object_sha256\": \"974f31dd8fa93a2d2b6afff960d693202342851eba5ea052b427dd76b00961fe\",\n    \"script\": {\n      \"m_Name\": \"BlockParryAgentManager\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"BlockParryAgentManager\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"15724\",\n    \"object_offset\": 2295768,\n    \"object_bytes\": 120,\n    \"object_sha256\": \"ff7cf5c757937b36dcf90b740ac0cdcd654111b11ae90e8bbeb763328da0e2fd\",\n    \"script\": {\n      \"m_Name\": \"ReaderHitGroupDataArchive\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"ReaderHitGroupDataArchive\",\n      \"m_Namespace\": \"Leihuo\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"18671\",\n    \"object_offset\": 2639304,\n    \"object_bytes\": 120,\n    \"object_sha256\": \"ff7cf5c757937b36dcf90b740ac0cdcd654111b11ae90e8bbeb763328da0e2fd\",\n    \"script\": {\n      \"m_Name\": \"ReaderHitGroupDataArchive\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"ReaderHitGroupDataArchive\",\n      \"m_Namespace\": \"Leihuo\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"19160\",\n    \"object_offset\": 2696536,\n    \"object_bytes\": 80,\n    \"object_sha256\": \"967a4053a27b1420f83ac775fedf315136fe226c686b0d09dff337ac65ba708f\",\n    \"script\": {\n      \"m_Name\": \"HitDataGroup\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"HitDataGroup\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"21056\",\n    \"object_offset\": 2918720,\n    \"object_bytes\": 120,\n    \"object_sha256\": \"861a0fabd5cbee35fdd4f7961cc07c7a2fa6ae19fdbb4edfa0cfe411d87ab6b2\",\n    \"script\": {\n      \"m_Name\": \"Gen_BlockParryAgentPropDefine\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 0,\n        \"bytes[1]\": 0,\n        \"bytes[2]\": 0,\n        \"bytes[3]\": 0,\n        \"bytes[4]\": 0,\n        \"bytes[5]\": 0,\n        \"bytes[6]\": 0,\n        \"bytes[7]\": 0,\n        \"bytes[8]\": 0,\n        \"bytes[9]\": 0,\n        \"bytes[10]\": 0,\n        \"bytes[11]\": 0,\n        \"bytes[12]\": 0,\n        \"bytes[13]\": 0,\n        \"bytes[14]\": 0,\n        \"bytes[15]\": 0\n      },\n      \"m_ClassName\": \"Gen_BlockParryAgentPropDefine\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  },\n  {\n    \"source\": \"D:\\\\Games\\\\yjwj\\\\Naraka\\\\program\\\\NarakaBladepoint_Data\\\\globalgamemanagers.assets\",\n    \"source_sha256\": \"45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2\",\n    \"path_id\": \"22832\",\n    \"object_offset\": 3127728,\n    \"object_bytes\": 112,\n    \"object_sha256\": \"2c383bb1ded46b8f85a9a19ffe6a59d6a079e5804d8738d15bb18a078b7df35b\",\n    \"script\": {\n      \"m_Name\": \"HitDataTagScriptableObject\",\n      \"m_ExecutionOrder\": 0,\n      \"m_PropertiesHash\": {\n        \"bytes[0]\": 113,\n        \"bytes[1]\": 187,\n        \"bytes[2]\": 106,\n        \"bytes[3]\": 107,\n        \"bytes[4]\": 108,\n        \"bytes[5]\": 143,\n        \"bytes[6]\": 5,\n        \"bytes[7]\": 47,\n        \"bytes[8]\": 148,\n        \"bytes[9]\": 141,\n        \"bytes[10]\": 182,\n        \"bytes[11]\": 76,\n        \"bytes[12]\": 125,\n        \"bytes[13]\": 211,\n        \"bytes[14]\": 202,\n        \"bytes[15]\": 79\n      },\n      \"m_ClassName\": \"HitDataTagScriptableObject\",\n      \"m_Namespace\": \"\",\n      \"m_AssemblyName\": \"Assembly-CSharp.dll\"\n    },\n    \"method_bodies_available\": false\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0xc3008",
+        "detail": "MonoScript ProtoBufUtils.GenBindingHitGroupDataArchive，pathID=2930，对象原字节SHA256=b872c2d7abf8c3ddfbf67c15a2432dfe2bc2b6b9b361e5216a5c1d24f01c5191；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x16c990",
+        "detail": "MonoScript .BlockParryAgent，pathID=8873，对象原字节SHA256=85cc1f155f273aed09c23d8c35f7191614f5d3fe6482271b4dde65ffdd2e44b5；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x18d8e0",
+        "detail": "MonoScript .HitDataGroupScriptableObject，pathID=10028，对象原字节SHA256=2f2acc96572d8d9b364ffd1e7d17efd8b917e9d325e29341f687ebea9e26305a；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x19f020",
+        "detail": "MonoScript .BlockParryAgentManager，pathID=10637，对象原字节SHA256=974f31dd8fa93a2d2b6afff960d693202342851eba5ea052b427dd76b00961fe；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x2307d8",
+        "detail": "MonoScript Leihuo.ReaderHitGroupDataArchive，pathID=15724，对象原字节SHA256=ff7cf5c757937b36dcf90b740ac0cdcd654111b11ae90e8bbeb763328da0e2fd；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x2845c8",
+        "detail": "MonoScript Leihuo.ReaderHitGroupDataArchive，pathID=18671，对象原字节SHA256=ff7cf5c757937b36dcf90b740ac0cdcd654111b11ae90e8bbeb763328da0e2fd；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x292558",
+        "detail": "MonoScript .HitDataGroup，pathID=19160，对象原字节SHA256=967a4053a27b1420f83ac775fedf315136fe226c686b0d09dff337ac65ba708f；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x2c8940",
+        "detail": "MonoScript .Gen_BlockParryAgentPropDefine，pathID=21056，对象原字节SHA256=861a0fabd5cbee35fdd4f7961cc07c7a2fa6ae19fdbb4edfa0cfe411d87ab6b2；没有方法体。"
+      },
+      {
+        "path": "D:\\Games\\yjwj\\Naraka\\program\\NarakaBladepoint_Data\\globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x2fb9b0",
+        "detail": "MonoScript .HitDataTagScriptableObject，pathID=22832，对象原字节SHA256=2c383bb1ded46b8f85a9a19ffe6a59d6a079e5804d8738d15bb18a078b7df35b；没有方法体。"
+      },
+      {
+        "path": "artifacts/game-research/projectile-prefabs/consumer-search.json",
+        "sha256": "bd367ea6f6a1fdc9b274315ad3c78c6f949008cf63d0f1e9ed64a9c976ca1340",
+        "detail": "所有类字段清单、源hash及阴性范围；未遍历全部游戏包。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "命中归档原结构",
+        "target": "catalog-hit-collider-join"
+      },
+      {
+        "label": "核心窗口缺口",
+        "target": "combat-window-evidence-gap"
+      },
+      {
+        "label": "输入与执行链",
+        "target": "chain-overview"
+      }
+    ],
+    "unknowns": [
+      "HitDataGroupScriptableObject、HitDataGroup、HitDataTagScriptableObject、ReaderHitGroupDataArchive等名称只证明类型身份。",
+      "BlockParryAgent、BlockParryAgentManager、Gen_BlockParryAgentPropDefine的对象偏移不是编译函数RVA。",
+      "没有同名资源路径不证明原对象被删除、逻辑不在客户端或服务端分离；压缩归档、不同命名及生成数据仍可能存在。",
+      "下一步需取得同版本可读字段定义或明确消费者，再解释HitGroup匿名字段；攻击/闪避/振刀核心执行与精确窗口继续保留缺口。"
+    ]
+  }
+]

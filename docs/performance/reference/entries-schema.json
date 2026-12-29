@@ -1,0 +1,184 @@
+[
+  {
+    "id": "schema-search-scope",
+    "title": "动作/碰撞 schema 搜索范围与阴性结果",
+    "kind": "evidence",
+    "module": "字段定义调查",
+    "status": "observed",
+    "summary": "已检查 549,450 条 AppRes 路径、128 份既有载荷（42,772,703 B）、869 个完整 MonoBehaviour 字段树与 677 个候选脚本元数据；未取得 wire 字段号到业务字段名/类型的定义。阴性结果只适用于已检查范围。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际运行汇总（本项目生成）",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"scope\": {\n    \"asset_paths\": 549450,\n    \"source_files\": 7,\n    \"payloads\": 128,\n    \"payload_bytes\": 42772703,\n    \"full_monobehaviours\": 869,\n    \"script_candidates\": 677\n  },\n  \"findings\": {\n    \"path_matches\": {\n      \"proto_source\": 0,\n      \"descriptor_or_schema\": 0,\n      \"binding_or_serializer\": 0,\n      \"field_definition\": 0,\n      \"code_source\": 27\n    },\n    \"payload_full_wire\": 128,\n    \"descriptor_candidates\": 0,\n    \"schema_text_markers\": 0,\n    \"proto_source_texts\": 0,\n    \"monobehaviours_with_schema_key_hits\": 0,\n    \"script_candidates_with_instances\": 0\n  },\n  \"limits\": {\n    \"nested_depth\": 8,\n    \"max_nodes_per_payload\": 1000000,\n    \"payloads_at_node_limit\": [],\n    \"payloads_at_depth_limit\": []\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/schema/summary.json",
+        "sha256": "45fcfc125b2507d675d431557eacc0bd0673683c9b2c8df71c087b07ec294169",
+        "detail": "5 个原始根级资源与 2 个派生 CAB 指纹匹配既有取证报告；记录扫描上限和自造校验。"
+      },
+      {
+        "path": "artifacts/game-research/schema/paths.json",
+        "sha256": "465d72dc81c84f2e7ff06ae4798082e3bfca357a4efd80fefe44baf2d221a406",
+        "detail": "逐行读取全部 549,450 路径；显式 schema 模式均 0 命中；27 条文本/代码扩展名仅按路径分类，没有解包。"
+      },
+      {
+        "path": "artifacts/game-research/schema/object-fields.json",
+        "sha256": "b46dfe4704e02fe482c64477060408104bd227bd7ffd880118750ef735dfa4ac",
+        "detail": "仅 869 个完整消费的 MonoBehaviour 进入字段名检查；失败/标准头对象未冒充完整字段。"
+      }
+    ],
+    "relations": [
+      {
+        "target": "format-structured-probe",
+        "label": "结构化证据来源",
+        "note": "复用原解析结果，未重跑游戏资源解析。"
+      },
+      {
+        "target": "schema-wire-not-definition",
+        "label": "载荷判别方法",
+        "note": "可读 wire 边界与字段定义严格分开。"
+      },
+      {
+        "target": "schema-generated-reader-gap",
+        "label": "生成 Reader 缺口",
+        "note": "元数据只提供定位入口。"
+      }
+    ],
+    "unknowns": [
+      "无关命名、未解析包、压缩/加密或自定义格式中仍可能有定义。",
+      "未取得动作执行方法、服务端源码或判定窗口。"
+    ],
+    "researchNotes": [
+      "完整结果见 docs/performance/schema-research.md；可运行 tools/game-research/schema_probe.py 复验。",
+      "下一步需要新的描述符或真实生成解码实现，不重复以类名替代定义。"
+    ]
+  },
+  {
+    "id": "schema-wire-not-definition",
+    "title": "128 份载荷：wire 结构完整，字段语义未恢复",
+    "kind": "format",
+    "module": "字段定义调查",
+    "status": "observed",
+    "summary": "112 个小配置 TextAsset、11 个动作 archive 和 5 个命中 archive 顶层均完整满足 wire 0/1/2/5 边界。按官方描述符结构检查完整载荷及可解析子节点，未找到候选；这不提供字段名、单位或消费逻辑。",
+    "code": [
+      {
+        "language": "python",
+        "label": "本项目描述符候选筛查函数；不是游戏生成代码",
+        "sourceKind": "project_source",
+        "content": "def field_descriptor(data):\n    \"\"\"按官方 descriptor.proto 的 name/number/label/type 四元组筛查。\"\"\"\n    fs = wire_fields(data)\n    name = ascii_name(one(fs, 1, 2))\n    number = one(fs, 3, 0)\n    label = one(fs, 4, 0, False)\n    kind = one(fs, 5, 0, False)\n    type_name = one(fs, 6, 2, False)\n    if not 0 < number < 2**29 or 19000 <= number <= 19999:\n        raise ValueError(\"invalid protobuf field number\")\n    if label not in (None, 1, 2, 3) or (kind is not None and not 1 <= kind <= 18):\n        raise ValueError(\"invalid descriptor label/type\")\n    if type_name is not None:\n        type_name = ascii_name(type_name, QUALIFIED)\n    if kind is None and type_name is None:\n        raise ValueError(\"descriptor has no type\")\n    return {\"name\": name, \"number\": number, \"label\": label, \"type\": kind, \"type_name\": type_name}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/schema/payloads.json",
+        "sha256": "5186938ff77b35c0b263a97ee40528258f22739159535acc43f07558a34d2733",
+        "detail": "包含 128 份逐载荷 SHA-256 与节点统计；深度上限 8、节点上限 1,000,000，本轮均未触及。"
+      },
+      {
+        "path": "tools/game-research/schema_probe.py",
+        "sha256": "c2c255a02102eccc4e32894b42e87dfea8f8ee7f03a125619a64c2649dcb5062",
+        "detail": "field_descriptor 实际源码从第 102 行开始；内置自造描述符正例、普通数据反例、截断反例均通过。"
+      }
+    ],
+    "relations": [
+      {
+        "target": "format-config-textassets",
+        "label": "小配置载荷来源",
+        "note": "112 份普通 TextAsset，不是方法体。"
+      },
+      {
+        "target": "network-hit-runtime-collider-param-archive",
+        "label": "碰撞参数载荷",
+        "note": "仅 wire 编号仍未知语义。"
+      },
+      {
+        "target": "schema-generated-reader-gap",
+        "label": "下一静态入口",
+        "note": "需找到真实生成绑定/解码定义。"
+      }
+    ],
+    "unknowns": [
+      "varint 的符号性、ZigZag、枚举含义；fixed32/64 的数值解释与单位仍未知。",
+      "此检测不是完整 protobuf 编译器；不覆盖 enum/service/空消息描述符、任意外部包装或自定义描述。",
+      "length-delimited 子块可能是字符串、bytes 或 packed 数据；可按子消息解析不证明实际类型。"
+    ],
+    "sources": [
+      {
+        "title": "Protocol Buffers: self-describing messages",
+        "url": "https://protobuf.dev/programming-guides/techniques/#self-describing-messages"
+      },
+      {
+        "title": "官方 descriptor.proto",
+        "url": "https://github.com/protocolbuffers/protobuf/blob/main/src/google/protobuf/descriptor.proto"
+      },
+      {
+        "title": "官方 wire 编码说明",
+        "url": "https://protobuf.dev/programming-guides/encoding/"
+      }
+    ]
+  },
+  {
+    "id": "schema-generated-reader-gap",
+    "title": "生成 Reader/GenBinding 已定位，字段与方法体仍缺",
+    "kind": "type",
+    "module": "字段定义调查",
+    "status": "unknown",
+    "summary": "491 个 Gen_*_BinaryReader、142 个 GenBinding* 只取得 MonoScript 元数据。BattleAction/HitAction/ComboConfig Reader 与同名 DDBL 表具有名称关联；当前范围中没有实例、逐列定义或调用关系证据。",
+    "code": [
+      {
+        "language": "text",
+        "label": "原始 MonoScript 结构的必要定位摘录；偏移不是 RVA",
+        "sourceKind": "raw_excerpt",
+        "content": "Gen_ComboConfig_BinaryReader | PathID=878 | fileOffset=0x88198 | XlsCode.dll | selectedInstanceCount=0\nGenBindingGlobalBattleActionEventArchive | PathID=1330 | fileOffset=0x952e0 | Assembly-CSharp.dll | selectedInstanceCount=0\nGenBindingHitRuntimeColliderParamArchive | PathID=4057 | fileOffset=0xe2f50 | Assembly-CSharp.dll | selectedInstanceCount=0\nGen_BattleAction_BinaryReader | PathID=9170 | fileOffset=0x175038 | XlsCode.dll | selectedInstanceCount=0\nGenBindingDynamicServerHitConfigArchive | PathID=9597 | fileOffset=0x1814c0 | Assembly-CSharp.dll | selectedInstanceCount=0\nGen_HitAction_BinaryReader | PathID=16681 | fileOffset=0x24bc98 | XlsCode.dll | selectedInstanceCount=0"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/game-research/schema/scripts.json",
+        "sha256": "10dee4946d489b3080b9cc4e6df6f79b025e61011815f09c0cafd8e5c2f55642",
+        "detail": "677 个候选，当前 7 个序列化文件内的引用实例数均为 0。不会据此断言运行时不创建这些类。"
+      },
+      {
+        "path": "D:/Games/yjwj/Naraka/program/NarakaBladepoint_Data/globalgamemanagers.assets",
+        "sha256": "45e161048374e3d572984316edb37ab49fdf6fbf23f71d5ff4953012f6bc50b2",
+        "offset": "0x175038",
+        "detail": "Gen_BattleAction_BinaryReader，PathID 9170，112 B。标准字段为 m_Name/m_ExecutionOrder/m_PropertiesHash/m_ClassName/m_Namespace/m_AssemblyName，没有方法体。"
+      }
+    ],
+    "relations": [
+      {
+        "target": "xls-ddbl-container",
+        "label": "DDBL 表结构",
+        "note": "表容器已恢复，生成 Reader 消费关系仍待验证。"
+      },
+      {
+        "target": "xls-column-schema-gap",
+        "label": "逐列 schema 缺口",
+        "note": "本轮未补齐列定义。"
+      },
+      {
+        "target": "schema-search-scope",
+        "label": "已检查范围",
+        "note": "不把未检查的所有资源或执行代码算作排除。"
+      },
+      {
+        "target": "network-server-hit-types",
+        "label": "Server 命名边界",
+        "note": "客户端的类型命名不证明服务器源码。"
+      }
+    ],
+    "unknowns": [
+      "程序集引用名不证明安装目录存在同名可读 DLL。",
+      "未恢复 GenBinding/Reader 真实方法体、静态字段、反射初始化数据或 schema 字典。",
+      "Google.Protobuf.Reflection.FileDescriptor / FieldDescriptor 类型名不是游戏消息的字段声明。"
+    ],
+    "researchNotes": [
+      "优先取得具体 Reader/GenBinding 静态方法/字段或对应消息生成代码；也可查新的明确描述符资源。",
+      "同名或近似命名只作为定位假设，不标记为已验证消费者。"
+    ]
+  }
+]

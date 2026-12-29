@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>游戏研究参考 · Task Nexus</title>
+<style>
+:root{--ink:#243447;--muted:#68788b;--line:#dfe6ee;--blue:#2456ad;--nav:#f4f7fb;--code:#f6f8fb;--amber:#90621f;--green:#236d55;--header:66px;--sidebar:268px;--toc:190px}
+*{box-sizing:border-box}html{scroll-padding-top:88px}body{margin:0;background:#fff;color:var(--ink);font:14px/1.75 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button,input,select,a,summary{-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #3171d3;outline-offset:3px}button{border:1px solid #ccd7e4;background:#fff;border-radius:5px;padding:5px 10px;color:#40536b}button:hover{background:#f3f7fd}code,pre,.mono{font-family:Consolas,"Cascadia Code","SFMono-Regular",monospace}code{font-size:.9em}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin-top:0}h1{font-size:29px;line-height:1.35;font-weight:650;letter-spacing:-.5px;overflow-wrap:anywhere}h2{font-size:19px;font-weight:650;line-height:1.45;margin:30px 0 15px}h3{font-size:15px;line-height:1.5;margin:22px 0 10px}p{margin-bottom:16px;max-width:78ch}ul{padding-left:22px}li+li{margin-top:7px}.muted{color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip-link{position:fixed;left:12px;top:-70px;z-index:100;padding:10px;background:#fff;border:1px solid var(--blue)}.skip-link:focus{top:10px}
+.topbar{height:var(--header);position:sticky;top:0;z-index:30;background:#fff;display:flex;align-items:center;gap:24px;padding:0 26px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);flex-shrink:0}.brand:hover{text-decoration:none}.brand-mark{width:30px;height:30px;border:1px solid #243447;border-radius:4px;display:grid;place-items:center;font:700 11px/1 Consolas,monospace;background:#243447;color:#fff}.brand strong{font-size:13px;display:block;line-height:1.3}.brand small{font-size:11px;color:var(--muted)}.search-box{position:relative;max-width:620px;flex:1;margin-left:15px}.search-box input{height:35px;width:100%;padding:7px 70px 7px 34px;border:1px solid #dce4ef;border-radius:5px;background:#f8fafc;color:var(--ink);font-size:12px}.search-icon{position:absolute;left:11px;top:8px;color:#8190a2}.search-key{position:absolute;right:10px;top:7px;font:10px/18px Consolas,monospace;color:#8794a6;border:1px solid #dce4ef;border-radius:3px;padding:0 4px}.top-link{margin-left:auto;font-size:12px;white-space:nowrap}.nav-toggle{display:none;border:0;padding:5px;background:transparent}.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr) var(--toc);max-width:1600px;margin:auto;min-height:calc(100vh - var(--header))}.sidebar{height:calc(100vh - var(--header));position:sticky;top:var(--header);overflow-y:auto;border-right:1px solid var(--line);background:var(--nav);padding:24px 18px 22px}.sidebar-label{font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px}.filter-grid{display:grid;grid-template-columns:1fr;gap:11px}.filter-grid select{width:100%;min-width:0;font-size:12px;padding:5px 8px;color:#40536b;border:1px solid #d7e1ec;border-radius:4px;background:#fff}.index-link{display:block;padding:5px 7px;margin:0 -7px 17px;font-size:12px;font-weight:600}.sidebar-count{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;font-size:11px;color:var(--muted)}.plain-button{border:0;background:transparent;padding:0;color:var(--blue);font-size:11px}.plain-button:hover{background:transparent;text-decoration:underline}.nav-group{margin-top:17px}.nav-group h2{font-size:11px;color:#6e7e91;margin:0 0 6px;letter-spacing:0}.entry-nav{list-style:none;margin:0;padding:0}.entry-nav li{margin:0}.entry-nav a{display:block;padding:7px 8px;margin:1px -8px;border-radius:4px;color:#4e6179;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.entry-nav a:hover{background:#e9eff8;text-decoration:none}.entry-nav a[aria-current=page]{background:#e5edf9;color:#2456ad;box-shadow:inset 2px 0 #3e70bb;font-weight:600}.sidebar-footer{border-top:1px solid var(--line);margin-top:25px;padding-top:13px;color:#8592a3;font-size:10px}.sidebar-footer a{color:#657e9e}.document{min-width:0;padding:36px 40px 64px}.document-header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:24px}.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.entry-tags{display:flex;gap:8px;align-items:center;margin:0 0 15px;flex-wrap:wrap}.kind-tag{font:11px/1.5 Consolas,monospace;border:1px solid #d8e2ed;border-radius:3px;padding:2px 6px;color:#66809c}.status{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:3px;font-size:11px;white-space:nowrap;background:#eef1f5;color:#68788b}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.status-observed{color:var(--green);background:#edf6f1}.status-inferred{color:#2b5d9e;background:#edf3fc}.status-hypothesis{color:var(--amber);background:#fbf3e5}.status-unknown{color:#6a7384;background:#f0f1f5}.summary{color:#4d6077;white-space:pre-line;max-width:80ch;overflow-wrap:anywhere}.evidence-note{font-size:12px;color:#68788b;border-left:3px solid #cad8e9;padding:1px 0 1px 12px;margin:18px 0 0}.signature{background:#f0f4f9;border-left:3px solid #8da9cb;border-radius:0 4px 4px 0;padding:13px 16px;font-size:13px;overflow:auto;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 26px}.doc-section{scroll-margin-top:88px}.doc-section>h2{padding-top:5px}.code-block{border:1px solid #dce4ee;border-radius:6px;overflow:hidden;margin:16px 0 22px}.code-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 13px;border-bottom:1px solid #dce4ee;background:#f0f4f9;font-size:11px;color:#617790}.code-title{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.code-title strong{font-weight:600;color:#425a76;font-size:12px}.source-kind{padding:0 6px;background:#fff;border:1px solid #d7e1ec;border-radius:3px;font-size:10px}.source-kind-pseudocode,.source-kind-example{color:#916421;border-color:#e8d9bc;background:#fffbf4}.copy-button{padding:2px 7px;font-size:10px;flex-shrink:0}.code-block pre{margin:0;padding:17px;max-height:540px;overflow:auto;font-size:12px;line-height:1.8;tab-size:4;background:var(--code);color:#263f5c}.code-block code{font-size:inherit}.evidence-list{display:flex;flex-direction:column;gap:18px}.evidence-item{border:1px solid var(--line);padding:15px 16px;border-radius:5px;min-width:0}.evidence-item p{font-size:12px;white-space:pre-line;margin:0 0 12px;overflow-wrap:anywhere}.evidence-item dl{display:grid;grid-template-columns:62px minmax(0,1fr);gap:7px 12px;margin:0;font-size:11px}.evidence-item dt{color:#7a8b9f}.evidence-item dd{margin:0;overflow-wrap:anywhere}.evidence-item dd code{font-size:11px;color:#486384}.relations{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}.relations li{margin:0;border-bottom:1px solid var(--line);padding:12px 0}.relations a,.relations .unresolved{font-size:13px;font-weight:600}.relations p{font-size:12px;color:var(--muted);margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}.unresolved{color:#8a7460}.relation-state{font-size:10px;margin-left:8px;color:#8c7c69}.notes{padding:14px 18px 14px 34px;border-left:3px solid #c5d5e9;background:#f6f9fd;font-size:13px;white-space:pre-line}.unknowns{border-color:#dcc69f;background:#fcf9f3}.references{list-style:none;padding:0}.references li{margin:9px 0;font-size:13px;overflow-wrap:anywhere}.reference-url{display:block;font-size:10px;color:#91a0b2;margin-top:2px}.entry-footer{margin-top:35px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#8592a3}.toc{position:sticky;top:var(--header);height:calc(100vh - var(--header));overflow-y:auto;padding:34px 16px 20px 8px}.toc h2{font-size:11px;color:#7e8c9f;margin:0 0 10px}.toc ul{list-style:none;margin:0;padding:0;border-left:1px solid #e1e7ef}.toc a{display:block;font-size:11px;line-height:1.6;padding:6px 0 6px 13px;color:#6b7e96}.toc a:hover{color:var(--blue)}.catalog-meta{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:#7b8ba0;margin:15px 0}.catalog-meta strong{color:#405976;font-weight:600}.catalog-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.catalog-list li{margin:0;border-bottom:1px solid var(--line);padding:15px 0}.catalog-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.catalog-row>a{font-size:14px;font-weight:600;overflow-wrap:anywhere}.catalog-list p{margin:5px 0 0;color:#6d8096;font-size:12px;line-height:1.7;overflow-wrap:anywhere}.catalog-signature{display:block;margin-top:7px;font-size:10px;color:#8b9bad;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:18px}.legend>span{display:flex;align-items:center;gap:6px;font-size:10px;color:#8b98a9}.empty{padding:35px 0}.empty h2{margin:0 0 8px}.empty p{color:var(--muted);font-size:13px}.source-manifest{font-size:11px;color:#7a8ca2;margin-top:25px}.source-manifest summary{cursor:pointer}.source-manifest dl{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:10px 0}.source-manifest dd{margin:0 0 8px;overflow-wrap:anywhere;font:10px/1.7 Consolas,monospace;color:#94a1b2}.backdrop{display:none}.live-status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#243447;color:#fff;padding:6px 12px;border-radius:5px;font-size:12px;z-index:80;pointer-events:none}.live-status:empty{display:none}[hidden]{display:none!important}
+@media(min-width:1600px){.layout{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-width:1180px){:root{--sidebar:240px;--toc:0px}.layout{grid-template-columns:var(--sidebar) minmax(0,1fr)}.toc{display:none}.document{padding:30px 30px 55px}.topbar{gap:18px}.search-box{margin-left:0}.top-link{font-size:11px}}
+@media(max-width:760px){:root{--header:62px}.topbar{padding:0 14px;gap:10px}.nav-toggle{display:block}.brand-mark{display:none}.brand strong{font-size:12px}.brand small{display:none}.search-key,.top-link{display:none}.search-box{min-width:80px}.search-box input{padding-right:10px;font-size:11px}.layout{display:block}.sidebar{display:none;position:fixed;top:var(--header);left:0;width:min(310px,84vw);height:calc(100dvh - var(--header));z-index:50;border-right:1px solid #cfd9e6;padding:20px}.document{padding:26px 19px 45px}body[data-nav-open=true] .sidebar{display:block}body[data-nav-open=true] .backdrop{display:block;position:fixed;inset:var(--header) 0 0;background:#24344744;border:0;border-radius:0;z-index:40}h1{font-size:25px}.catalog-row{gap:8px}.catalog-row>a{font-size:13px}.status{font-size:10px}.evidence-item dl{grid-template-columns:51px minmax(0,1fr);gap:5px 8px}.code-block pre{font-size:11px;padding:13px}.code-header{padding:8px 10px;gap:8px}.code-title{gap:5px}.breadcrumb{font-size:11px}.catalog-meta{gap:8px 18px}.summary{font-size:13px}.signature{font-size:11px}.notes{font-size:12px}.entry-footer{font-size:10px}}
+@media print{.topbar,.sidebar,.toc,.backdrop,.copy-button,.live-status{display:none!important}.layout{display:block}.document{padding:0}.code-block pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}.code-block,.evidence-item{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}body{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#document">跳到正文</a>
+<header class="topbar">
+  <button id="nav-toggle" class="nav-toggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">TN</span><span><strong>游戏研究参考</strong><small>Task Nexus 开发文档</small></span></a>
+  <div class="search-box"><label class="sr-only" for="search">搜索标题、函数、字段或代码</label><svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="搜索标题、函数、字段或代码" autocomplete="off" spellcheck="false"><kbd class="search-key">Ctrl K</kbd></div>
+  <a class="top-link" href="../reverse-engineering-report.html">研究报告</a>
+</header>
+<button id="backdrop" class="backdrop" aria-label="关闭目录" tabindex="-1"></button>
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="文档目录">
+    <a class="index-link" href="#">全部条目</a>
+    <div class="filter-grid">
+      <label><span class="sidebar-label">模块</span><select id="module-filter"><option value="">全部模块</option></select></label>
+      <label><span class="sidebar-label">证据等级</span><select id="status-filter"><option value="">全部等级</option><option value="observed">直接证据</option><option value="inferred">关联推断</option><option value="hypothesis">研究假设</option><option value="unknown">待核验</option></select></label>
+    </div>
+    <div class="sidebar-count"><span id="result-count" aria-live="polite"></span><button id="clear-filters" class="plain-button" hidden>清除筛选</button></div>
+    <nav id="entry-navigation" aria-label="条目"></nav>
+    <div class="sidebar-footer"><span id="source-count"></span><br><a href="README.md">条目格式与生成方法</a></div>
+  </aside>
+  <main id="document" class="document" tabindex="-1"></main>
+  <aside id="toc" class="toc" aria-label="本页目录"></aside>
+</div>
+<div id="copy-status" class="live-status" role="status" aria-live="polite"></div>
+<script id="reference-data" type="application/json">%%REFERENCE_DATA%%</script>
+<script>
+'use strict';
+(() => {
+  const data = JSON.parse(document.getElementById('reference-data').textContent);
+  const entries = data.entries;
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const statusNames = { observed: '直接证据', inferred: '关联推断', hypothesis: '研究假设', unknown: '待核验' };
+  const kindNames = { function:'函数', field:'字段', constant:'常量', type:'类型', struct:'结构', format:'格式', enum:'枚举', flow:'流程', asset:'资源', tool:'工具', note:'说明', research_map:'研究地图', methodology:'研究方法', type_locator:'类型定位' };
+  const sourceNames = { disassembly:'反汇编原文', decompiled:'反编译结果', pseudocode:'说明性伪代码', project_source:'本项目代码', external_source:'上游工具代码', raw_excerpt:'原始摘录', example:'示例' };
+  const statusDescriptions = { observed:'直接证据仅覆盖条目列出的观察范围；静态定位不等于运行时调用验证。', inferred:'结论来自已有证据之间的关联，尚不能当作已证明的运行行为。', hypothesis:'当前用于指导后续验证，不作为已实现行为或优化依据。', unknown:'证据不足或尚未核验；未知项和研究入口见下文。' };
+  const normalize = value => String(value || '').normalize('NFKC').toLocaleLowerCase();
+  const searchIndex = new Map(entries.map(entry => [entry.id, normalize(JSON.stringify(entry))]));
+  const state = { query:'', module:'', status:'', activeId:null };
+  const main = document.getElementById('document');
+  const toc = document.getElementById('toc');
+  const search = document.getElementById('search');
+  const moduleFilter = document.getElementById('module-filter');
+  const statusFilter = document.getElementById('status-filter');
+  const node = (tag, className, text) => { const item = document.createElement(tag); if (className) item.className = className; if (text != null) item.textContent = text; return item; };
+  const list = value => Array.isArray(value) ? value : [];
+  const moduleName = entry => entry.module || '未分组';
+  const entryStatus = entry => Object.hasOwn(statusNames, entry.status) ? entry.status : 'unknown';
+  const route = (id, section) => '#entry=' + encodeURIComponent(id) + (section ? '&section=' + encodeURIComponent(section) : '');
+  function badge(entry) { const status = entryStatus(entry); return node('span', 'status status-' + status, statusNames[status]); }
+  function safeUrl(value) { try { const url = new URL(value, location.href); return ['http:','https:','file:'].includes(url.protocol) ? url.href : null; } catch { return null; } }
+  function setNavigation(open) { document.body.dataset.navOpen = String(open); const button = document.getElementById('nav-toggle'); button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? '关闭目录' : '打开目录'); }
+  function matches() { const tokens = normalize(state.query).trim().split(/\s+/).filter(Boolean); return entries.filter(entry => (!state.module || moduleName(entry) === state.module) && (!state.status || entryStatus(entry) === state.status) && tokens.every(token => searchIndex.get(entry.id).includes(token))); }
+  function groups(values) { const result = new Map(); for (const entry of values) { const name = moduleName(entry); if (!result.has(name)) result.set(name, []); result.get(name).push(entry); } return result; }
+  function renderNavigation(values) {
+    const navigation = document.getElementById('entry-navigation'); navigation.replaceChildren();
+    document.getElementById('result-count').textContent = values.length + ' / ' + entries.length + ' 个条目';
+    document.getElementById('clear-filters').hidden = !(state.query || state.module || state.status);
+    for (const [name, valuesInGroup] of groups(values)) {
+      const section = node('div', 'nav-group'); section.append(node('h2', '', name));
+      const links = node('ul', 'entry-nav');
+      for (const entry of valuesInGroup) { const li = node('li'); const link = node('a', '', entry.title); link.href = route(entry.id); if (state.activeId === entry.id) link.setAttribute('aria-current', 'page'); link.addEventListener('click', () => setNavigation(false)); li.append(link); links.append(li); }
+      section.append(links); navigation.append(section);
+    }
+    if (!values.length) navigation.append(node('p', 'muted', '没有匹配条目。'));
+  }
+  function appendSection(title, id, body, tocList) {
+    const section = node('section', 'doc-section'); section.id = 'section-' + id; section.append(node('h2', '', title)); section.append(body); main.append(section);
+    const li = node('li'); const link = node('a', '', title); link.href = route(state.activeId, id); li.append(link); tocList.append(li);
+  }
+  function renderCatalog(values) {
+    document.title = '游戏研究参考 · Task Nexus'; main.replaceChildren(); toc.replaceChildren();
+    const header = node('header', 'document-header'); header.append(node('h1', '', state.query ? '搜索结果' : state.module || '游戏研究参考'));
+    const intro = state.query ? '搜索：' + state.query : '函数、字段、资源格式与研究入口。原始证据、关联推断和未核验内容分别标注。';
+    header.append(node('p', 'summary', intro));
+    const meta = node('div', 'catalog-meta'); meta.append(node('span', '', values.length + ' 个条目'), node('span', '', groups(values).size + ' 个模块'), node('span', '', data.manifest.length + ' 份数据文件')); header.append(meta);
+    const legend = node('div', 'legend'); for (const key of Object.keys(statusNames)) { const item = node('span'); item.append(badge({status:key})); legend.append(item); } header.append(legend); main.append(header);
+    if (!values.length) { const empty = node('div', 'empty'); empty.append(node('h2', '', '没有匹配条目'), node('p', '', '尝试更短的函数名、字段名或地址，或清除模块与证据等级筛选。')); const reset = node('button', '', '清除筛选'); reset.addEventListener('click', clearFilters); empty.append(reset); main.append(empty); }
+    for (const [name, valuesInGroup] of groups(values)) {
+      const section = node('section', 'doc-section'); section.append(node('h2', '', name)); const ul = node('ul', 'catalog-list');
+      for (const entry of valuesInGroup) { const li = node('li'); const row = node('div', 'catalog-row'); const a = node('a', '', entry.title); a.href = route(entry.id); row.append(a, badge(entry)); li.append(row); if (entry.summary) li.append(node('p', '', entry.summary.length > 180 ? entry.summary.slice(0,180) + '…' : entry.summary)); if (entry.signature) li.append(node('code', 'catalog-signature', entry.signature)); ul.append(li); }
+      section.append(ul); main.append(section);
+    }
+    const details = node('details', 'source-manifest'); details.append(node('summary', '', '数据来源与生成记录')); const dl = node('dl');
+    for (const file of data.manifest) { dl.append(node('dt', '', file.file + '（' + file.entries + ' 条）'), node('dd', '', 'SHA-256 ' + file.sha256)); } details.append(dl, node('p', '', '生成于 ' + data.generatedAt)); main.append(details);
+  }
+  async function copyCode(content, button) {
+    try {
+      try { if (!navigator.clipboard) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(content); }
+      catch { const area = node('textarea'); area.value = content; area.style.cssText = 'position:fixed;top:-9999px;left:0'; document.body.append(area); area.select(); const copied = document.execCommand('copy'); area.remove(); if (!copied) throw new Error('Clipboard denied'); }
+      button.textContent = '已复制'; document.getElementById('copy-status').textContent = '代码已复制';
+    } catch { document.getElementById('copy-status').textContent = '无法访问剪贴板，请选中代码复制。'; }
+    window.setTimeout(() => { button.textContent = '复制代码'; document.getElementById('copy-status').textContent = ''; }, 2200);
+  }
+  function renderEntry(entry) {
+    document.title = entry.title + ' · 游戏研究参考'; main.replaceChildren(); toc.replaceChildren();
+    const header = node('header', 'document-header'); const crumb = node('div', 'breadcrumb'); const home = node('a', '', '全部条目'); home.href = '#'; home.addEventListener('click', () => {clearFilters();setNavigation(false);}); crumb.append(home, node('span', '', '/'), node('span', '', moduleName(entry))); header.append(crumb);
+    const tags = node('div', 'entry-tags'); if (entry.kind) tags.append(node('span', 'kind-tag', kindNames[entry.kind] || entry.kind)); tags.append(badge(entry)); header.append(tags, node('h1', '', entry.title));
+    if (entry.summary) header.append(node('p', 'summary', entry.summary)); header.append(node('p', 'evidence-note', statusDescriptions[entryStatus(entry)])); main.append(header);
+    if (entry.signature) { const pre = node('pre', 'signature'); pre.append(node('code', '', entry.signature)); main.append(pre); }
+    toc.append(node('h2', '', '本页目录')); const tocList = node('ul'); toc.append(tocList);
+    if (list(entry.code).length) {
+      const body = node('div'); entry.code.forEach((block,index) => { const box = node('div', 'code-block'); const bar = node('div', 'code-header'); const title = node('div', 'code-title'); title.append(node('strong', '', block.label || '代码 ' + (index+1))); const source = sourceNames[block.sourceKind] || block.sourceKind || '来源类型未标注'; const sourceTag = node('span', 'source-kind', source); if (['pseudocode','example'].includes(block.sourceKind)) sourceTag.classList.add('source-kind-' + block.sourceKind); title.append(sourceTag); if (block.language) title.append(node('span', 'mono', block.language)); const copy = node('button', 'copy-button', '复制代码'); copy.setAttribute('aria-label', '复制代码：' + (block.label || index+1)); copy.addEventListener('click', () => copyCode(block.content,copy)); bar.append(title,copy); const pre = node('pre'); pre.tabIndex = 0; pre.setAttribute('aria-label', block.label || '代码 ' + (index+1)); const code = node('code', '', block.content); pre.append(code); box.append(bar,pre); body.append(box); }); appendSection('代码与签名', 'code', body, tocList);
+    }
+    if (list(entry.relations).length) {
+      const body = node('ul', 'relations'); for (const relation of entry.relations) { const li = node('li'); const target = byId.get(relation.target); if (target) { const a = node('a', '', relation.label || target.title); a.href = route(target.id); li.append(a); } else { li.append(node('span', 'unresolved', relation.label || relation.target),node('span', 'relation-state', '目标尚未收录')); } if (relation.note) li.append(node('p', '', relation.note)); body.append(li); } appendSection('关联条目', 'relations', body, tocList);
+    }
+    if (list(entry.evidence).length) {
+      const body = node('div', 'evidence-list'); for (const evidence of entry.evidence) { const box = node('div', 'evidence-item'); if (evidence.detail) box.append(node('p', '', evidence.detail)); const dl = node('dl'); for (const [key,label] of [['path','文件'],['sha256','SHA-256'],['rva','RVA'],['offset','偏移']]) { if (evidence[key]) { const dd = node('dd'); dd.append(node('code', '', evidence[key])); dl.append(node('dt', '', label),dd); } } box.append(dl); body.append(box); } appendSection('证据定位', 'evidence', body, tocList);
+    }
+    for (const [key,title,id,className] of [['unknowns','尚未确认','unknowns','notes unknowns'],['researchNotes','后续研究','research','notes']]) if (list(entry[key]).length) { const ul = node('ul',className); for (const text of entry[key]) ul.append(node('li','',text)); appendSection(title,id,ul,tocList); }
+    if (list(entry.sources).length) { const ul = node('ul', 'references'); for (const source of entry.sources) { const li = node('li'); const url = safeUrl(source.url); if (url) { const a = node('a','',source.title || source.url); a.href = url; if (/^https?:/.test(url)) { a.target='_blank'; a.rel='noopener noreferrer'; } li.append(a); } else li.append(node('span','',source.title || source.url)); li.append(node('span','reference-url',source.url)); ul.append(li); } appendSection('来源资料','sources',ul,tocList); }
+    const footer = node('footer','entry-footer'); footer.append(node('span','',entry.sourceFile),node('code','',entry.id)); main.append(footer);
+  }
+  function render() { const values = matches(); renderNavigation(values); const entry = state.activeId && byId.get(state.activeId); if (entry) renderEntry(entry); else if (state.activeId) { main.replaceChildren(node('h1','','条目尚未收录'),node('p','muted',state.activeId)); toc.replaceChildren(); } else renderCatalog(values); }
+  function readRoute() { const params = new URLSearchParams(location.hash.slice(1)); state.activeId = params.get('entry'); render(); const section = params.get('section'); if (section) requestAnimationFrame(() => document.getElementById('section-'+section)?.scrollIntoView()); else if (location.hash !== '#document') window.scrollTo(0,0); }
+  function showResults() { state.activeId = null; if (location.hash) history.replaceState(null,'',location.href.split('#')[0]); render(); window.scrollTo(0,0); }
+  function clearFilters() { state.query='';state.module='';state.status='';search.value='';moduleFilter.value='';statusFilter.value='';showResults(); }
+  for (const name of groups(entries).keys()) { const option = node('option','',name); option.value=name;moduleFilter.append(option); }
+  search.addEventListener('input', () => {state.query=search.value;showResults();});
+  moduleFilter.addEventListener('change', () => {state.module=moduleFilter.value;showResults();});
+  statusFilter.addEventListener('change', () => {state.status=statusFilter.value;showResults();});
+  document.getElementById('clear-filters').addEventListener('click',clearFilters);
+  document.getElementById('nav-toggle').addEventListener('click', () => setNavigation(document.body.dataset.navOpen !== 'true'));
+  document.getElementById('backdrop').addEventListener('click', () => setNavigation(false));
+  document.querySelectorAll('a[href="#"]').forEach(link => link.addEventListener('click', () => {clearFilters();setNavigation(false);}));
+  document.addEventListener('keydown',event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {event.preventDefault();search.focus();search.select();} if(event.key==='Escape') {setNavigation(false);if(document.activeElement===search){search.blur();}} });
+  window.addEventListener('hashchange',readRoute);
+  document.getElementById('source-count').textContent=data.manifest.length+' 份数据文件 / 离线文档';
+  readRoute();
+})();
+</script>
+</body>
+</html>

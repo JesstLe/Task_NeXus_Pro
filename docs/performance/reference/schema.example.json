@@ -1,0 +1,42 @@
+[
+  {
+    "id": "example-entry-id",
+    "title": "示例函数或字段",
+    "kind": "function",
+    "module": "示例模块",
+    "status": "observed",
+    "summary": "条目说明。示例文件不参与文档生成。",
+    "signature": "ReturnType FunctionName(ArgumentType argument)",
+    "code": [
+      {
+        "language": "asm",
+        "label": "函数附近的反汇编摘录",
+        "sourceKind": "disassembly",
+        "content": "; 填写实际摘录，并保留未知项，不补造指令。"
+      },
+      {
+        "language": "cpp",
+        "label": "便于说明的伪代码",
+        "sourceKind": "pseudocode",
+        "content": "// 伪代码，不是游戏源码。"
+      }
+    ],
+    "relations": [
+      { "label": "相关字段", "target": "another-entry-id", "note": "已观察到的引用或仅待研究的关联，需在此区分。" }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts/example/evidence.json",
+        "sha256": "",
+        "rva": "0x00000000",
+        "offset": "0x00000000",
+        "detail": "证据来源、工具、上下文、指纹缺失原因或观察范围。"
+      }
+    ],
+    "unknowns": ["尚未验证的调用条件。"],
+    "researchNotes": ["后续研究入口与可复验步骤。"],
+    "sources": [
+      { "title": "已有研究报告", "url": "../reverse-engineering-report.html" }
+    ]
+  }
+]

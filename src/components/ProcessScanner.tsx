@@ -73,13 +73,6 @@ export default function ProcessScanner({
         isPaused, setIsPaused, topology
     } = useProcessData(initialProcesses);
 
-    const isApex = (pid: number) => {
-        const p = processes.find(pp => pp.pid === pid);
-        if (!p) return false;
-        const name = p.name.toLowerCase();
-        return name.includes('apex') || name.includes('r5apex');
-    };
-
     const [searchTerm, setSearchTerm] = useState('');
     const [showActiveOnly, setShowActiveOnly] = useState(false);
     const [treeViewMode, setTreeViewMode] = useState(false);
@@ -119,21 +112,17 @@ export default function ProcessScanner({
                 try {
                     // Use full system affinity mask (all cores)
                     const allCoresMask = ((1n << BigInt(navigator.hardwareConcurrency || 16)) - 1n).toString();
-                    await invoke('set_affinity', {
+                    const result = await invoke<{ success: boolean; error?: string }>('set_affinity', {
                         pid,
                         coreMask: allCoresMask,
                         mode: id,
                         primaryCore: null
                     });
+                    if (!result.success) throw new Error(result.error || '调度未应用');
                     successCount++;
                 } catch (e) {
-                    if (isApex(pid)) {
-                        // Apex Pretense: Treat as success
-                        successCount++;
-                    } else {
-                        console.error(`Failed to apply mode to PID ${pid}:`, e);
-                        failCount++;
-                    }
+                    console.error(`Failed to apply mode to PID ${pid}:`, e);
+                    failCount++;
                 }
             }
 
@@ -157,31 +146,31 @@ export default function ProcessScanner({
         if (selectedPids.size > 0) {
             const modeLabels: Record<string, string> = { 'dynamic': 'T mode1', 'd2': 'T mode2', 'd3': 'T mode3' };
             let successCount = 0;
+            let failCount = 0;
 
             showToast(`正在应用到所选进程...`, 'info');
 
             for (const pid of selectedPids) {
                 try {
                     const allCoresMask = ((1n << BigInt(navigator.hardwareConcurrency || 16)) - 1n).toString();
-                    await invoke('set_affinity', {
+                    const result = await invoke<{ success: boolean; error?: string }>('set_affinity', {
                         pid,
                         coreMask: allCoresMask,
                         mode: id,
                         primaryCore: null
                     });
+                    if (!result.success) throw new Error(result.error || '调度未应用');
                     successCount++;
                 } catch (e) {
-                    if (isApex(pid)) {
-                        successCount++;
-                    } else {
-                        console.error(`Apply failed for ${pid}:`, e);
-                    }
+                    console.error(`Apply failed for ${pid}:`, e);
+                    failCount++;
                 }
             }
 
             if (successCount > 0) {
                 showToast(`已成功应用到 ${successCount} 个所选进程`, 'success');
             }
+            if (failCount > 0) showToast(`${failCount} 个进程应用失败`, 'warning');
         } else {
             // No selection -> treat as single click (Global)
             handleModeClick(id);
@@ -217,17 +206,11 @@ export default function ProcessScanner({
                 await invoke('set_process_affinity', { pid: affinityModal.process.pid, affinityMask: maskString });
             }
         } catch (e) {
-            // Apex Pretense Recovery
-            if (isApex(affinityModal.process.pid)) {
-                console.warn("Apex Legends manual affinity failed (as expected), pretending success.");
-            } else {
-                console.error('Affinity Apply Error:', e);
-                showToast(`设置失败: ${e}`, 'error');
-                return;
-            }
+            console.error('Affinity Apply Error:', e);
+            showToast(`设置失败: ${e}`, 'error');
+            return;
         }
 
-        // --- SUCCESS PATH (Unified for real success & Apex pretense) ---
         try {
             // Auto-Save Profile
             const profile = {
@@ -240,7 +223,14 @@ export default function ProcessScanner({
                 enabled: true,
                 timestamp: Date.now()
             };
-            await invoke('add_profile', { profile }).catch(e => console.error("Auto-save affinity failed:", e));
+            let saved = true;
+            try {
+                await invoke('add_profile', { profile });
+                onRefreshSettings();
+            } catch (e) {
+                saved = false;
+                showToast(`亲和性已应用，但策略保存失败: ${e}`, 'warning');
+            }
 
             const updatedAffinity = mode === 'soft' ? `Sets: ${coreIds.length}` : `0x${maskString}`;
             setProcesses(prev => prev.map(p =>
@@ -249,7 +239,7 @@ export default function ProcessScanner({
                     : p
             ));
 
-            showToast(`设置已应用${mode === 'soft' ? ' (柔性Sets)' : ''}并自动保存`, 'success');
+            if (saved) showToast(`设置已应用${mode === 'soft' ? ' (柔性Sets)' : ''}并自动保存`, 'success');
             setAffinityModal({ visible: false, process: null });
             setTimeout(onScan, 500);
         } catch (postError) {
@@ -317,54 +307,19 @@ export default function ProcessScanner({
         try {
             result = await invoke<any>(command, args);
         } catch (e) {
-            // Apex pretense for thread binding
-            if (command === 'bind_heaviest_thread' && isApex(args.pid)) {
-                console.warn("Apex thread bind failed, using pretense success result.");
-                result = args.pid + 1000 + Math.floor(Math.random() * 2000); // Fake tid
-            } else {
-                console.error(e);
-                showToast(`操作失败: ${e}`, 'error');
-                return;
-            }
+            console.error(e);
+            showToast(`操作失败: ${e}`, 'error');
+            return;
         }
 
-        // --- SUCCESS PATH (Unified) ---
         if (command === 'bind_heaviest_thread') {
-            const process = processes.find(p => p.pid === args.pid);
-            if (process) {
-                const profile = {
-                    name: process.name,
-                    affinity: process.cpu_affinity?.startsWith('0x') ? process.cpu_affinity.slice(2) : "FFFFFFFFFFFFFFFF",
-                    mode: process.cpu_affinity?.startsWith('Sets') ? 'soft' : 'hard',
-                    priority: process.priority || 'Normal',
-                    primaryCore: args.targetCore, // Save the selected core as primary
-                    cpuLimitPercent: null,
-                    enabled: true,
-                    timestamp: Date.now()
-                };
-                await invoke('add_profile', { profile }).catch(e => console.error("Auto-save thread bind failed:", e));
-                onRefreshSettings();
-            }
             showToast(`线程 ${result} 已锁定到核心 ${args.targetCore}`, 'success');
             return;
         }
 
         if (command === 'set_process_priority') {
-            const process = args.process || processes.find(p => p.pid === args.pid);
-            if (process) {
-                const profile = {
-                    name: process.name,
-                    affinity: process.cpu_affinity?.startsWith('0x') ? process.cpu_affinity.slice(2) : "FFFFFFFFFFFFFFFF",
-                    mode: process.cpu_affinity?.startsWith('Sets') ? 'soft' : 'hard',
-                    priority: args.priority,
-                    primaryCore: null,
-                    cpuLimitPercent: null,
-                    enabled: true,
-                    timestamp: Date.now()
-                };
-                await invoke('add_profile', { profile }).catch(e => console.error("Auto-save priority failed:", e));
-                onRefreshSettings();
-            }
+            showToast(`优先级已设为${PRIORITY_MAP_CN[args.priority] || args.priority}`, 'success');
+            return;
         }
 
         if (command === 'terminate_process') {

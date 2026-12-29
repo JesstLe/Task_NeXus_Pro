@@ -1,0 +1,383 @@
+[
+  {
+    "module": "状态集合与输入配置",
+    "sources": [
+      {
+        "title": "状态集合重建、位图与输入配置报告",
+        "url": "../state-sets.md"
+      }
+    ],
+    "id": "state-set-scope",
+    "title": "状态集合全量重建：2327个定义与683610条保存关系",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "复用3个固定载荷，读出36个可播放动作组、57774个状态记录、23092个不同状态hash；状态集合归档保存2327个定义、20007条状态成员记录。离线模型重建全部2327个集合，与683610条保存成员关系完全一致；这是数据等价证据，不是原生方法恢复。",
+    "code": [
+      {
+        "language": "json",
+        "label": "各自粒度与全量比较计数；状态记录、不同hash与成员关系分开",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"flat_state_records\": 57774,\n  \"distinct_flat_state_hashes\": 23092,\n  \"direct_motion_id_counts\": {\n    \"zero\": 4834,\n    \"matched\": 52940\n  },\n  \"blend_motion_id_counts\": {\n    \"zero\": 4856,\n    \"matched\": 17025\n  },\n  \"set_definitions\": 2327,\n  \"state_membership_rows\": 20007,\n  \"saved_membership_pairs\": 683610,\n  \"model_counts\": {\n    \"full_model_exact_sets\": 2327,\n    \"exclude_after_union_exact_sets\": 2327,\n    \"no_referenced_set_union_exact_sets\": 2181,\n    \"no_short_name_expansion_exact_sets\": 1563\n  },\n  \"fixed_point\": {\n    \"changed_passes\": 2,\n    \"stability_check_pass\": 3\n  },\n  \"bitmap_positions\": 451,\n  \"bitmap_rows\": 20007,\n  \"bitmap_word_lengths\": {\n    \"15\": 20007\n  },\n  \"bitmap_rows_exact\": 20007,\n  \"alias_groups\": 964,\n  \"alias_groups_exact_flat\": 963\n}"
+      },
+      {
+        "language": "json",
+        "label": "消融反例：去掉集合引用或标签分组展开都不能全量吻合",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"full_model_exact_sets\": 2327,\n  \"exclude_after_union_exact_sets\": 2327,\n  \"no_referenced_set_union_exact_sets\": 2181,\n  \"no_short_name_expansion_exact_sets\": 1563\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "固定原样载荷；TextAsset pathID=-2962589453218656225，payload CAB offset=0x95f8994；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "固定原样载荷；TextAsset pathID=1312901769205203018，payload CAB offset=0xa1018a8；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "固定原样载荷；TextAsset pathID=6509552020447223016，payload CAB offset=0x9947068；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts/game-research/state-sets/reconstructed-sets.json",
+        "sha256": "1cbdf65a8e34b6e69c5459b3aab19a7e2257da56a35b05686a7dd5dd29bcdde8",
+        "detail": "全部2327个重建结果；包含空集合，不省略无成员定义。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "实际离线重建函数",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "保存位图",
+        "target": "state-set-bitmap"
+      },
+      {
+        "label": "输入配置引用",
+        "target": "input-state-guard-links"
+      }
+    ],
+    "unknowns": [
+      "复原的是可验证的数据关系和离线等价操作，没有取得游戏调用该关系的原生函数。",
+      "类名、时钟、更新条件、线程及动作有效窗口尚未由这些关系证明。"
+    ]
+  },
+  {
+    "module": "状态集合与输入配置",
+    "sources": [
+      {
+        "title": "状态集合重建、位图与输入配置报告",
+        "url": "../state-sets.md"
+      }
+    ],
+    "id": "state-set-reconstruction",
+    "title": "状态集合算法：按索引展开标签分组、排除与引用并集",
+    "kind": "algorithm_reconstruction",
+    "status": "inferred",
+    "signature": "state_set_model.reconstruct(definitions, by_layer_short, ...) — 本项目离线数据重建函数，不是游戏方法签名",
+    "summary": "候选公式先合并直接状态及按flat记录索引筛选的标签分组状态，处理排除项，再求引用集合并集的不动点。2次改变后第3轮稳定，与2327个定义全部吻合。去掉引用只匹配2181个，去掉标签分组展开只匹配1563个。排除在并集前/后两种顺序本快照均吻合，原始顺序不能据此确定。",
+    "code": [
+      {
+        "language": "python",
+        "label": "真实离线重建代码；可复现全量关系，未冒充反编译原方法",
+        "sourceKind": "project_source",
+        "content": "def reconstruct(definitions,by_layer_short,include_references=True,exclude_after=False,use_short=True):\n    base={};excluded={}\n    for key,d in definitions.items():\n        value=set(d[\"direct_states\"])\n        if use_short:\n            for layer in d[\"layer_ordinals\"]:\n                for short in d[\"short_hashes\"]:value.update(by_layer_short.get((layer,short),()))\n        base[key]=value;excluded[key]=set(d[\"excluded_states\"])\n        if not set(d[\"referenced_sets\"]).issubset(definitions):raise ValueError(\"Unresolved set reference\")\n    current={k:v-excluded[k] for k,v in base.items()}\n    changed_passes=0\n    for _ in range(len(definitions)+1):\n        nxt={}\n        for key,d in definitions.items():\n            value=set(base[key] if exclude_after else base[key]-excluded[key])\n            if include_references:\n                for dependency in d[\"referenced_sets\"]:value.update(current[dependency])\n            if exclude_after:value.difference_update(excluded[key])\n            nxt[key]=value\n        if nxt==current:return current,{\"changed_passes\":changed_passes,\"stability_check_pass\":changed_passes+1}\n        if any(not current[k].issubset(nxt[k]) for k in current):raise ValueError(\"Model ceased to be monotone\")\n        current=nxt;changed_passes+=1\n    raise ValueError(\"Finite positive-union model did not reach a fixed point\")\n"
+      },
+      {
+        "language": "json",
+        "label": "wire字段到研究别名的推断映射；并非原C#字段声明",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"wire\": \"record.f1\",\n    \"research_alias\": \"set_hash\"\n  },\n  {\n    \"wire\": \"record.f2[]\",\n    \"research_alias\": \"direct_states\"\n  },\n  {\n    \"wire\": \"record.f3[]\",\n    \"research_alias\": \"short_hashes\",\n    \"semantic_note\": \"旧研究别名；第十一阶段具名Tag字段全部匹配flat f2，不能称为原生shortNameHash\"\n  },\n  {\n    \"wire\": \"record.f4[]\",\n    \"research_alias\": \"referenced_sets\"\n  },\n  {\n    \"wire\": \"record.f5[]\",\n    \"research_alias\": \"layer_ordinals\"\n  },\n  {\n    \"wire\": \"record.f6[]\",\n    \"research_alias\": \"excluded_states\"\n  }\n]"
+      },
+      {
+        "language": "json",
+        "label": "3个实际定义及原位/hash；所有输入值来自载荷",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"set_hash\": 3115106207,\n    \"source_value_offset\": 434526,\n    \"record_sha256\": \"fa2d2470d1b6d2e5f6ea085d45f62352e9d86993ee68f50e8acb14262e3fba75\",\n    \"direct_states\": [],\n    \"short_hashes\": [\n      1778302780,\n      868579408,\n      3908488817\n    ],\n    \"referenced_sets\": [],\n    \"layer_ordinals\": [\n      0\n    ],\n    \"excluded_states\": []\n  },\n  {\n    \"set_hash\": 2448431506,\n    \"source_value_offset\": 1494,\n    \"record_sha256\": \"acc2b7264d5eeac32c7f23404ddb143c7535c1d19ba99e6cf73e9c61c787f937\",\n    \"direct_states\": [\n      834107030,\n      805269192,\n      1153676532,\n      1296895528,\n      2748597490,\n      2934815622,\n      4088148023\n    ],\n    \"short_hashes\": [\n      3936252369,\n      1274982863,\n      2653352724,\n      1200166983,\n      2768179342\n    ],\n    \"referenced_sets\": [\n      1866748266,\n      11728837,\n      2198552821\n    ],\n    \"layer_ordinals\": [\n      0\n    ],\n    \"excluded_states\": []\n  },\n  {\n    \"set_hash\": 2360932961,\n    \"source_value_offset\": 244228,\n    \"record_sha256\": \"682cf3c46d81895b566cf5bed7094f6b54223be0c7b2944b5c7d8d6c4b36c67d\",\n    \"direct_states\": [\n      3943316561,\n      628120524,\n      3162049142,\n      3414047456\n    ],\n    \"short_hashes\": [\n      1649897198,\n      3592805508,\n      3432772618,\n      2938448254,\n      1047137465,\n      3505260662,\n      3185193928,\n      1984236566,\n      3490068614,\n      856651010,\n      3464688329,\n      2842217461,\n      2887194134,\n      2775318249,\n      423851085,\n      1585288941,\n      2439230674,\n      2596250889,\n      2846173028,\n      3795803248,\n      1723532635\n    ],\n    \"referenced_sets\": [],\n    \"layer_ordinals\": [\n      0,\n      3,\n      6,\n      7\n    ],\n    \"excluded_states\": [\n      1128030970,\n      2678693937,\n      757097261,\n      4133485195,\n      1729158988,\n      4242724964,\n      3009972387,\n      172675393,\n      2600858758,\n      1098570915,\n      105629232,\n      795270516,\n      1874697354,\n      4277320013,\n      1202789960,\n      3372505698,\n      3864219573,\n      1998350962,\n      817245918,\n      95312636,\n      4045954038,\n      1617395249,\n      1588211465,\n      3732885025,\n      160507019,\n      2564686156,\n      1367985428,\n      3895947969,\n      1217592405,\n      133503487,\n      3998709642,\n      3969590902\n    ]\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "固定原样载荷；TextAsset pathID=-2962589453218656225，payload CAB offset=0x95f8994；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "固定原样载荷；TextAsset pathID=1312901769205203018，payload CAB offset=0xa1018a8；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "固定原样载荷；TextAsset pathID=6509552020447223016，payload CAB offset=0x9947068；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts/game-research/state-sets/definitions.json",
+        "sha256": "86321b8924611d619562f23d93f8c5db24e53af9bdd030b3f47e68891860b748",
+        "detail": "全量输入定义，wire偏移与record SHA256逐条保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原数据与反例范围",
+        "target": "state-set-scope"
+      },
+      {
+        "label": "状态/动画连接",
+        "target": "state-motion-links"
+      },
+      {
+        "label": "位图查询",
+        "target": "state-set-bitmap"
+      }
+    ],
+    "unknowns": [
+      "本数据无法区分排除项在引用并集前或后处理；合成反例证明这两种操作在其他数据上确实可不同。",
+      "不动点公式与保存数据全量一致，仍不能证明原游戏使用同样循环、容器、计算时机或缓存策略。",
+      "f5是通过全量重建支持的flat子记录序号选择，不赋予未取得的原枚举名。"
+    ]
+  },
+  {
+    "module": "状态集合与输入配置",
+    "sources": [
+      {
+        "title": "状态集合重建、位图与输入配置报告",
+        "url": "../state-sets.md"
+      }
+    ],
+    "id": "state-set-bitmap",
+    "title": "451项索引与15个uint32词：20007条保存位图完全对应",
+    "kind": "algorithm_reconstruction",
+    "status": "inferred",
+    "summary": "归档根f4保存451个不同集合hash的有序索引，根f3有20007条状态位图，各15个32位词。按index//32和1<<(index%32)重建后，300105个保存词全部相等；每行最后29个未索引位为0。其余1876个集合没有该索引，不能将缺索引当作成员关系false。",
+    "code": [
+      {
+        "language": "python",
+        "label": "离线构造保存位图；不是已恢复的运行时内存布局",
+        "sourceKind": "project_source",
+        "content": "def compile_words(tags,positions,word_count=15):\n    words=[0]*word_count\n    for tag in tags:\n        index=positions.get(tag)\n        if index is not None:\n            if not 0<=index<word_count*32:raise ValueError(\"Index exceeds word array\")\n            words[index//32]|=1<<(index%32)\n    return words\n"
+      },
+      {
+        "language": "python",
+        "label": "离线查询；无索引显式返回None",
+        "sourceKind": "project_source",
+        "content": "def bitmap_contains(words,positions,tag):\n    index=positions.get(tag)\n    if index is None:return None\n    if not 0<=index<len(words)*32:raise ValueError(\"Index exceeds word array\")\n    return bool(words[index//32]&(1<<(index%32)))\n"
+      },
+      {
+        "language": "json",
+        "label": "实际有序映射和两行保存值",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"positions_first_12\": [\n    [\n      \"3217780344\",\n      0\n    ],\n    [\n      \"1711629262\",\n      1\n    ],\n    [\n      \"858616405\",\n      2\n    ],\n    [\n      \"2856422810\",\n      3\n    ],\n    [\n      \"3778995244\",\n      4\n    ],\n    [\n      \"2643534241\",\n      5\n    ],\n    [\n      \"1237993691\",\n      6\n    ],\n    [\n      \"3947811513\",\n      7\n    ],\n    [\n      \"3052599968\",\n      8\n    ],\n    [\n      \"2506221024\",\n      9\n    ],\n    [\n      \"2625521978\",\n      10\n    ],\n    [\n      \"777515608\",\n      11\n    ]\n  ],\n  \"source_state_word_samples\": {\n    \"305470284\": [\n      69206016,\n      3072,\n      0,\n      256,\n      0,\n      2048,\n      0,\n      68,\n      33554432,\n      268767488,\n      536885248,\n      16777280,\n      0,\n      0,\n      0\n    ],\n    \"2205826699\": [\n      67139072,\n      3072,\n      0,\n      256,\n      0,\n      2048,\n      0,\n      68,\n      301989888,\n      268439840,\n      537004032,\n      16777280,\n      4,\n      0,\n      0\n    ]\n  },\n  \"word_count\": 15,\n  \"indexed_bits\": 451\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "固定原样载荷；TextAsset pathID=-2962589453218656225，payload CAB offset=0x95f8994；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "固定原样载荷；TextAsset pathID=1312901769205203018，payload CAB offset=0xa1018a8；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "固定原样载荷；TextAsset pathID=6509552020447223016，payload CAB offset=0x9947068；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts/game-research/state-sets/bitmaps.json",
+        "sha256": "161d38e9a1e50a4fc3537843c30b3f5cb869cc450828f2685410f5ec7f170e44",
+        "detail": "全部20007行15词；索引顺序来自原f4，不按hash排序。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "全量集合重建",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "无位图索引的输入guard实例",
+        "target": "input-state-guard-links"
+      }
+    ],
+    "unknowns": [
+      "保存数据可以离线位查询，不证明原程序的加载顺序、内存地址、并发更新或实际查询函数。",
+      "位图成员关系是状态分类，不提供进入/退出时间，也不直接代表无敌或振刀有效期。"
+    ]
+  },
+  {
+    "module": "状态集合与输入配置",
+    "sources": [
+      {
+        "title": "状态集合重建、位图与输入配置报告",
+        "url": "../state-sets.md"
+      }
+    ],
+    "id": "state-motion-links",
+    "title": "可播放状态 → 64位动画ID：52940个直接引用与17025个节点引用",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "57774个flat状态记录中的52940个非零f6值全部精确匹配animation_info_archive的64位ID；节点f7.f9另有17025个非零值也全部匹配。964个标签分组分组与flat对应有963组完全一致，1组少1个成员，差异保留。对全部Action/Logic ID的直接wire检索为0，不把播放状态分类误当动作执行代码。",
+    "code": [
+      {
+        "language": "json",
+        "label": "原始ID连接、零引用与差异；没有补造BlendTree权重算法",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"direct\": {\n    \"zero\": 4834,\n    \"matched\": 52940\n  },\n  \"node_f7_f9\": {\n    \"zero\": 4856,\n    \"matched\": 17025\n  },\n  \"alias_groups\": 964,\n  \"alias_groups_exact\": 963,\n  \"differences\": [\n    {\n      \"short_hash\": 3155022568,\n      \"stored_members\": [\n        2059121813\n      ],\n      \"flat_members\": [\n        1233988443,\n        2059121813\n      ]\n    }\n  ],\n  \"action_id_scan\": {\n    \"action_ids\": 13075,\n    \"logic_ids\": 701,\n    \"fully_consumed_nodes\": 80587,\n    \"matches\": [],\n    \"max_depth\": 12,\n    \"max_nodes_per_animator\": 250000\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "2个实际状态/动画ID连接；64位ID以十进制字符串保留",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"animator\": \"battle_complex_face\",\n    \"animator_ordinal\": 0,\n    \"layer_ordinal\": 0,\n    \"state_ordinal\": 71,\n    \"state_hash\": 441332819,\n    \"short_hash\": 1778302780,\n    \"state_value_offset\": 118547,\n    \"state_record_sha256\": \"2e980470f04db4c67f52918376ea976bd9f1365a90f08d3ad12ad4ffe1a640bc\",\n    \"motion_id\": \"15948467401402548567\",\n    \"animation\": {\n      \"id\": \"15948467401402548567\",\n      \"name\": \"common_dodge_back_01\",\n      \"value_offset\": 2348628,\n      \"record_sha256\": \"db4e882f5e509bab24e844eb345a742533edea5564d04213536de4c750b854b8\"\n    },\n    \"blend_nodes\": []\n  },\n  {\n    \"animator\": \"battle_complex_face\",\n    \"animator_ordinal\": 0,\n    \"layer_ordinal\": 0,\n    \"state_ordinal\": 801,\n    \"state_hash\": 3372505573,\n    \"short_hash\": 2323553232,\n    \"state_value_offset\": 146252,\n    \"state_record_sha256\": \"2cbd4fa81e41e5f7ddaaf12eb14bc41eef00b1471764ce362f67dbb90edad50e\",\n    \"motion_id\": \"15342197352716002533\",\n    \"animation\": {\n      \"id\": \"15342197352716002533\",\n      \"name\": \"common_sprint_slide_in_01\",\n      \"value_offset\": 2143091,\n      \"record_sha256\": \"701040253adb3fa06ec4277ca0dcc70076f780984f2ea6a9c7860c52171a1921\"\n    },\n    \"blend_nodes\": []\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "固定原样载荷；TextAsset pathID=-2962589453218656225，payload CAB offset=0x95f8994；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "固定原样载荷；TextAsset pathID=1312901769205203018，payload CAB offset=0xa1018a8；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "固定原样载荷；TextAsset pathID=6509552020447223016，payload CAB offset=0x9947068；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts/game-research/state-sets/flat-states.json",
+        "sha256": "ce182cc06244a25d70fbb0d8e7bd4c41574c4a435347cf2e641974137e28c896",
+        "detail": "全部57774个原记录及引用；record offset/hash保留。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "状态选择规则",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "输入字段连接",
+        "target": "input-state-guard-links"
+      },
+      {
+        "label": "另一载荷中的Action ID连接",
+        "target": "global-event-action-links"
+      }
+    ],
+    "unknowns": [
+      "节点f7的数据支持动画引用关系，没有取得原生混合方程、父子索引语义或状态转换判断。",
+      "扫描36个动作组、80587个完整候选节点中无Action/Logic ID，只排除所查直接wire表示。",
+      "名称含dodge、shock、attack不自动证明当前播放、动作触发、碰撞窗口或成功判定。"
+    ]
+  },
+  {
+    "module": "状态集合与输入配置",
+    "sources": [
+      {
+        "title": "状态集合重建、位图与输入配置报告",
+        "url": "../state-sets.md"
+      }
+    ],
+    "id": "input-state-guard-links",
+    "title": "ActionBreakQueue.checkStateInfo：44状态集合及跨状态缓存连接",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "真实ActionBreakQueueConfig.checkStateInfo.setHash=-1179861089按32位原位模式对应3115106207，命中定义并重建44个成员，可连接common_dodge等动画名。该集合不在451项位图索引中，离线查询保留显式集合路径。CrossStateInputCacheConfig中30个非零StateFrom/StateTo字段全连接实际flat状态；8个Tag字段不混作State；第十一阶段已全部匹配flat字段2，详见状态与标签域条目。",
+    "code": [
+      {
+        "language": "json",
+        "label": "输入队列配置原位置、44个实际成员及关联动画名",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"class\": \"ActionBreakQueueConfig\",\n  \"source\": \"E:\\\\Documents\\\\WorkSpace\\\\TN\\\\artifacts\\\\game-research\\\\combat\\\\a89c86ec6df2a5d1\\\\CAB-51bb9f485c2ef7121c1548b6fc4e670b\",\n  \"source_sha256\": \"f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d\",\n  \"path_id\": \"8322858256506176295\",\n  \"cab_offset\": 590624,\n  \"set_hash_u32\": 3115106207,\n  \"stored_bitmap_index\": null,\n  \"reconstructed_state_count\": 44,\n  \"matched_state_hashes\": [\n    88990524,\n    174102976,\n    193657409,\n    233247244,\n    242815694,\n    264120126,\n    402173835,\n    441332819,\n    616853143,\n    845330843,\n    854854937,\n    1103670267,\n    1160091616,\n    1312347901,\n    1384952255,\n    1646403427,\n    1662288625,\n    1754522712,\n    1763110545,\n    1797624032,\n    1986392622,\n    2271046855,\n    2278283333,\n    2355731765,\n    2365532599,\n    2501775560,\n    2527618160,\n    2728357611,\n    2846596889,\n    2891307317,\n    2953008853,\n    3025356610,\n    3206223861,\n    3220384723,\n    3270778778,\n    3334521573,\n    3865366231,\n    3921883043,\n    3988425548,\n    4099611112,\n    4123644277,\n    4267856032,\n    4278001799,\n    4291542293\n  ],\n  \"direct_animation_names\": [\n    \"common_dodge_back_01\",\n    \"common_dodge_back_01_battle\",\n    \"common_dodge_back_double_01\",\n    \"common_dodge_back_double_01_battle\",\n    \"common_dodge_front_01\",\n    \"common_dodge_front_01_battle\",\n    \"common_dodge_front_double_01\",\n    \"common_dodge_front_double_01_battle\",\n    \"common_dodge_left_01\",\n    \"common_dodge_left_01_battle\",\n    \"common_dodge_left_double_01\",\n    \"common_dodge_left_double_01_battle\",\n    \"common_dodge_right_01\",\n    \"common_dodge_right_01_battle\",\n    \"common_dodge_right_double_01\",\n    \"common_dodge_right_double_01_battle\",\n    \"common_hurt_lie_back_dodge_back_01\",\n    \"common_hurt_lie_back_dodge_front_01\",\n    \"common_hurt_lie_back_dodge_left_01\",\n    \"common_hurt_lie_back_dodge_right_01\",\n    \"common_hurt_lie_dodge_back_01\",\n    \"common_hurt_lie_dodge_front_01\",\n    \"common_hurt_lie_dodge_left_01\",\n    \"common_hurt_lie_dodge_right_01\",\n    \"common_hurt_lie_front_dodge_back_01\",\n    \"common_hurt_lie_front_dodge_front_01\",\n    \"common_hurt_lie_front_dodge_left_01\",\n    \"common_hurt_lie_front_dodge_right_01\",\n    \"common_hurt_lie_left_dodge_back_01\",\n    \"common_hurt_lie_left_dodge_front_01\",\n    \"common_hurt_lie_left_dodge_left_01\",\n    \"common_hurt_lie_left_dodge_right_01\",\n    \"common_hurt_lie_right_dodge_back_01\",\n    \"common_hurt_lie_right_dodge_front_01\",\n    \"common_hurt_lie_right_dodge_left_01\",\n    \"common_hurt_lie_right_dodge_right_01\",\n    \"common_kink_weight_down_to_dodge_back_01\",\n    \"common_kink_weight_down_to_dodge_front_01\",\n    \"common_kink_weight_down_to_dodge_left_01\",\n    \"common_kink_weight_down_to_dodge_right_01\",\n    \"common_shock_dodge_back_01\",\n    \"common_shock_dodge_front_01\",\n    \"common_shock_dodge_left_01\",\n    \"common_shock_dodge_right_01\"\n  ]\n}"
+      },
+      {
+        "language": "json",
+        "label": "完整实际ActionBreakQueueConfig；配置值没有改称已确认生效时窗",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"m_GameObject\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 0\n  },\n  \"m_Enabled\": 1,\n  \"m_Script\": {\n    \"m_FileID\": 0,\n    \"m_PathID\": 1837414810371742443\n  },\n  \"m_Name\": \"ActionBreakQueueConfig\",\n  \"DiffAttackShockEnable\": 1,\n  \"NewQuickShockKeyInterval\": 60.0,\n  \"JumpQuickShockInterval\": 0.7631999850273132,\n  \"InputQueueItemList\": [\n    {\n      \"motionInput\": 33026,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        64\n      ],\n      \"comboInterval\": 0.0,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 33026,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1\n      ],\n      \"comboInterval\": 0.0,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 33024,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1,\n        64\n      ],\n      \"comboInterval\": 0.20000000298023224,\n      \"shockBreaktype\": 0\n    },\n    {\n      \"motionInput\": 0,\n      \"motionInterval\": 5.0,\n      \"comboInputQueue\": [\n        1,\n        64\n      ],\n      \"comboInterval\": 0.20000000298023224,\n      \"shockBreaktype\": 16384\n    }\n  ],\n  \"checkStateInfo\": {\n    \"setHash\": -1179861089\n  },\n  \"comboInputInterval\": 0.20000000298023224,\n  \"QuickShockConfig\": {\n    \"EnableShockHeroStatus\": [\n      3,\n      2\n    ]\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "第十阶段历史结果：仅按flat f1检索38个字段；Tag对f2的补充连接见新条目",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"item\": 0,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -922461723,\n    \"low32\": 3372505573,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_sprint_slide_in_01\"\n    ]\n  },\n  {\n    \"item\": 0,\n    \"field\": \"StateTo\",\n    \"raw_value\": -126288082,\n    \"low32\": 4168679214,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_sprint_slide_out_01\"\n    ]\n  },\n  {\n    \"item\": 1,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 1275979626,\n    \"low32\": 1275979626,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_sprint_slide_in_02\"\n    ]\n  },\n  {\n    \"item\": 1,\n    \"field\": \"StateTo\",\n    \"raw_value\": -1876382819,\n    \"low32\": 2418584477,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_slide_down_out_02\"\n    ]\n  },\n  {\n    \"item\": 2,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -435337624,\n    \"low32\": 3859629672,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_5\"\n    ]\n  },\n  {\n    \"item\": 2,\n    \"field\": \"StateTo\",\n    \"raw_value\": 1093405298,\n    \"low32\": 1093405298,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_5\"\n    ]\n  },\n  {\n    \"item\": 3,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -435337624,\n    \"low32\": 3859629672,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_5\"\n    ]\n  },\n  {\n    \"item\": 3,\n    \"field\": \"StateTo\",\n    \"raw_value\": 994722234,\n    \"low32\": 994722234,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_ground_5\"\n    ]\n  },\n  {\n    \"item\": 4,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 2130974674,\n    \"low32\": 2130974674,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_6\"\n    ]\n  },\n  {\n    \"item\": 4,\n    \"field\": \"StateTo\",\n    \"raw_value\": -668640312,\n    \"low32\": 3626326984,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_6\"\n    ]\n  },\n  {\n    \"item\": 5,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -272954813,\n    \"low32\": 4022012483,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_9\"\n    ]\n  },\n  {\n    \"item\": 5,\n    \"field\": \"StateTo\",\n    \"raw_value\": 1218070105,\n    \"low32\": 1218070105,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_9\"\n    ]\n  },\n  {\n    \"item\": 6,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -751239671,\n    \"low32\": 3543727625,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_10\"\n    ]\n  },\n  {\n    \"item\": 6,\n    \"field\": \"StateTo\",\n    \"raw_value\": 788342335,\n    \"low32\": 788342335,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_10\"\n    ]\n  },\n  {\n    \"item\": 7,\n    \"field\": \"TagFrom\",\n    \"raw_value\": 878108615,\n    \"low32\": 878108615,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 7,\n    \"field\": \"TagTo\",\n    \"raw_value\": 878108615,\n    \"low32\": 878108615,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 8,\n    \"field\": \"TagFrom\",\n    \"raw_value\": -635822784,\n    \"low32\": 3659144512,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 8,\n    \"field\": \"TagTo\",\n    \"raw_value\": 1223430848,\n    \"low32\": 1223430848,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_getup_01\"\n    ]\n  },\n  {\n    \"item\": 9,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -1561564978,\n    \"low32\": 2733402318,\n    \"flat_state_matches\": 1,\n    \"stored_membership_row\": true,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 9,\n    \"field\": \"StateTo\",\n    \"raw_value\": 1913541134,\n    \"low32\": 1913541134,\n    \"flat_state_matches\": 1,\n    \"stored_membership_row\": true,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 10,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -1561564978,\n    \"low32\": 2733402318,\n    \"flat_state_matches\": 1,\n    \"stored_membership_row\": true,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 10,\n    \"field\": \"StateTo\",\n    \"raw_value\": 720336948,\n    \"low32\": 720336948,\n    \"flat_state_matches\": 1,\n    \"stored_membership_row\": true,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 11,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 1026989861,\n    \"low32\": 1026989861,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_12\"\n    ]\n  },\n  {\n    \"item\": 11,\n    \"field\": \"StateTo\",\n    \"raw_value\": -1057798381,\n    \"low32\": 3237168915,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_unarmed_be_tied_out_12\"\n    ]\n  },\n  {\n    \"item\": 12,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 140258040,\n    \"low32\": 140258040,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_hero_shocked_floating_1003\"\n    ]\n  },\n  {\n    \"item\": 12,\n    \"field\": \"StateTo\",\n    \"raw_value\": -609929097,\n    \"low32\": 3685038199,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_hero_shocked_land_1003\"\n    ]\n  },\n  {\n    \"item\": 13,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -408600094,\n    \"low32\": 3886367202,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_up_01\"\n    ]\n  },\n  {\n    \"item\": 13,\n    \"field\": \"StateTo\",\n    \"raw_value\": 164757169,\n    \"low32\": 164757169,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_down_01\"\n    ]\n  },\n  {\n    \"item\": 14,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 164757169,\n    \"low32\": 164757169,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_down_01\"\n    ]\n  },\n  {\n    \"item\": 14,\n    \"field\": \"StateTo\",\n    \"raw_value\": -1638047884,\n    \"low32\": 2656919412,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_toline_01\"\n    ]\n  },\n  {\n    \"item\": 15,\n    \"field\": \"StateFrom\",\n    \"raw_value\": 2125205592,\n    \"low32\": 2125205592,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_up_02\"\n    ]\n  },\n  {\n    \"item\": 15,\n    \"field\": \"StateTo\",\n    \"raw_value\": -1864847605,\n    \"low32\": 2430119691,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_down_02\"\n    ]\n  },\n  {\n    \"item\": 16,\n    \"field\": \"StateFrom\",\n    \"raw_value\": -1864847605,\n    \"low32\": 2430119691,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_down_02\"\n    ]\n  },\n  {\n    \"item\": 16,\n    \"field\": \"StateTo\",\n    \"raw_value\": -1638047884,\n    \"low32\": 2656919412,\n    \"flat_state_matches\": 3,\n    \"stored_membership_row\": true,\n    \"animation_names\": [\n      \"common_shenzhen_airhike_toline_01\"\n    ]\n  },\n  {\n    \"item\": 17,\n    \"field\": \"TagFrom\",\n    \"raw_value\": -1086730467,\n    \"low32\": 3208236829,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 17,\n    \"field\": \"TagTo\",\n    \"raw_value\": -581823278,\n    \"low32\": 3713144018,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 18,\n    \"field\": \"TagFrom\",\n    \"raw_value\": -581823278,\n    \"low32\": 3713144018,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  },\n  {\n    \"item\": 18,\n    \"field\": \"TagTo\",\n    \"raw_value\": -486371301,\n    \"low32\": 3808595995,\n    \"flat_state_matches\": 0,\n    \"stored_membership_row\": false,\n    \"animation_names\": []\n  }\n]"
+      },
+      {
+        "language": "powershell",
+        "label": "只读静态查询；None表示无保存位图索引",
+        "sourceKind": "project_source",
+        "content": "python -X utf8 tools/game-research/state_set_probe.py --set-hash -1179861089 --state-hash 88990524"
+      },
+      {
+        "language": "json",
+        "label": "两项真实CLI验收：有/无位图索引分别处理",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"scope\": \"Saved static reconstruction, not live game state\",\n    \"set_hash_u32\": 3115106207,\n    \"known_set\": true,\n    \"members\": 44,\n    \"state_hash_u32\": 88990524,\n    \"reconstructed_membership\": true,\n    \"stored_bitmap_membership\": null\n  },\n  {\n    \"scope\": \"Saved static reconstruction, not live game state\",\n    \"set_hash_u32\": 3217780344,\n    \"known_set\": true,\n    \"members\": 1889,\n    \"state_hash_u32\": 3301130240,\n    \"reconstructed_membership\": true,\n    \"stored_bitmap_membership\": true\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x183590",
+        "detail": "实际CrossStateInputCacheConfig pathID=901337601927478837；完整类型树已从此CAB独立复读。"
+      },
+      {
+        "path": "E:\\Documents\\WorkSpace\\TN\\artifacts\\game-research\\combat\\a89c86ec6df2a5d1\\CAB-51bb9f485c2ef7121c1548b6fc4e670b",
+        "sha256": "f6e06ef65ff07cf78b1e87c14a6661edfa18227047bb4a6f12fdfbcc66c0a17d",
+        "offset": "0x90320",
+        "detail": "实际ActionBreakQueueConfig pathID=8322858256506176295；完整类型树已从此CAB独立复读。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\all_flat_playable_animators_archive.bytes",
+        "sha256": "dfdafbdedd1b29a4491323eef7412adc204c87f1505fbaaf5961932e4f1ea1a3",
+        "detail": "固定原样载荷；TextAsset pathID=-2962589453218656225，payload CAB offset=0x95f8994；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "detail": "固定原样载荷；TextAsset pathID=1312901769205203018，payload CAB offset=0xa1018a8；wire坐标属于此文件。"
+      },
+      {
+        "path": "artifacts\\game-research\\combat\\anim_state_set_archive.bytes",
+        "sha256": "8f426a7fe20483170018084580c9e1963e3955ad21cf7bc1b807e16c0e81046b",
+        "detail": "固定原样载荷；TextAsset pathID=6509552020447223016，payload CAB offset=0x9947068；wire坐标属于此文件。"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原输入队列字段",
+        "target": "combat-action-break-queue"
+      },
+      {
+        "label": "跨状态缓存字段",
+        "target": "combat-cross-state-input-cache"
+      },
+      {
+        "label": "模型和运算顺序边界",
+        "target": "state-set-reconstruction"
+      },
+      {
+        "label": "后续状态/标签域证据",
+        "target": "state-tag-domains"
+      }
+    ],
+    "unknowns": [
+      "44个状态和闪避动画名只是配置关系，不证明这些状态允许振刀取消、输入缓存保留或某个分支实际启用。",
+      "KeepCacheType/KeepCacheMaxTime、QuickShockEnable及HeroStatus仍需消费者代码；没有因静态值推定速度收益或时间单位。",
+      "TagFrom/TagTo共8项已在第十一阶段全部匹配flat f2；1项还与f1重合，不能将两域混同。原生加载及比较函数仍未知。"
+    ]
+  }
+]

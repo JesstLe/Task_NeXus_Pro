@@ -82,7 +82,8 @@ fn get_bool_any(obj: &serde_json::Value, ptrs: &[&str]) -> Option<bool> {
 }
 
 fn ensure_naraka_shape(data: &serde_json::Value) -> Result<(), String> {
-    if !data.get("l22GraphicQualityLevel").is_some() || !data.get("l22SystemQualitySetting").is_some()
+    if !data.get("l22GraphicQualityLevel").is_some()
+        || !data.get("l22SystemQualitySetting").is_some()
     {
         return Err("文件结构不符合永劫无间 QualitySettingsData.txt（缺少 l22GraphicQualityLevel / l22SystemQualitySetting）"
             .to_string());
@@ -107,11 +108,12 @@ fn build_summary(data: &serde_json::Value) -> Result<NarakaQualitySummary, Strin
     let v_sync_count = get_i64(data, "/l22SystemQualitySetting/vSyncCount").unwrap_or(0);
     let aa_mode = get_i64(data, "/l22SystemQualitySetting/aaMode").unwrap_or(0);
     let up_sampling_type = get_i64(data, "/l22SystemQualitySetting/upSamplingType").unwrap_or(0);
-    let checkboard_rendering = get_i64(data, "/l22SystemQualitySetting/checkboardRendering").unwrap_or(0);
+    let checkboard_rendering =
+        get_i64(data, "/l22SystemQualitySetting/checkboardRendering").unwrap_or(0);
     let enable_dlss_dx12 = get_bool(data, "/l22SystemQualitySetting/enableDlssDx12")
         .ok_or("缺少 l22SystemQualitySetting.enableDlssDx12")?;
-    let dlss_mode =
-        get_i64(data, "/l22SystemQualitySetting/dlssMode").ok_or("缺少 l22SystemQualitySetting.dlssMode")?;
+    let dlss_mode = get_i64(data, "/l22SystemQualitySetting/dlssMode")
+        .ok_or("缺少 l22SystemQualitySetting.dlssMode")?;
     let dlss_sharpness = get_f64(data, "/l22SystemQualitySetting/dlssSharpness").unwrap_or(0.5);
     let enable_dlss_g = get_bool(data, "/l22SystemQualitySetting/enableDlssG").unwrap_or(false);
     let frame_boost_dlss_g = get_i64(data, "/l22SystemQualitySetting/frameBoostDlssG").unwrap_or(0);
@@ -133,22 +135,26 @@ fn build_summary(data: &serde_json::Value) -> Result<NarakaQualitySummary, Strin
     let nis_quality = get_i64(data, "/l22SystemQualitySetting/nisQuality").unwrap_or(0);
     let gamma = get_f64(data, "/l22SystemQualitySetting/gamma").unwrap_or(2.2);
     let hdr_mode = get_i64(data, "/l22SystemQualitySetting/mHDRMode").unwrap_or(0);
-    let motion_blur_enabled = get_bool(data, "/l22SystemQualitySetting/motionBlurEnabled").unwrap_or(false);
+    let motion_blur_enabled =
+        get_bool(data, "/l22SystemQualitySetting/motionBlurEnabled").unwrap_or(false);
     let style_mode = get_i64(data, "/l22SystemQualitySetting/styleMode").unwrap_or(0);
-    let raytracing_enabled = get_bool(data, "/l22SystemQualitySetting/raytracingEnabled").unwrap_or(false);
+    let raytracing_enabled =
+        get_bool(data, "/l22SystemQualitySetting/raytracingEnabled").unwrap_or(false);
     let character_additional_physics1 =
         get_bool(data, "/l22SystemQualitySetting/characterAdditionalPhysics1").unwrap_or(false);
-    let reflex_mode =
-        get_i64(data, "/l22SystemQualitySetting/reflexMode").ok_or("缺少 l22SystemQualitySetting.reflexMode")?;
+    let reflex_mode = get_i64(data, "/l22SystemQualitySetting/reflexMode")
+        .ok_or("缺少 l22SystemQualitySetting.reflexMode")?;
 
-    let model_quality_level = get_i64(data, "/l22GraphicQualityLevel/m_modelQualityLevel").unwrap_or(0);
+    let model_quality_level =
+        get_i64(data, "/l22GraphicQualityLevel/m_modelQualityLevel").unwrap_or(0);
     let tessellation_quality_level =
         get_i64(data, "/l22GraphicQualityLevel/m_tessellationQualityLevel").unwrap_or(0);
     let visual_effects_quality_level =
         get_i64(data, "/l22GraphicQualityLevel/m_visualEffectsQualityLevel").unwrap_or(0);
     let texture_quality_level =
         get_i64(data, "/l22GraphicQualityLevel/m_textureQualityLevel").unwrap_or(0);
-    let shadow_quality_level = get_i64(data, "/l22GraphicQualityLevel/m_shadowQualityLevel").unwrap_or(0);
+    let shadow_quality_level =
+        get_i64(data, "/l22GraphicQualityLevel/m_shadowQualityLevel").unwrap_or(0);
     let lighting_quality_level =
         get_i64(data, "/l22GraphicQualityLevel/m_LightingQualityLevel").unwrap_or(0);
     let aa_level = get_i64(data, "/l22GraphicQualityLevel/m_AALevel").unwrap_or(0);
@@ -196,7 +202,9 @@ fn build_summary(data: &serde_json::Value) -> Result<NarakaQualitySummary, Strin
 }
 
 #[command]
-pub async fn naraka_parse_quality_settings(path: String) -> Result<NarakaQualityParseResult, String> {
+pub async fn naraka_parse_quality_settings(
+    path: String,
+) -> Result<NarakaQualityParseResult, String> {
     let path = PathBuf::from(path);
     let s = read_text_file(&path)?;
     let data: serde_json::Value =
@@ -293,7 +301,11 @@ fn set_ptr(data: &mut serde_json::Value, ptr: &str, value: serde_json::Value) {
     cur[last] = value;
 }
 
-const NARAKA_TOP_KEYS: &[&str] = &["preset", "l22GraphicQualityLevel", "l22SystemQualitySetting"];
+const NARAKA_TOP_KEYS: &[&str] = &[
+    "preset",
+    "l22GraphicQualityLevel",
+    "l22SystemQualitySetting",
+];
 
 const NARAKA_GRAPHIC_QUALITY_KEYS: &[&str] = &[
     "m_modelQualityLevel",
@@ -386,19 +398,28 @@ fn reorder_naraka_quality_settings(mut data: serde_json::Value) -> serde_json::V
 
     if let Some(serde_json::Value::Object(gq)) = root.remove("l22GraphicQualityLevel") {
         let gq = reorder_keys(gq, NARAKA_GRAPHIC_QUALITY_KEYS);
-        root.insert("l22GraphicQualityLevel".to_string(), serde_json::Value::Object(gq));
+        root.insert(
+            "l22GraphicQualityLevel".to_string(),
+            serde_json::Value::Object(gq),
+        );
     }
 
     if let Some(serde_json::Value::Object(sq)) = root.remove("l22SystemQualitySetting") {
         let sq = reorder_keys(sq, NARAKA_SYSTEM_QUALITY_KEYS);
-        root.insert("l22SystemQualitySetting".to_string(), serde_json::Value::Object(sq));
+        root.insert(
+            "l22SystemQualitySetting".to_string(),
+            serde_json::Value::Object(sq),
+        );
     }
 
     serde_json::Value::Object(reorder_keys(root, NARAKA_TOP_KEYS))
 }
 
 #[command]
-pub async fn naraka_apply_quality_patch(path: String, patch: NarakaQualityPatch) -> Result<(), String> {
+pub async fn naraka_apply_quality_patch(
+    path: String,
+    patch: NarakaQualityPatch,
+) -> Result<(), String> {
     let path = PathBuf::from(path);
     let s = read_text_file(&path)?;
     let mut data: serde_json::Value =
@@ -409,67 +430,151 @@ pub async fn naraka_apply_quality_patch(path: String, patch: NarakaQualityPatch)
         set_ptr(&mut data, "/preset", serde_json::json!(v));
     }
     if let Some(v) = patch.resolution_width {
-        set_ptr(&mut data, "/l22SystemQualitySetting/resolutionWidth", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/resolutionWidth",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.resolution_height {
-        set_ptr(&mut data, "/l22SystemQualitySetting/resolutionHeight", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/resolutionHeight",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.full_screen_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/fullScreenMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/fullScreenMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.frame_rate_limit {
-        set_ptr(&mut data, "/l22SystemQualitySetting/frameRateLimit", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/frameRateLimit",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.render_scale {
-        set_ptr(&mut data, "/l22SystemQualitySetting/renderScale", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/renderScale",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.v_sync_count {
-        set_ptr(&mut data, "/l22SystemQualitySetting/vSyncCount", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/vSyncCount",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.aa_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/aaMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/aaMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.up_sampling_type {
-        set_ptr(&mut data, "/l22SystemQualitySetting/upSamplingType", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/upSamplingType",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.checkboard_rendering {
-        set_ptr(&mut data, "/l22SystemQualitySetting/checkboardRendering", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/checkboardRendering",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.enable_dlss_dx12 {
-        set_ptr(&mut data, "/l22SystemQualitySetting/enableDlssDx12", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/enableDlssDx12",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.dlss_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/dlssMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/dlssMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.dlss_sharpness {
-        set_ptr(&mut data, "/l22SystemQualitySetting/dlssSharpness", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/dlssSharpness",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.enable_dlss_g {
-        set_ptr(&mut data, "/l22SystemQualitySetting/enableDlssG", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/enableDlssG",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.frame_boost_dlss_g {
-        set_ptr(&mut data, "/l22SystemQualitySetting/frameBoostDlssG", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/frameBoostDlssG",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.enable_dlss_rr {
-        set_ptr(&mut data, "/l22SystemQualitySetting/enableDlssRR", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/enableDlssRR",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.xess_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/xessMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/xessMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.xefg_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/xefgMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/xefgMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.xell_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/xellMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/xellMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.fsr2_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/lxFsr2Mode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/lxFsr2Mode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.fsr2_sharpness {
-        set_ptr(&mut data, "/l22SystemQualitySetting/fsr2Sharpness", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/fsr2Sharpness",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.fsr3_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/lxFsr3Mode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/lxFsr3Mode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.enable_fsr3_frame_interpolation {
         let ptr_typo = "/l22SystemQualitySetting/enbaleFSR3FrameInterpolation";
@@ -481,22 +586,46 @@ pub async fn naraka_apply_quality_patch(path: String, patch: NarakaQualityPatch)
         }
     }
     if let Some(v) = patch.nis_quality {
-        set_ptr(&mut data, "/l22SystemQualitySetting/nisQuality", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/nisQuality",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.gamma {
-        set_ptr(&mut data, "/l22SystemQualitySetting/gamma", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/gamma",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.hdr_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/mHDRMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/mHDRMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.motion_blur_enabled {
-        set_ptr(&mut data, "/l22SystemQualitySetting/motionBlurEnabled", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/motionBlurEnabled",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.style_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/styleMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/styleMode",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.raytracing_enabled {
-        set_ptr(&mut data, "/l22SystemQualitySetting/raytracingEnabled", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/raytracingEnabled",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.character_additional_physics1 {
         set_ptr(
@@ -506,11 +635,19 @@ pub async fn naraka_apply_quality_patch(path: String, patch: NarakaQualityPatch)
         );
     }
     if let Some(v) = patch.reflex_mode {
-        set_ptr(&mut data, "/l22SystemQualitySetting/reflexMode", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22SystemQualitySetting/reflexMode",
+            serde_json::json!(v),
+        );
     }
 
     if let Some(v) = patch.model_quality_level {
-        set_ptr(&mut data, "/l22GraphicQualityLevel/m_modelQualityLevel", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22GraphicQualityLevel/m_modelQualityLevel",
+            serde_json::json!(v),
+        );
     }
     if let Some(v) = patch.tessellation_quality_level {
         set_ptr(
@@ -548,12 +685,16 @@ pub async fn naraka_apply_quality_patch(path: String, patch: NarakaQualityPatch)
         );
     }
     if let Some(v) = patch.aa_level {
-        set_ptr(&mut data, "/l22GraphicQualityLevel/m_AALevel", serde_json::json!(v));
+        set_ptr(
+            &mut data,
+            "/l22GraphicQualityLevel/m_AALevel",
+            serde_json::json!(v),
+        );
     }
 
     let data = reorder_naraka_quality_settings(data);
     let out = serde_json::to_string(&data).map_err(|e| format!("序列化 JSON 失败: {e}"))?;
-    fs::write(&path, out).map_err(|e| format!("写入文件失败: {e}"))?;
+    task_nexus_lib::game_profile::guarded_legacy_write(&path, out.as_bytes())?;
     Ok(())
 }
 
@@ -627,14 +768,17 @@ pub async fn naraka_parse_boot_config(path: String) -> Result<NarakaBootConfigSu
 }
 
 #[command]
-pub async fn naraka_apply_boot_config_patch(path: String, patch: NarakaBootConfigPatch) -> Result<(), String> {
+pub async fn naraka_apply_boot_config_patch(
+    path: String,
+    patch: NarakaBootConfigPatch,
+) -> Result<(), String> {
     let path = PathBuf::from(path);
     let s = read_text_file(&path)?;
     let mut out = s;
     if let Some(v) = patch.customized_thread_max {
         out = patch_customized_thread_max(&out, v);
     }
-    fs::write(&path, out).map_err(|e| format!("写入文件失败: {e}"))?;
+    task_nexus_lib::game_profile::guarded_legacy_write(&path, out.as_bytes())?;
     Ok(())
 }
 
@@ -646,11 +790,10 @@ mod tests {
         let mut last = 0usize;
         for k in keys {
             let needle = format!("\"{k}\"");
-            let pos = s.find(&needle).unwrap_or_else(|| panic!("missing key: {k}"));
-            assert!(
-                pos >= last,
-                "key order wrong: {k} at {pos} < last {last}"
-            );
+            let pos = s
+                .find(&needle)
+                .unwrap_or_else(|| panic!("missing key: {k}"));
+            assert!(pos >= last, "key order wrong: {k} at {pos} < last {last}");
             last = pos;
         }
     }

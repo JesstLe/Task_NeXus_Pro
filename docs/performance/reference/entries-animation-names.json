@@ -1,0 +1,329 @@
+[
+  {
+    "module": "动画名称与域",
+    "sources": [
+      {
+        "title": "动画名称、状态/标签集合与ID域报告",
+        "url": "../animation-names.md"
+      }
+    ],
+    "id": "animation-name-scope",
+    "title": "动画具名归档全量：101657个ID与37518条名称关系",
+    "kind": "research_map",
+    "status": "observed",
+    "summary": "对固定animation_info_archive全部139175个根记录严格解析：101657个不同ID/不同名称，37518条具名关系也无重名。50453次状态名CRC匹配flat f1，38899次标签名CRC匹配flat f2；全部37518条标签集合等于各自状态经flat得到的标签并集。这里恢复的是字节结构与数据关系，没有取得原生选择和执行方法。",
+    "code": [
+      {
+        "language": "json",
+        "label": "全量粒度、ID集合等式与名称覆盖；次数不是不同状态数",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"root1_records\": 101657,\n  \"root1_unique_names\": 101657,\n  \"named_records\": 37518,\n  \"distinct_named_clip_names\": 37518,\n  \"domain_counts\": {\n    \"zero_f3_ids\": 27371,\n    \"nonzero_f3_ids\": 74286,\n    \"flat_direct_or_blend_ids\": 27371,\n    \"generated_matched_ids\": 74286,\n    \"generated_unmatched_ids\": 466,\n    \"named_record_ids\": 37518,\n    \"nonzero_without_named_record_ids\": 36768\n  },\n  \"id_set_equalities\": {\n    \"zero_f3_equals_flat_direct_or_blend\": true,\n    \"nonzero_f3_equals_generated_matched\": true,\n    \"named_ids_subset_of_nonzero\": true,\n    \"named_ids_disjoint_from_flat_motion_ids\": true\n  },\n  \"named_counts\": {\n    \"fixed32_f2_equal_root1_f3\": 37518,\n    \"tag_sets_equal_flat_union\": 37518,\n    \"unequal_name_list_lengths\": 5806,\n    \"named_id_in_flat_motion_ids\": 0,\n    \"state_name_occurrences\": 50453,\n    \"state_crc_matches\": 50453,\n    \"state_crc_other_domain_overlap\": 711,\n    \"state_empty_names\": 0,\n    \"tag_name_occurrences\": 38899,\n    \"tag_crc_matches\": 38899,\n    \"tag_crc_other_domain_overlap\": 2805,\n    \"tag_empty_names\": 0\n  },\n  \"unique_named_states\": 9536,\n  \"unique_named_tags\": 893,\n  \"domain_hash_overlap\": 112,\n  \"unmatched_state_name_hashes\": 13556,\n  \"unmatched_tag_name_hashes\": 71\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018，此offset属于CAB；本模块record/字符串偏移属于10270566字节payload。完整切片已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\summary.json",
+        "sha256": "a6f36ca6bc4b7ee2ee84e590f9707ee3f72ce8ad58910a667414d41c0086b971",
+        "detail": "固定源、依赖、列表长度分布、未匹配hash及限制"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\validation.json",
+        "sha256": "810d93aa36134fb45f9310d2b3281b5dc186ca12e7c78b9f123d95953b2be6c1",
+        "detail": "原CAB切片、139175根记录、74286生成行及CLI集中核验"
+      }
+    ],
+    "relations": [
+      {
+        "label": "动画ID域与反例",
+        "target": "animation-id-domains"
+      },
+      {
+        "label": "状态/标签名字",
+        "target": "animation-state-tag-names"
+      },
+      {
+        "label": "标签集合并集",
+        "target": "animation-tag-union"
+      }
+    ],
+    "unknowns": [
+      "没有恢复原生Reader、运行时动画选择、混合/替换、优先级或业务窗口。",
+      "本归档的名称覆盖仍缺13556个flat状态hash和71个标签hash；不以未命名项推断服务端职责。"
+    ]
+  },
+  {
+    "module": "动画名称与域",
+    "sources": [
+      {
+        "title": "动画名称、状态/标签集合与ID域报告",
+        "url": "../animation-names.md"
+      }
+    ],
+    "id": "animation-id-domains",
+    "title": "零fixed32的27371个ID与非零74286个ID：两组精确分离",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "根f1记录的f3原位为00000000的27371个ID，集合严格等于flat直接或混合节点使用的全部非零ID。其余74286个ID，严格等于AutoAnimationClip生成表能够匹配本归档的ID集合。37518个具名记录ID都在非零组，与flat引用ID不相交；还有36768个非零ID无此具名记录。两组不按名称或时长强行互换。",
+    "code": [
+      {
+        "language": "json",
+        "label": "保留全体集合的计数与样本；64位ID均为十进制字符串",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"counts\": {\n    \"zero_f3_ids\": 27371,\n    \"nonzero_f3_ids\": 74286,\n    \"flat_direct_or_blend_ids\": 27371,\n    \"generated_matched_ids\": 74286,\n    \"generated_unmatched_ids\": 466,\n    \"named_record_ids\": 37518,\n    \"nonzero_without_named_record_ids\": 36768\n  },\n  \"equalities\": {\n    \"zero_f3_equals_flat_direct_or_blend\": true,\n    \"nonzero_f3_equals_generated_matched\": true,\n    \"named_ids_subset_of_nonzero\": true,\n    \"named_ids_disjoint_from_flat_motion_ids\": true\n  },\n  \"first_ids\": {\n    \"zero_f3_ids\": [\n      \"10000932608216607823\",\n      \"10001088472661119265\"\n    ],\n    \"nonzero_f3_ids\": [\n      \"10000101809131191391\",\n      \"10000480185573409782\"\n    ],\n    \"flat_direct_or_blend_ids\": [\n      \"10000932608216607823\",\n      \"10001088472661119265\"\n    ],\n    \"generated_matched_ids\": [\n      \"10000101809131191391\",\n      \"10000480185573409782\"\n    ],\n    \"generated_unmatched_ids\": [\n      \"10077856783197660086\",\n      \"10092551394839826645\"\n    ],\n    \"named_record_ids\": [\n      \"10001039843275185660\",\n      \"1000136989452419464\"\n    ],\n    \"nonzero_without_named_record_ids\": [\n      \"10000101809131191391\",\n      \"10000480185573409782\"\n    ]\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "实际common_dodge_front_01零字段记录，与具名记录对应的非零记录；引用/生成行分开",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"id\": \"17819918997362327288\",\n    \"name\": \"common_dodge_front_01\",\n    \"value_offset\": 3003850,\n    \"bytes\": 45,\n    \"record_sha256\": \"83fee5276582fa4adc73524841a44d2f07c012e37157c6cec6b55f14ed113621\",\n    \"name_value_offset\": 3003863,\n    \"fixed32_f3\": {\n      \"tag_offset\": 3003884,\n      \"raw_hex\": \"00000000\",\n      \"float32_candidate\": 0.0\n    },\n    \"unknown_varints\": [\n      {\n        \"field\": 4,\n        \"tag_offset\": 3003889,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"field\": 5,\n        \"tag_offset\": 3003891,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"field\": 6,\n        \"tag_offset\": 3003893,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      }\n    ],\n    \"flat_direct_ref_count\": 3,\n    \"flat_blend_ref_count\": 0,\n    \"generated_row\": null\n  },\n  {\n    \"id\": \"16146140600510460022\",\n    \"name\": \"6V6_dimaiyi_born_01\",\n    \"value_offset\": 2420366,\n    \"bytes\": 43,\n    \"record_sha256\": \"1d7855779430bb81843f59b7c0a829a37f6a8854d740bbd21836438eefc78dd2\",\n    \"name_value_offset\": 2420379,\n    \"fixed32_f3\": {\n      \"tag_offset\": 2420398,\n      \"raw_hex\": \"0000c03f\",\n      \"float32_candidate\": 1.5\n    },\n    \"unknown_varints\": [\n      {\n        \"field\": 4,\n        \"tag_offset\": 2420403,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"field\": 5,\n        \"tag_offset\": 2420405,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      },\n      {\n        \"field\": 6,\n        \"tag_offset\": 2420407,\n        \"uint64\": \"0\",\n        \"raw_hex\": \"00\"\n      }\n    ],\n    \"flat_direct_ref_count\": 0,\n    \"flat_blend_ref_count\": 0,\n    \"generated_row\": {\n      \"offset\": 2727030,\n      \"bytes\": 65,\n      \"sha256\": \"c3a388f3f8b2c02b511b00ef5ba6dd8ac3fcc50dab0ed948156ee250896a2e33\"\n    }\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018，此offset属于CAB；本模块record/字符串偏移属于10270566字节payload。完整切片已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\id-domains.json",
+        "sha256": "a29ec4417a9ffcf0ed6b123768435f83e494ca2aa97c38eded73188d85c80060",
+        "detail": "7组全量ID集合与466个生成表未匹配项"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\motions.json",
+        "sha256": "faaa6f67ca0eae263f12d4bc446f2e5f73caef38f41d7f6affa922803945dacc",
+        "detail": "101657条完整字段与实际生成行引用"
+      },
+      {
+        "path": "artifacts\\game-research\\battle-catalog\\indices\\AutoAnimationClip.json",
+        "sha256": "97ec1b61d357c6de4b3a8c2ae087cf1fca41b188bcb6e8ce35973eee91418e29"
+      },
+      {
+        "path": "artifacts\\game-research\\battle-catalog\\decoded\\AutoAnimationClip.ddbl",
+        "sha256": "1a87bdc418d9c82a390ef6b4cbd54583f1e324514ff62d5077cbc379f2a8f127"
+      }
+    ],
+    "relations": [
+      {
+        "label": "flat实际播放引用",
+        "target": "state-motion-links"
+      },
+      {
+        "label": "此前生成动画表关联",
+        "target": "catalog-animation-join"
+      },
+      {
+        "label": "具名记录连接",
+        "target": "animation-state-tag-names"
+      }
+    ],
+    "unknowns": [
+      "零/非零组是原位及集合关系命名，不是已恢复的原生类型、enum或角色选择算法。",
+      "root f1.f3与具名记录f2全量逐位相等，不表示它们等于真实AnimationClip终点或DDBL word0；此前已有38697处word0与归档字段不等的反例。",
+      "ID计算函数、动画覆盖/变体选择和两组如何在运行时连接仍需消费者代码。"
+    ]
+  },
+  {
+    "module": "动画名称与域",
+    "sources": [
+      {
+        "title": "动画名称、状态/标签集合与ID域报告",
+        "url": "../animation-names.md"
+      }
+    ],
+    "id": "animation-state-tag-names",
+    "title": "9536个状态名与893个标签名：全量CRC连接及域交集",
+    "kind": "field_mapping",
+    "status": "inferred",
+    "summary": "根f2记录保存名称f1、fixed32 f2、重复名称f3及重复名称f4。f3共50453次/9536个不同名称，CRC全匹配flat状态f1；f4共38899次/893个不同名称，CRC全匹配flat标签f2。两个域有112个数值交集，不能只凭同值混用；本批各自名称域内没有不同名称CRC碰撞。",
+    "code": [
+      {
+        "language": "json",
+        "label": "实际第一条具名记录：动画名、ID、状态名/标签名、字符串原位",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"ordinal\": 0,\n  \"value_offset\": 6370578,\n  \"bytes\": 55,\n  \"record_sha256\": \"c9f07956bbd9c44d754fa38b66b903d353b66b68398629799ec15ae47f9b1437\",\n  \"clip_name\": \"6V6_dimaiyi_born_01\",\n  \"clip_name_value_offset\": 6370580,\n  \"motion_id\": \"16146140600510460022\",\n  \"fixed32_f2\": {\n    \"tag_offset\": 6370599,\n    \"raw_hex\": \"0000c03f\",\n    \"float32_candidate\": 1.5\n  },\n  \"state_names\": [\n    {\n      \"name\": \"device_born_01\",\n      \"value_offset\": 6370606,\n      \"bytes\": 14,\n      \"crc32_utf8\": 1136822907\n    }\n  ],\n  \"tag_names\": [\n    {\n      \"name\": \"device_born\",\n      \"value_offset\": 6370622,\n      \"bytes\": 11,\n      \"crc32_utf8\": 3453677208\n    }\n  ],\n  \"tag_set_equal_flat_union\": true,\n  \"flat_motion_id_used\": false\n}"
+      },
+      {
+        "language": "json",
+        "label": "跨域重合、一个状态的多标签反例、未命名范围与CRC碰撞检查",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"crc_cross_domain_overlap_values\": 112,\n  \"state_name_occurrences_in_tag_domain\": 711,\n  \"tag_name_occurrences_in_state_domain\": 2805,\n  \"state_name_crc_collisions\": {},\n  \"tag_name_crc_collisions\": {},\n  \"state_hashes_with_multiple_tag_values\": {\n    \"1233988443\": [\n      894086517,\n      3155022568\n    ]\n  },\n  \"unmatched_state_name_hashes\": 13556,\n  \"unmatched_tag_name_hashes\": 71\n}"
+      },
+      {
+        "language": "python",
+        "label": "本项目名称及UTF-8 CRC提取函数；不是恢复的游戏哈希调用",
+        "sourceKind": "project_source",
+        "content": "def text(field):\n    return {\"name\": field[\"data\"].decode(\"utf-8\"), \"value_offset\": field[\"value_offset\"], \"bytes\": field[\"bytes\"], \"crc32_utf8\": zlib.crc32(field[\"data\"])}\n"
+      },
+      {
+        "language": "json",
+        "label": "两个可查询的名字索引，保存全部具名记录序号",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"state_770101480\": {\n    \"names\": [\n      \"attack_101\"\n    ],\n    \"named_record_ordinals\": [\n      3692,\n      5827,\n      8032,\n      8797,\n      9079,\n      10014,\n      11086,\n      11767,\n      12085,\n      12416,\n      12432,\n      12948,\n      13304,\n      14435,\n      14900,\n      15471,\n      15513,\n      17038,\n      17552,\n      17816,\n      18092,\n      18552,\n      18555,\n      18845,\n      19341,\n      20317,\n      20333,\n      20745,\n      21029,\n      21970,\n      22509,\n      22980,\n      23301,\n      23304,\n      23940,\n      23943,\n      24424,\n      24434,\n      24594,\n      24954,\n      26731,\n      26862,\n      27039,\n      27142,\n      27231,\n      27396,\n      27505,\n      27588,\n      27669,\n      27757,\n      27850,\n      27973,\n      28059,\n      28157,\n      28348,\n      28424,\n      28614,\n      28691,\n      29104,\n      29115,\n      29318,\n      29328,\n      29352,\n      29447,\n      29665,\n      29769,\n      29875,\n      30134,\n      30256,\n      30321,\n      30402,\n      30624,\n      30706,\n      30811,\n      30924,\n      31023,\n      31128,\n      31370,\n      31413,\n      31503,\n      31565,\n      31599,\n      31729,\n      31890,\n      32142,\n      32296,\n      32478,\n      32594,\n      32695,\n      32811,\n      32980,\n      33103,\n      33257,\n      33402,\n      33526,\n      33708,\n      33868,\n      34029,\n      34178,\n      34383,\n      34578,\n      34646,\n      34835,\n      35052,\n      35185,\n      35320,\n      35399,\n      35408,\n      35530,\n      35581,\n      35625,\n      37035\n    ]\n  },\n  \"tag_878108615\": {\n    \"names\": [\n      \"dinner_hurt\"\n    ],\n    \"named_record_ordinals\": [\n      5109,\n      5111,\n      5112,\n      10484,\n      10485,\n      10486,\n      10487,\n      10488,\n      10489,\n      10490,\n      10491,\n      10492,\n      10493,\n      10494,\n      10495,\n      10496,\n      13737,\n      13738,\n      13739,\n      13740,\n      13741,\n      13742,\n      13743,\n      13744,\n      13745,\n      13746,\n      13747,\n      13748,\n      14678,\n      14679,\n      14680,\n      14681,\n      14682,\n      14683,\n      14684,\n      14685,\n      14686,\n      14687,\n      14688,\n      14689,\n      15496,\n      15497,\n      15498,\n      15499,\n      15701,\n      15702,\n      15703,\n      15704,\n      16787,\n      16788,\n      16789,\n      16790,\n      17364,\n      17365,\n      17366,\n      17367,\n      17368,\n      17369,\n      17370,\n      17371,\n      17372,\n      17373,\n      17374,\n      17375,\n      17376,\n      17377,\n      17378,\n      17379,\n      17380,\n      17381,\n      17382,\n      17383,\n      17384,\n      17385,\n      17386,\n      17387,\n      17388,\n      17389,\n      17390,\n      17391,\n      17392,\n      17393,\n      17394,\n      17395,\n      17396,\n      17397,\n      17398,\n      17399,\n      17400,\n      17401,\n      17402,\n      17403,\n      17404,\n      17405,\n      17406,\n      17407,\n      17408,\n      17409,\n      17410,\n      17411,\n      17412,\n      17413,\n      17414,\n      17415,\n      17416,\n      17417,\n      17418,\n      17419,\n      17420,\n      17421,\n      17422,\n      17423,\n      17424,\n      17425,\n      17426,\n      17427,\n      17428,\n      17429,\n      17430,\n      17431,\n      17432,\n      17433,\n      17434,\n      17435,\n      17436,\n      17437,\n      17438,\n      17439,\n      17440,\n      17441,\n      17442,\n      17443,\n      18471,\n      18472,\n      23835,\n      23836,\n      23837,\n      23838,\n      23839,\n      23840,\n      23841,\n      23842,\n      23843,\n      23844,\n      23845,\n      23846,\n      23859,\n      23860,\n      23861,\n      23862,\n      23864,\n      23865,\n      23866,\n      23867,\n      23868,\n      23869,\n      23870,\n      23871,\n      24454,\n      24455,\n      26195,\n      26196,\n      26197,\n      26198,\n      26199,\n      26200,\n      26201,\n      26202,\n      26203,\n      26204,\n      26205,\n      26206,\n      26255,\n      26256,\n      26257,\n      26258,\n      26259,\n      26260,\n      26261,\n      26262,\n      26263,\n      26264,\n      26265,\n      26266,\n      26488,\n      26489,\n      26490,\n      26491,\n      26492,\n      26493,\n      26566,\n      26567,\n      26568,\n      26569,\n      26570,\n      26571,\n      26750,\n      26751,\n      26752,\n      26753,\n      26754,\n      26755,\n      26821,\n      26893,\n      26894,\n      26895,\n      26896,\n      26897,\n      26898,\n      26944,\n      26945,\n      26946,\n      26947,\n      26948,\n      26949,\n      27113,\n      27114,\n      27115,\n      27116,\n      27204,\n      27205,\n      27206,\n      27207,\n      27294,\n      27295,\n      27296,\n      27297,\n      27343,\n      27344,\n      27345,\n      27346,\n      27439,\n      27440,\n      27441,\n      27442,\n      27443,\n      27444,\n      27445,\n      27446,\n      27564,\n      27565,\n      27566,\n      27567,\n      27645,\n      27646,\n      27647,\n      27648,\n      27725,\n      27726,\n      27727,\n      27728,\n      28093,\n      28094,\n      28095,\n      28096,\n      28194,\n      28195,\n      28196,\n      28197,\n      28198,\n      28199,\n      28243,\n      28244,\n      28245,\n      28246,\n      28247,\n      28248,\n      28468,\n      28469,\n      28470,\n      28471,\n      28472,\n      28473,\n      28520,\n      28521,\n      28522,\n      28523,\n      28524,\n      28525,\n      28634,\n      28635,\n      28636,\n      28637,\n      28638,\n      28639,\n      28715,\n      28716,\n      28717,\n      28718,\n      28719,\n      28720,\n      28816,\n      28817,\n      28818,\n      28819,\n      28820,\n      28821,\n      28908,\n      28909,\n      28910,\n      28911,\n      28912,\n      28913,\n      29492,\n      29493,\n      29494,\n      29495,\n      29496,\n      29497,\n      29548,\n      29549,\n      29550,\n      29551,\n      29552,\n      29553,\n      30196,\n      30197,\n      30198,\n      30199,\n      30757,\n      30758,\n      30759,\n      30760,\n      31189,\n      31190,\n      31191,\n      31192,\n      31193,\n      31194,\n      31271,\n      31272,\n      31273,\n      31274,\n      31275,\n      31276,\n      31690,\n      31691,\n      31692,\n      31693,\n      31694,\n      31695,\n      31696,\n      31697,\n      31822,\n      31823,\n      31824,\n      31825,\n      31826,\n      31827,\n      31828,\n      31829,\n      32085,\n      32086,\n      32087,\n      32088,\n      32089,\n      32090,\n      32091,\n      32092,\n      32114,\n      32115,\n      32116,\n      32117,\n      32118,\n      32119,\n      32120,\n      32121,\n      32264,\n      32265,\n      32266,\n      32267,\n      32268,\n      32269,\n      32270,\n      32271,\n      32448,\n      32449,\n      32450,\n      32451,\n      32452,\n      32453,\n      32454,\n      32455,\n      32565,\n      32566,\n      32567,\n      32568,\n      32569,\n      32570,\n      32571,\n      32572,\n      32665,\n      32666,\n      32667,\n      32668,\n      32669,\n      32670,\n      32671,\n      32672,\n      32781,\n      32782,\n      32783,\n      32784,\n      32785,\n      32786,\n      32787,\n      32788,\n      32950,\n      32951,\n      32952,\n      32953,\n      32954,\n      32955,\n      32956,\n      32957,\n      33057,\n      33058,\n      33059,\n      33060,\n      33061,\n      33062,\n      33063,\n      33064,\n      33203,\n      33204,\n      33205,\n      33206,\n      33207,\n      33208,\n      33209,\n      33210,\n      33374,\n      33375,\n      33376,\n      33377,\n      33378,\n      33379,\n      33380,\n      33381,\n      33497,\n      33498,\n      33499,\n      33500,\n      33501,\n      33502,\n      33503,\n      33504,\n      33656,\n      33657,\n      33658,\n      33659,\n      33660,\n      33661,\n      33662,\n      33663,\n      33818,\n      33819,\n      33820,\n      33821,\n      33822,\n      33823,\n      33824,\n      33825,\n      33975,\n      33976,\n      33977,\n      33978,\n      33979,\n      33980,\n      33981,\n      33982,\n      34151,\n      34152,\n      34153,\n      34154,\n      34155,\n      34156,\n      34157,\n      34158,\n      34313,\n      34314,\n      34315,\n      34316,\n      34317,\n      34318,\n      34319,\n      34320,\n      34524,\n      34525,\n      34526,\n      34527,\n      34528,\n      34529,\n      34530,\n      34531,\n      34619,\n      34620,\n      34621,\n      34622,\n      34623,\n      34624,\n      34625,\n      34626,\n      34769,\n      34770,\n      34771,\n      34772,\n      34773,\n      34774,\n      34775,\n      34776,\n      34983,\n      34984,\n      34985,\n      34986,\n      34987,\n      34988,\n      34989,\n      34990,\n      35156,\n      35157,\n      35158,\n      35159,\n      35160,\n      35161,\n      35162,\n      35163,\n      35291,\n      35292,\n      35293,\n      35294,\n      35295,\n      35296,\n      35297,\n      35298,\n      35462,\n      35463,\n      35464,\n      35465,\n      35466,\n      35467\n    ]\n  }\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018，此offset属于CAB；本模块record/字符串偏移属于10270566字节payload。完整切片已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\state-name-index.json",
+        "sha256": "56c7752d93097e7e35c03445b141ee98f857ea7c07cad60cdd453076d2056f73",
+        "detail": "9536个不同状态hash的名字及具名记录反向索引"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\tag-name-index.json",
+        "sha256": "607333f3d4e4ebd5cd3a78bde9fe30451f5ba2770a8ad5841d32429b2d604d9d",
+        "detail": "893个不同标签hash的名字及具名记录反向索引"
+      }
+    ],
+    "relations": [
+      {
+        "label": "具名Tag字段的另一条证据",
+        "target": "state-tag-domains"
+      },
+      {
+        "label": "早期State/Tag局部名字对应",
+        "target": "combat-state-hash-correspondence"
+      },
+      {
+        "label": "蓄力具名状态另一范围",
+        "target": "charge-transition-state-links"
+      }
+    ],
+    "unknowns": [
+      "CRC数值对应支持此静态关系，没有证明实际调用CRC32的游戏函数、大小写规范或完整字符串路径。",
+      "9536状态名仅覆盖23092个flat状态hash的一部分；未将动画名等候选字符串自动补成其余状态名。",
+      "状态hash 1233988443在不同flat上下文有两个Tag值，不能强制压成单值映射。"
+    ]
+  },
+  {
+    "module": "动画名称与域",
+    "sources": [
+      {
+        "title": "动画名称、状态/标签集合与ID域报告",
+        "url": "../animation-names.md"
+      }
+    ],
+    "id": "animation-tag-union",
+    "title": "37518条标签并集完全相等；5806条反例排除按下标配对",
+    "kind": "data_relation",
+    "status": "inferred",
+    "summary": "每条具名记录分别计算S=CRC(f3名称列表)、T=CRC(f4名称列表)，从原flat状态记录取得各s的标签集合。全部37518条满足T=并集(flat标签[s])。5806条记录的两份原列表长度不同，证明不能按zip一一配对；比较只支持集合关系，未恢复原程序的循环或消费顺序。",
+    "code": [
+      {
+        "language": "json",
+        "label": "全部37518条集合核对及长度分布",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"records_exact\": 37518,\n  \"unequal_lengths\": 5806,\n  \"list_lengths_state_tag\": {\n    \"1/1\": 30986,\n    \"2/2\": 686,\n    \"2/1\": 3552,\n    \"4/1\": 566,\n    \"3/3\": 21,\n    \"3/2\": 261,\n    \"4/3\": 11,\n    \"3/1\": 655,\n    \"6/1\": 89,\n    \"9/1\": 21,\n    \"5/1\": 233,\n    \"7/1\": 10,\n    \"12/1\": 9,\n    \"6/4\": 4,\n    \"14/1\": 22,\n    \"8/1\": 27,\n    \"16/2\": 5,\n    \"18/3\": 2,\n    \"21/4\": 1,\n    \"4/2\": 56,\n    \"7/3\": 6,\n    \"13/2\": 3,\n    \"5/2\": 20,\n    \"4/4\": 14,\n    \"11/1\": 30,\n    \"10/1\": 107,\n    \"5/3\": 6,\n    \"16/1\": 8,\n    \"8/2\": 2,\n    \"22/2\": 1,\n    \"6/2\": 2,\n    \"18/1\": 1,\n    \"27/1\": 1,\n    \"12/2\": 4,\n    \"28/2\": 1,\n    \"19/4\": 1,\n    \"6/3\": 39,\n    \"27/4\": 1,\n    \"22/5\": 1,\n    \"22/7\": 1,\n    \"8/3\": 2,\n    \"5/4\": 1,\n    \"9/4\": 3,\n    \"13/1\": 4,\n    \"14/2\": 6,\n    \"15/5\": 1,\n    \"11/2\": 1,\n    \"7/2\": 8,\n    \"5/5\": 5,\n    \"9/3\": 3,\n    \"26/1\": 1,\n    \"20/2\": 1,\n    \"51/7\": 1,\n    \"9/2\": 1,\n    \"12/3\": 4,\n    \"11/3\": 1,\n    \"15/1\": 2,\n    \"26/2\": 1,\n    \"7/4\": 1,\n    \"10/2\": 1,\n    \"16/5\": 1,\n    \"13/4\": 1,\n    \"14/4\": 1,\n    \"8/4\": 1\n  }\n}"
+      },
+      {
+        "language": "json",
+        "label": "真实反例catapult_interacting_01：2个状态名对1个标签名，保留原顺序/偏移",
+        "sourceKind": "raw_excerpt",
+        "content": "{\n  \"ordinal\": 140,\n  \"value_offset\": 6379708,\n  \"bytes\": 84,\n  \"record_sha256\": \"e11fecee27218ae305a6cdec8f5403858de7b9ced4c3eaed0a917efe20d4a790\",\n  \"clip_name\": \"catapult_interacting_01\",\n  \"clip_name_value_offset\": 6379710,\n  \"motion_id\": \"12666613957959564207\",\n  \"fixed32_f2\": {\n    \"tag_offset\": 6379733,\n    \"raw_hex\": \"0000803f\",\n    \"float32_candidate\": 1.0\n  },\n  \"state_names\": [\n    {\n      \"name\": \"catapult_enter_01\",\n      \"value_offset\": 6379740,\n      \"bytes\": 17,\n      \"crc32_utf8\": 1199312053\n    },\n    {\n      \"name\": \"catapult_enter_02\",\n      \"value_offset\": 6379759,\n      \"bytes\": 17,\n      \"crc32_utf8\": 3732233487\n    }\n  ],\n  \"tag_names\": [\n    {\n      \"name\": \"catapult_enter\",\n      \"value_offset\": 6379778,\n      \"bytes\": 14,\n      \"crc32_utf8\": 367062018\n    }\n  ],\n  \"tag_set_equal_flat_union\": true,\n  \"flat_motion_id_used\": false\n}"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\combat\\animation_info_archive.bytes",
+        "sha256": "2ee85fb03dd72ec63c2053524944dbe7beb21606428fa726c2a65d6506b2fa0e",
+        "offset": "0xa1018a8",
+        "detail": "原TextAsset pathID=1312901769205203018，此offset属于CAB；本模块record/字符串偏移属于10270566字节payload。完整切片已核验。"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\named-records.json",
+        "sha256": "f876c59b5c108fbc1f539846624aa6e46107df601eb074c4fd5a594ce13d0139",
+        "detail": "37518条原始名字列表和独立派生的并集核对结果"
+      },
+      {
+        "path": "artifacts\\game-research\\animation-names\\tag-union-discrepancies.json",
+        "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+        "detail": "全量差异列表为空，不伪造一一映射"
+      }
+    ],
+    "relations": [
+      {
+        "label": "实际名称与hash域",
+        "target": "animation-state-tag-names"
+      },
+      {
+        "label": "此前状态集合算法",
+        "target": "state-set-reconstruction"
+      }
+    ],
+    "unknowns": [
+      "这里是同一静态快照的集合等价，不是生成器或运行时执行算法恢复。",
+      "集合关系不包含列表顺序语义、转移条件、采样时点、混合权重或状态激活时间。"
+    ]
+  },
+  {
+    "module": "动画名称与域",
+    "sources": [
+      {
+        "title": "动画名称、状态/标签集合与ID域报告",
+        "url": "../animation-names.md"
+      }
+    ],
+    "id": "animation-name-query",
+    "title": "离线名称查询CLI：按状态hash、标签hash或原文定位",
+    "kind": "tool",
+    "status": "observed",
+    "signature": "animation_names_probe.py --state-hash INT | --tag-hash INT | --text TEXT [--limit 1..100] — 本项目静态索引工具",
+    "summary": "只查当前保存的具名记录：attack_101状态770101480匹配112条，dinner_hurt标签878108615匹配541条，parry原文字样匹配133条。输出保留完整原记录、名称原位和64位ID字符串。parry只是文本查询，不能自动当成振刀成功事件。",
+    "code": [
+      {
+        "language": "powershell",
+        "label": "实际可用CLI；无游戏内存读取或动作执行",
+        "sourceKind": "project_source",
+        "content": "python -X utf8 tools/game-research/animation_names_probe.py --state-hash 770101480 --limit 2\npython -X utf8 tools/game-research/animation_names_probe.py --tag-hash 878108615 --limit 2\npython -X utf8 tools/game-research/animation_names_probe.py --text parry --limit 2"
+      },
+      {
+        "language": "json",
+        "label": "3项真实CLI验收计数；另有32位越界拒绝",
+        "sourceKind": "raw_excerpt",
+        "content": "[\n  {\n    \"query\": [\n      \"--state-hash\",\n      \"770101480\"\n    ],\n    \"matches\": 112,\n    \"shown\": 2\n  },\n  {\n    \"query\": [\n      \"--tag-hash\",\n      \"878108615\"\n    ],\n    \"matches\": 541,\n    \"shown\": 2\n  },\n  {\n    \"query\": [\n      \"--text\",\n      \"parry\"\n    ],\n    \"matches\": 133,\n    \"shown\": 2\n  }\n]"
+      }
+    ],
+    "evidence": [
+      {
+        "path": "artifacts\\game-research\\animation-names\\validation.json",
+        "sha256": "810d93aa36134fb45f9310d2b3281b5dc186ca12e7c78b9f123d95953b2be6c1",
+        "detail": "3项实际CLI、原记录/行字节核验和全部输出指纹"
+      },
+      {
+        "path": "tools/game-research/animation_names_probe.py",
+        "sha256": "e843988b4e2967e512f1f5abfee37edebf5df4e752ff7c72e6c214f6ab5fa865",
+        "detail": "本项目静态索引脚本，未冒充游戏API或方法体"
+      }
+    ],
+    "relations": [
+      {
+        "label": "原位记录与覆盖范围",
+        "target": "animation-name-scope"
+      },
+      {
+        "label": "静态有序对CLI",
+        "target": "transition-wire-fields"
+      },
+      {
+        "label": "架刀/拼刀原备注区别",
+        "target": "parry-effect-scope"
+      }
+    ],
+    "unknowns": [
+      "查询条数是本快照的静态记录数，不是正在运行的动画、网络事件或可操作窗口数量。",
+      "同名攻击/闪避/架刀文本可能有多性别、武器或模式变体，实际选择规则仍缺消费者。"
+    ]
+  }
+]

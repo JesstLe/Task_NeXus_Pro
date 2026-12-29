@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "repository": "https://github.com/morluto/rea",
+  "commit": "9eb829aca34be36ff112826337996f6139f82eff",
+  "checked_at_utc": "2026-10-23",
+  "files": [
+    {
+      "path": "src/il2cpp/Il2cppMetadataFile.ts",
+      "github_blob_sha1": "730b4adf00c75bf2f7a37779d62ac4c33ab2200b",
+      "sha256": "f111592e3af6f64c188d82d82ab64e1d1e8722fba78e3481d40c29651b0a3e47"
+    },
+    {
+      "path": "src/il2cpp/Il2cppMetadataFormat.ts",
+      "github_blob_sha1": "f40fa36070e55b8ccc7555ab6474087f3c8c07e3",
+      "sha256": "342f381b91293b2b157520fa4dbca9b233e9de4cb8695da3c8a8302fba10b713"
+    },
+    {
+      "path": "src/il2cpp/Il2cppMetadataMembers.ts",
+      "github_blob_sha1": "7b93ca81fc9daa3086870b331bb073229aaa10c2",
+      "sha256": "860e0e92f969be6a40c497f4eb0c96011acba4df26ed5a8f7c98b4a6303a018e"
+    },
+    {
+      "path": "src/domain/il2cpp/il2cppMetadata.ts",
+      "github_blob_sha1": "88ca5a70cea75cfdfc3e67b1eb0ea6e070bfd748",
+      "sha256": "d70632ba9c5e0dc016f312f45e3bbf66017a3e0a7c773b1deacfe723d656618c"
+    },
+    {
+      "path": "src/domain/il2cpp/il2cppMetadataHeaderPrefix.ts",
+      "github_blob_sha1": "6bc7f28ffbca5db9e1be86303aaa5096ecb8166c",
+      "sha256": "4ccf934478cb98091e98fdd737e0755b89872f7b0655306ce90f7cc3d83903d7"
+    },
+    {
+      "path": "src/domain/digests.ts",
+      "github_blob_sha1": "0c1eee88696ac6b095b9be1b1e5cdf576460320f",
+      "sha256": "94e86b9d1c4488cd5fa94cf80121fb3a21bbc0dc9ce0cef38bd1113ec2ac5f40"
+    },
+    {
+      "path": "src/domain/localPath.ts",
+      "github_blob_sha1": "f6035536e73e5abe9445803e24cbaefe7bcf3dcf",
+      "sha256": "5b735752424822b56f501f16041ea1574a8d729be1fecd02c4e44d4095aba456"
+    },
+    {
+      "path": "src/domain/stringPatterns.ts",
+      "github_blob_sha1": "b97d08e45c7f2184c61c088181fd8f5ab0e0e0b3",
+      "sha256": "af60f23ddef2164e15879d2d76e236505e2dc34bc6203eefcf8bc1c23210ef88"
+    },
+    {
+      "path": "tests/fixtures/il2cpp/metadata.ts",
+      "github_blob_sha1": "56b46236b6c5ad4f3562ece8544f353b006f0df2",
+      "sha256": "dfbc4c35e8715107e1dc76ed771808464e01c813f1b1d03c1b2c7b374b4997a5"
+    },
+    {
+      "path": "LICENSE",
+      "github_blob_sha1": "2d476d24fa5a9ae2ab35e5fd121494049eb2ee5d",
+      "sha256": "798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b"
+    }
+  ]
+}
